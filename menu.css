@@ -1,0 +1,21 @@
+body{background:#0b0d17 center/cover fixed no-repeat;justify-content:flex-start;padding-top:max(64px,calc(env(safe-area-inset-top) + 56px))}
+h1{font-size:clamp(34px,11vw,64px);font-weight:900;text-align:center;line-height:1.05;margin:0 0 6px;color:#ffb347;text-shadow:0 0 8px #ff8c00,0 0 22px #ff6a00,0 0 44px #e85d04;animation:glow 2.2s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 6px #ff8c00,0 0 14px #ff6a00,0 0 28px #e85d04;transform:scale(1)}to{text-shadow:0 0 12px #ffb347,0 0 34px #ff6a00,0 0 70px #ff3d00;transform:scale(1.03)}}
+body.noanim h1{animation:none}
+#np{position:fixed;left:12px;top:max(10px,env(safe-area-inset-top));font-size:13px;background:#000a;border:1px solid #ff8c0099;border-radius:999px;padding:6px 12px;max-width:80vw;z-index:5}
+nav{width:min(92vw,380px);display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.b{position:relative;display:block;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.b img{display:block;width:100%;height:auto;transition:filter .15s}
+.b span{position:absolute;left:var(--l);top:var(--t);right:var(--r);bottom:var(--bt);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(16px,5vw,22px);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px #ff8c00;transition:color .15s}
+.b:hover,.b:focus-visible{transform:translateX(-10px);outline:none}
+.b:hover img,.b:focus-visible img{filter:brightness(0) invert(1) drop-shadow(0 0 8px #ff8c00)}
+.b:hover span,.b:focus-visible span{color:#111;text-shadow:none}
+.b:active{transform:translateX(-10px) scale(.96)}
+.cust{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:min(48vw,200px)!important}
+#bg{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+
+/* fallback if the button images fail to load */
+.b.nofx{display:flex;align-items:center;justify-content:center;min-height:52px;background:linear-gradient(#ff9a1f,#e85d04);border-radius:12px;box-shadow:0 4px 0 #8a3500}
+.b.nofx span{position:static;padding:0 24px}
+nav .b.nofx{width:min(280px,82vw)!important}

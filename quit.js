@@ -1,0 +1,1 @@
+document.getElementById('y').onclick=()=>{window.close();setTimeout(()=>{document.getElementById('box').innerHTML='<h2>Thanks for playing!</h2><p>You can close this tab now.</p><a class="btn alt" href="index.html">Back to menu</a>'},250)};
