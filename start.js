@@ -10,7 +10,8 @@ const gain=(p,k)=>{if(p.form==1)p.g=Math.min(G.max,p.g+G[k])};
 const anim=(i,c)=>{const e=$('#f'+i);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1100)};
 const proj=i=>{const e=document.createElement('div');e.className='proj p'+i;e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),700)};
 const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u)try{new Audio(u).play().catch(()=>{})}catch(e){}};
-const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;const im=$('#f'+i+' img'),s=p.c.sprites;if(im&&s[k]){im.src=s[k];setTimeout(()=>{const j=$('#f'+i+' img');if(j)j.src=(p.form==2&&s.transform)||s.stance},900)}};
+const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;const im=$('#f'+i+' img'),s=p.c.sprites;if(im&&s[k]){im.src=s[k];setTimeout(()=>{const j=$('#f'+i+' img');if(j&&!p.hold)j.src=(p.form==2&&s.transform)||s.stance},900)}};
+const hold=(i,k)=>{const p=P[i];p.hold=1;const im=$('#f'+i+' img');if(p.c.custom&&im&&p.c.sprites[k])im.src=p.c.sprites[k]};
 const refig=i=>{$('#f'+i+' .mir').innerHTML=fig(P[i].c,P[i].form)};
 const bar=(l,v,m,c)=>`<div class="bar ${c}"><i style="width:${Math.max(0,v)/m*100}%"></i><span>${l} ${Math.max(0,Math.round(v))}/${Math.round(m)}</span></div>`;
 function select(){P=[];logs=[];drawSel()}
@@ -38,7 +39,7 @@ function resolve(a,ai,d,di,m){let dmg=calc(a,d,m);const st=d.stance;d.stance=nul
  if(st=='dodge'){const ch=clamp(DF.dodgeBase+(d.s.spe-a.s.spe)/400,.1,.85);if(Math.random()<ch){anim(di,'dodge');gain(d,'defend');return log(`${nm(d)} DODGED ${m.n}!`)}log(`${nm(d)} failed to dodge!`)}
  else if(st=='block'){const r=clamp(DF.blockBase+d.s.def/400,.4,.85);dmg=Math.round(dmg*(1-r));anim(di,'block');gain(d,'defend');log(`${nm(d)} blocked (-${Math.round(r*100)}%).`)}
  else if(st=='counter'){if(m.range)log("Counter can't stop ranged attacks!");else if(d.hp>dmg){anim(di,'counter');sfx(d,'basic');gain(d,'counter');const ct=Math.min(C.maxDmg,Math.round(dmg*DF.counterDmg));a.hp-=ct;return log(`${nm(d)} COUNTERED ${m.n}! ${ct} dmg back!`)}else log('Counter failed: not enough HP!')}
- d.hp-=dmg;anim(di,'hit');a.en=Math.min(E.max,a.en+E.onHit);d.en=Math.min(E.max,d.en+E.onHurt);gain(a,'attack');gain(d,'hurt');log(`${nm(a)} used ${m.n}: ${dmg} dmg!`)}
+ d.hp-=dmg;anim(di,'hit');pose(di,'hit');sfx(d,'hit');a.en=Math.min(E.max,a.en+E.onHit);d.en=Math.min(E.max,d.en+E.onHurt);gain(a,'attack');gain(d,'hurt');log(`${nm(a)} used ${m.n}: ${dmg} dmg!`)}
 function transform(){const p=P[cur],i=cur,r=p.hp/p.max;p.form=2;p.s=statsOf(p.c,2);p.max=Math.round(maxHp(statsOf(p.c,1))*hpMult(p.c));p.hp=Math.max(1,Math.round(r*p.max));p.g=0;
  log(`${nm(p)} TRANSFORMS!`);anim(i,'xform');sfx(p,'transform');pose(i,'transform');setTimeout(()=>refig(i),500);upd();menu([]);setTimeout(fin,1400)}
 function revert(p,i){const r=p.hp/p.max;p.form=1;p.s=statsOf(p.c,1);p.max=maxHp(p.s);p.hp=Math.max(1,Math.round(r*p.max));refig(i)}
@@ -46,6 +47,8 @@ function fin(){if(P[0].hp<=0||P[1].hp<=0)return win(P[0].hp<=0?1:0);upd();next()
 async function next(){await wait(250);cur=1-cur;const p=P[cur];p.stance=null;p.en=Math.min(E.max,p.en+E.turn+Math.floor(p.s.spe/10));
  if(p.stun){p.stun--;log(`${nm(p)} is stunned and loses the turn!`);upd();menu([]);await wait(1100);return next()}
  if(store.get('pass',C.passScreen)){show('pass');$('#pass').innerHTML=`<h2>Pass the phone to Player ${cur+1}</h2><p>${nm(p)}</p><button class="btn" id="rd">Ready</button>`;$('#rd').onclick=()=>{show('battle');upd();main()}}else{upd();main()}}
-function win(i,sur){upd&&0;show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">🏆</div><h2>Player ${i+1} wins!</h2><p>${nm(P[i])}${sur?' (opponent surrendered)':''}</p><button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=select}
+function win(i,sur){const l=1-i;menu([]);log(sur?`${nm(P[l])} surrendered!`:`${nm(P[l])} is defeated!`);log(`Player ${i+1} wins!`);upd();show('battle');
+ if(!sur){$('#f'+l).classList.add('dead');hold(l,'death');sfx(P[l],'death')}$('#f'+i).classList.add('winner');hold(i,'win');sfx(P[i],'win');
+ setTimeout(()=>{show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">🏆</div><h2>Player ${i+1} wins!</h2><p>${nm(P[i])}${sur?' (opponent surrendered)':''}</p><button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=select},2600)}
 allChars().then(r=>{ROS=r;select()});
 document.documentElement.style.setProperty('--panel',`url("${A('bt/panel')}")`);
