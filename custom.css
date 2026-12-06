@@ -12,3 +12,9 @@ input[type=text],#nm{font:inherit;padding:10px;border-radius:10px;border:0;width
 #pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#1b1f33;padding:12px;border-radius:14px;max-height:80vh;overflow:auto;width:min(420px,94vw)}#pkg button{background:none;border:0;padding:0;cursor:pointer}
 
 .fl{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px;color:#ffffffcc}.mrow .two+.two{margin-top:8px}
+
+.pvbox{position:relative;display:flex;justify-content:space-around;align-items:flex-end;height:170px;padding:0 22px 6px;background:linear-gradient(#8fd0f0 0 58%,#7cc65c 58%);border:3px solid #383838;border-radius:16px;overflow:hidden}
+.pvbox .f{position:relative;width:96px}.pvbox .m1{transform:scaleX(-1)}.nopv{align-self:center;color:#222;font-size:13px;text-align:center;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip2{font:inherit;font-size:12px;background:#2a2f4a;color:#fff;border:0;border-radius:999px;padding:6px 10px;cursor:pointer}.chip2.on{background:#e85d04}.chip2.play{background:#1c7c3a}
+.f.dead{animation:die 1.3s forwards!important}@keyframes die{30%{transform:translateX(-10px) rotate(-12deg)}to{transform:translateY(26px) rotate(85deg);opacity:.5;filter:grayscale(1)}}
+.f.winner{animation:vic .9s ease-in-out infinite!important}@keyframes vic{50%{transform:translateY(-28px) scale(1.12)}}

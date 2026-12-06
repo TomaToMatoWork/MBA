@@ -1,5 +1,6 @@
 const C=CONFIG,E=C.energy,G=C.gauge,DF=C.defense,$=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ROS=[],P=[],cur=0,logs=[];
+const figB=(c,f)=>c.custom?`<div class="cw" style="transform-origin:50% 100%;transform:scale(${c.scale||1})${c.flip?' scaleX(-1)':''}">${fig(c,f)}</div>`:fig(c,f);
 const nm=p=>p.form==2&&p.c.form2?p.c.form2.name:p.c.name,col=p=>p.form==2&&p.c.form2?p.c.form2.color:p.c.color;
 const mv=p=>p.c.moves.map((m,i)=>{const f=p.form==2&&p.c.form2;return{...m,n:f&&f.names?f.names[i]:m.n,u:f&&f.ui?f.ui[i]:m.u,proj:(f&&f.proj&&f.proj[i])||m.proj}});
 const log=t=>logs.push(t),show=id=>['sel','flip','battle','pass','end'].forEach(x=>$('#'+x).hidden=x!=id);
@@ -12,14 +13,14 @@ const proj=(i,m)=>{const im=m&&m.proj,e=document.createElement(im?'img':'div');e
 const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u)try{new Audio(u).play().catch(()=>{})}catch(e){}};
 const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;const im=$('#f'+i+' img'),s=p.c.sprites;if(im&&s[k]){im.src=s[k];setTimeout(()=>{const j=$('#f'+i+' img');if(j&&!p.hold)j.src=(p.form==2&&s.transform)||s.stance},900)}};
 const hold=(i,k)=>{const p=P[i];p.hold=1;const im=$('#f'+i+' img');if(p.c.custom&&im&&p.c.sprites[k])im.src=p.c.sprites[k]};
-const refig=i=>{$('#f'+i+' .mir').innerHTML=fig(P[i].c,P[i].form)};
+const refig=i=>{$('#f'+i+' .mir').innerHTML=figB(P[i].c,P[i].form)};
 const bar=(l,v,m,c)=>`<div class="bar ${c}"><i style="width:${Math.max(0,v)/m*100}%"></i><span>${l} ${Math.max(0,Math.round(v))}/${Math.round(m)}</span></div>`;
 function select(){P=[];logs=[];drawSel()}
 function drawSel(){show('sel');$('#sel').innerHTML=`<h2>Player ${P.length+1}: choose your fighter</h2><div class="cards">${ROS.map((c,i)=>{const s=statsOf(c,1);return `<button class="card" style="--c:${c.color}" data-i="${i}"><div class="f">${fig(c,1)}</div><b>${c.name}</b><small>${c.role||'Custom'}</small><small>HP ${maxHp(s)} · ATK ${s.atk} · SPA ${s.spa} · SPE ${s.spe}</small></button>`}).join('')}</div>`;
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{P.push(newP(ROS[b.dataset.i]));P.length<2?drawSel():flip()})}
 function flip(){show('flip');$('#flip').innerHTML='<div class="coin">🪙</div><h2>Coin flip…</h2>';cur=Math.random()<.5?0:1;
  setTimeout(()=>{$('#flip').innerHTML=`<div class="coin" style="animation:none">🪙</div><h2>Player ${cur+1} goes first!</h2><button class="btn" id="go">Fight</button>`;$('#go').onclick=()=>{P[cur].en+=E.turn;log(`Player ${cur+1} starts.`);build()}},1300)}
-function build(){show('battle');$('#battle').innerHTML=`<div class="top"><div id="h0"></div><div id="h1"></div></div><div class="arena" id="ar">${[0,1].map(i=>`<div class="f f${i}" id="f${i}"><div class="mir">${fig(P[i].c,P[i].form)}</div></div>`).join('')}</div><div id="log"></div><div id="menu"></div>`;upd();main()}
+function build(){show('battle');$('#battle').innerHTML=`<div class="top"><div id="h0"></div><div id="h1"></div></div><div class="arena" id="ar">${[0,1].map(i=>`<div class="f f${i}" id="f${i}"><div class="mir">${figB(P[i].c,P[i].form)}</div></div>`).join('')}</div><div id="log"></div><div id="menu"></div>`;upd();main()}
 function upd(){[0,1].forEach(i=>{const p=P[i],h=$('#h'+i);h.className='hud'+(cur==i?' on':'');h.style.setProperty('--c',col(p));h.innerHTML=`<b>P${i+1} ${nm(p)}</b>${bar('HP',p.hp,p.max,'hp')}${bar('EN',p.en,E.max,'en')}${bar('TF',p.g,G.max,'tf')}<small>${p.stance?'🛡 '+p.stance+' ':''}${p.stun?'💫 stunned':'&nbsp;'}</small>`;const f=$('#f'+i);f.style.setProperty('--c',col(p));f.classList.toggle('on',cur==i)});$('#log').innerHTML=logs.slice(-3).join('<br>')}
 const KIND={attack:['btn_attack','big'],defense:['btn_defense','small'],item:['btn_item','small'],surrender:['btn_surrender','small'],back:['btn_back','cancel'],trans:['btn_transform','cancel']};
 function menu(l){const m=$('#menu');m.innerHTML='';m.className=l.some(x=>x[3]=='attack')?'main':'grid';l.forEach(([t,f,d,u,c])=>{const b=document.createElement('button');b.disabled=!!d;b.onclick=f;const k=KIND[u];
