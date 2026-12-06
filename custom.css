@@ -10,3 +10,5 @@ input[type=text],#nm{font:inherit;padding:10px;border-radius:10px;border:0;width
 .mvb{position:relative;width:100%;aspect-ratio:124/55;image-rendering:pixelated}.mvb span{position:absolute;left:8%;right:20%;top:13%;font-size:12px;font-weight:700;color:#222;white-space:nowrap;overflow:hidden;text-align:left}.mvb.blank span{color:#fff}
 .pk{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}
 #pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#1b1f33;padding:12px;border-radius:14px;max-height:80vh;overflow:auto;width:min(420px,94vw)}#pkg button{background:none;border:0;padding:0;cursor:pointer}
+
+.fl{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px;color:#ffffffcc}.mrow .two+.two{margin-top:8px}

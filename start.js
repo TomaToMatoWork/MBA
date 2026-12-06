@@ -1,14 +1,14 @@
 const C=CONFIG,E=C.energy,G=C.gauge,DF=C.defense,$=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ROS=[],P=[],cur=0,logs=[];
 const nm=p=>p.form==2&&p.c.form2?p.c.form2.name:p.c.name,col=p=>p.form==2&&p.c.form2?p.c.form2.color:p.c.color;
-const mv=p=>p.c.moves.map((m,i)=>{const f=p.form==2&&p.c.form2;return{...m,n:f&&f.names?f.names[i]:m.n,u:f&&f.ui?f.ui[i]:m.u}});
+const mv=p=>p.c.moves.map((m,i)=>{const f=p.form==2&&p.c.form2;return{...m,n:f&&f.names?f.names[i]:m.n,u:f&&f.ui?f.ui[i]:m.u,proj:(f&&f.proj&&f.proj[i])||m.proj}});
 const log=t=>logs.push(t),show=id=>['sel','flip','battle','pass','end'].forEach(x=>$('#'+x).hidden=x!=id);
 const newP=c=>{const s=statsOf(c,1);return{c,form:1,s,max:maxHp(s),hp:maxHp(s),en:0,g:0,stance:null,stun:0,used:0,it:{potion:C.items.potion.count,drink:C.items.drink.count}}};
 const calc=(a,d,m)=>Math.min(C.maxDmg,Math.round(m.p*(m.t=='p'?a.s.atk:a.s.spa)/((m.t=='p'?d.s.def:d.s.spd)+40)*C.dmgScale));
 const ultCost=(a,d,m)=>{const x=calc(a,d,m),U=C.ult;return x>=d.hp?U.oneShot:clamp(Math.round(U.min+(x-U.lowDmg)*(U.max-U.min)/(U.highDmg-U.lowDmg)),U.min,U.max)};
 const gain=(p,k)=>{if(p.form==1)p.g=Math.min(G.max,p.g+G[k])};
 const anim=(i,c)=>{const e=$('#f'+i);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1100)};
-const proj=i=>{const e=document.createElement('div');e.className='proj p'+i;e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),700)};
+const proj=(i,m)=>{const im=m&&m.proj,e=document.createElement(im?'img':'div');e.className='proj p'+i+(im?' pimg':'');if(im){e.src=im;if((i==1)!=!!m.pf)e.style.transform='scaleX(-1)'}e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),700)};
 const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u)try{new Audio(u).play().catch(()=>{})}catch(e){}};
 const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;const im=$('#f'+i+' img'),s=p.c.sprites;if(im&&s[k]){im.src=s[k];setTimeout(()=>{const j=$('#f'+i+' img');if(j&&!p.hold)j.src=(p.form==2&&s.transform)||s.stance},900)}};
 const hold=(i,k)=>{const p=P[i];p.hold=1;const im=$('#f'+i+' img');if(p.c.custom&&im&&p.c.sprites[k])im.src=p.c.sprites[k]};
@@ -33,12 +33,12 @@ function atkMenu(){const p=P[cur],e=P[1-cur];
  if(p.form==1&&p.g>=G.max)l.push(['Transform',transform,0,'trans']);l.push(['Back',main,0,'back']);menu(l)}
 function defMenu(){const set=k=>()=>{P[cur].stance=k;log(`${nm(P[cur])} readies ${k}.`);upd();menu([]);setTimeout(fin,800)};menu([['Dodge',set('dodge'),0,'flying'],['Block',set('block'),0,'steel'],['Counter',set('counter'),0,'fight'],['Back',main,0,'back']])}
 function itemMenu(){const p=P[cur],I=C.items;menu([[`Potion x${p.it.potion}`,()=>{p.it.potion--;const h=Math.round(p.max*I.potion.heal);p.hp=Math.min(p.max,p.hp+h);log(`${nm(p)} healed ${h} HP.`);upd();menu([]);setTimeout(fin,800)},!p.it.potion,'grass'],[`Energy Drink x${p.it.drink}`,()=>{p.it.drink--;p.en=Math.min(E.max,p.en+I.drink.energy);log(`${nm(p)} gained ${I.drink.energy} energy.`);upd();menu([]);setTimeout(fin,800)},!p.it.drink,'electric'],['Back',main,0,'back']])}
-async function act(m,cost){const a=P[cur],d=P[1-cur],ai=cur,di=1-cur;a.en-=cost;menu([]);pose(ai,m.k);sfx(a,m.k);m.range?proj(ai):anim(ai,'atk'+ai);await wait(m.range?450:350);
+async function act(m,cost){const a=P[cur],d=P[1-cur],ai=cur,di=1-cur;a.en-=cost;menu([]);pose(ai,m.k);sfx(a,m.k);const fx=m.range||m.proj;fx?proj(ai,m):anim(ai,'atk'+ai);await wait(fx?450:350);
  resolve(a,ai,d,di,m);if(m.k=='final'){a.used=1;a.stun=1;log(`${nm(a)} is stunned and reverts to base form!`);revert(a,ai)}upd();await wait(1000);fin()}
 function resolve(a,ai,d,di,m){let dmg=calc(a,d,m);const st=d.stance;d.stance=null;
  if(st=='dodge'){const ch=clamp(DF.dodgeBase+(d.s.spe-a.s.spe)/400,.1,.85);if(Math.random()<ch){anim(di,'dodge');gain(d,'defend');return log(`${nm(d)} DODGED ${m.n}!`)}log(`${nm(d)} failed to dodge!`)}
  else if(st=='block'){const r=clamp(DF.blockBase+d.s.def/400,.4,.85);dmg=Math.round(dmg*(1-r));anim(di,'block');gain(d,'defend');log(`${nm(d)} blocked (-${Math.round(r*100)}%).`)}
- else if(st=='counter'){if(m.range)log("Counter can't stop ranged attacks!");else if(d.hp>dmg){anim(di,'counter');sfx(d,'basic');gain(d,'counter');const ct=Math.min(C.maxDmg,Math.round(dmg*DF.counterDmg));a.hp-=ct;return log(`${nm(d)} COUNTERED ${m.n}! ${ct} dmg back!`)}else log('Counter failed: not enough HP!')}
+ else if(st=='counter'){if(m.range||m.proj)log("Counter can't stop ranged attacks!");else if(d.hp>dmg){anim(di,'counter');sfx(d,'basic');gain(d,'counter');const ct=Math.min(C.maxDmg,Math.round(dmg*DF.counterDmg));a.hp-=ct;return log(`${nm(d)} COUNTERED ${m.n}! ${ct} dmg back!`)}else log('Counter failed: not enough HP!')}
  d.hp-=dmg;anim(di,'hit');pose(di,'hit');sfx(d,'hit');a.en=Math.min(E.max,a.en+E.onHit);d.en=Math.min(E.max,d.en+E.onHurt);gain(a,'attack');gain(d,'hurt');log(`${nm(a)} used ${m.n}: ${dmg} dmg!`)}
 function transform(){const p=P[cur],i=cur,r=p.hp/p.max;p.form=2;p.s=statsOf(p.c,2);p.max=Math.round(maxHp(statsOf(p.c,1))*hpMult(p.c));p.hp=Math.max(1,Math.round(r*p.max));p.g=0;
  log(`${nm(p)} TRANSFORMS!`);anim(i,'xform');sfx(p,'transform');pose(i,'transform');setTimeout(()=>refig(i),500);upd();menu([]);setTimeout(fin,1400)}

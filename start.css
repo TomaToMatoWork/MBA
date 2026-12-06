@@ -49,3 +49,5 @@ body{justify-content:flex-start}
 
 .f.dead{animation:die 1.3s forwards!important}@keyframes die{30%{transform:translateX(-10px) rotate(-12deg)}to{transform:translateY(26px) rotate(85deg);opacity:.5;filter:grayscale(1)}}
 .f.winner{animation:vic .9s ease-in-out infinite!important;filter:drop-shadow(0 0 14px gold)}@keyframes vic{50%{transform:translateY(-28px) scale(1.12)}}
+
+.proj.pimg{width:54px;height:54px;border-radius:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 0 6px var(--c))}
