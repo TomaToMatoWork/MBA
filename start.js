@@ -1,6 +1,9 @@
 const C=CONFIG,E=C.energy,G=C.gauge,DF=C.defense,$=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ROS=[],P=[],cur=0,logs=[];
-const figB=(c,f)=>c.custom?`<div class="cw" style="transform-origin:50% 100%;transform:scale(${c.scale||1})${c.flip?' scaleX(-1)':''}">${fig(c,f)}</div>`:fig(c,f);
+const spr=(c,f,k)=>{const s=c.sprites||{},t=c.sprites2||{};if(k=='transform')return s.transform||spr(c,f,'stance');return f==2?(t[k]||t.stance||s.transform||s[k]||s.stance):(s[k]||s.stance)};
+const scl=(c,f,k)=>(c.scales&&c.scales[(f==2?'f2_':'')+k])||c.scale||1;
+const cwT=(c,f,k)=>`transform-origin:50% 100%;transform:scale(${scl(c,f,k)})${c.flip?' scaleX(-1)':''}`;
+const figB=(c,f)=>c.custom?`<div class="cw" style="${cwT(c,f,'stance')}"><img class="fig custom${f==2?' f2':''}" src="${spr(c,f,'stance')}" alt=""></div>`:fig(c,f);
 const nm=p=>p.form==2&&p.c.form2?p.c.form2.name:p.c.name,col=p=>p.form==2&&p.c.form2?p.c.form2.color:p.c.color;
 const mv=p=>p.c.moves.map((m,i)=>{const f=p.form==2&&p.c.form2;return{...m,n:f&&f.names?f.names[i]:m.n,u:f&&f.ui?f.ui[i]:m.u,proj:(f&&f.proj&&f.proj[i])||m.proj}});
 const log=t=>logs.push(t),show=id=>['sel','flip','battle','pass','end'].forEach(x=>$('#'+x).hidden=x!=id);
@@ -9,10 +12,11 @@ const calc=(a,d,m)=>Math.min(C.maxDmg,Math.round(m.p*(m.t=='p'?a.s.atk:a.s.spa)/
 const ultCost=(a,d,m)=>{const x=calc(a,d,m),U=C.ult;return x>=d.hp?U.oneShot:clamp(Math.round(U.min+(x-U.lowDmg)*(U.max-U.min)/(U.highDmg-U.lowDmg)),U.min,U.max)};
 const gain=(p,k)=>{if(p.form==1)p.g=Math.min(G.max,p.g+G[k])};
 const anim=(i,c)=>{const e=$('#f'+i);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1100)};
-const proj=(i,m)=>{const im=m&&m.proj,e=document.createElement(im?'img':'div');e.className='proj p'+i+(im?' pimg':'');if(im){e.src=im;if((i==1)!=!!m.pf)e.style.transform='scaleX(-1)'}e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),700)};
+const proj=(i,m)=>{const im=m&&m.proj,e=document.createElement(im?'img':'div');e.className='proj p'+i+(im?' pimg':'');if(im){e.src=im;const z=54*(m.pjs||1);e.style.width=e.style.height=z+'px';e.style.bottom=(70+(m.pjy||0))+'px';e.style.transform=(((i==1)!=!!m.pf)?'scaleX(-1) ':'')+`rotate(${m.pjr||0}deg)`}e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),700)};
 const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u)try{new Audio(u).play().catch(()=>{})}catch(e){}};
-const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;const im=$('#f'+i+' img'),s=p.c.sprites;if(im&&s[k]){im.src=s[k];setTimeout(()=>{const j=$('#f'+i+' img');if(j&&!p.hold)j.src=(p.form==2&&s.transform)||s.stance},900)}};
-const hold=(i,k)=>{const p=P[i];p.hold=1;const im=$('#f'+i+' img');if(p.c.custom&&im&&p.c.sprites[k])im.src=p.c.sprites[k]};
+const setS=(i,k)=>{const p=P[i],im=$('#f'+i+' img');if(!im)return;im.src=spr(p.c,p.form,k);const w=im.parentNode;if(w&&w.classList.contains('cw'))w.style.cssText=cwT(p.c,p.form,k)};
+const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;setS(i,k);setTimeout(()=>{if(!p.hold)setS(i,'stance')},900)};
+const hold=(i,k)=>{const p=P[i];p.hold=1;if(p.c.custom)setS(i,k)};
 const refig=i=>{$('#f'+i+' .mir').innerHTML=figB(P[i].c,P[i].form)};
 const bar=(l,v,m,c)=>`<div class="bar ${c}"><i style="width:${Math.max(0,v)/m*100}%"></i><span>${l} ${Math.max(0,Math.round(v))}/${Math.round(m)}</span></div>`;
 function select(){P=[];logs=[];drawSel()}
