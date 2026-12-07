@@ -19,3 +19,7 @@
 @keyframes tfl{0%,50%{opacity:0}55%{opacity:1}100%{opacity:0}}
 .f.charging{animation:tshk .1s linear infinite}@keyframes tshk{25%{transform:translate(-3px,0)}75%{transform:translate(3px,0)}}
 .f.charging .mir{animation:tchg 1.2s ease-in forwards}@keyframes tchg{to{filter:brightness(2.5) saturate(1.8) drop-shadow(0 0 14px var(--c))}}
+.fxovs{position:absolute;inset:0;pointer-events:none;z-index:5}
+.fxov{position:absolute;left:50%;bottom:0;width:110px;height:110px;transform:translateX(-50%);object-fit:contain;opacity:.92}
+.tfx .tv{position:absolute;object-fit:contain;animation:tvin 2.1s forwards}
+@keyframes tvin{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.5)}}
