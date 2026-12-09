@@ -22,3 +22,10 @@ h2{color:#ffb347;text-shadow:0 0 14px #ff6a00;margin:0}
 @keyframes xf{30%{filter:brightness(4);transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.fig,.orbs{animation:none!important}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+.fig .armL,.fig .armR{transform-box:fill-box;transform-origin:50% 10%}
+.f.atk0 .fig .armR,.f.atk1 .fig .armR{animation:armsw .5s}.f.hit .fig .armL{animation:armhit .4s}
+@keyframes armsw{40%{transform:rotate(-80deg) translateY(-8px)}}@keyframes armhit{50%{transform:rotate(25deg)}}
+.fig.red .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .22s infinite alternate}@keyframes flick{to{transform:scaleY(1.12);opacity:.8}}
+.fig.blue .crystal{animation:crys 1.6s ease-in-out infinite}@keyframes crys{50%{opacity:.5}}
+.tchip{display:inline-block;color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:3px;text-transform:uppercase;text-shadow:0 1px 1px #0008}

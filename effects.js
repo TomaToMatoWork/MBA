@@ -17,7 +17,7 @@ const FXLIB=[
  // ---- Anime-style ----
  {cat:'Anime-style',id:'bleed',name:'Bleed',icon:'🩸',color:'#c0102a',target:'foe',turns:4,dot:5},
  {cat:'Anime-style',id:'curse',name:'Curse',icon:'👁️',color:'#6a2c91',target:'foe',turns:4,dot:3,mods:{atk:.8,spa:.8}},
- {cat:'Anime-style',id:'seal',name:'Seal',icon:'🔒',color:'#ffd9a0',target:'foe',turns:3,seal:['ult','final']},
+ {cat:'Anime-style',id:'seal',name:'Seal',icon:'🔒',color:'#ffd9a0',target:'foe',turns:3,seal:['big']},
  {cat:'Anime-style',id:'rage',name:'Rage',icon:'😡',color:'#ff2020',target:'self',turns:3,mods:{atk:1.6,spa:1.3,def:.7}},
  {cat:'Anime-style',id:'barrier',name:'Barrier',icon:'🔰',color:'#5ad1ff',target:'self',turns:2,take:.5},
  {cat:'Anime-style',id:'regen',name:'Aura Regen',icon:'✨',color:'#9dffb0',target:'self',turns:3,dot:-8},
@@ -48,13 +48,17 @@ const FXLIB=[
  {cat:'Fantasy mage',id:'wardbreak',name:'Ward Break',icon:'🔓',color:'#ffb74d',target:'foe',turns:3,take:1.3,mods:{def:.8,spd:.8}}];
 const fxAll=()=>FXLIB.concat(store.get('fx',[]).map(e=>({cat:'Custom',...e})));
 const fxDef=id=>fxAll().find(e=>e.id==id);
-// default effects for the built-in fighters (custom fighters pick their own in the maker)
-const DEFAULT_FX={red:{ability:[{id:'burn',ch:.35}],range:[{id:'defdown',ch:.3}],final:[{id:'curse',ch:1}],ult:[{id:'bleed',ch:.5},{id:'rage',ch:1}]},
- blue:{ability:[{id:'paralysis',ch:.3}],range:[{id:'spedown',ch:.35}],final:[{id:'seal',ch:1}],ult:[{id:'freeze',ch:.35},{id:'spaup',ch:1}]}};
 const TSTYLE={red:'fire',blue:'sparkle'};
 const tstyle=c=>c.tstyle||TSTYLE[c.id]||'aura';
 /* ---- sprite animation: frames cycle at a custom speed ---- */
-function animImg(img,a){if(!img)return;clearInterval(img._t);if(!a||!a.f||a.f.length<2)return;let i=0;img.src=a.f[0];img._t=setInterval(()=>{if(!img.isConnected){clearInterval(img._t);return}i=(i+1)%a.f.length;img.src=a.f[i]},1000/Math.max(1,a.fps||8))}
+function animImg(img,a){if(!img)return;clearInterval(img._t);if(!a||!a.f||a.f.length<2)return;
+ const n=a.f.length,mode=a.mode||'loop',ls=Math.min(Math.max((a.ls||1)-1,0),n-1),en=a.stop>0?Math.min(a.stop,n)-1:n-1;let i=0,d=1,w=0;img.src=a.f[0];
+ img._t=setInterval(()=>{if(!img.isConnected){clearInterval(img._t);return}
+  if(++w<((a.h&&a.h[i])||1))return;w=0;
+  if(mode=='once'){if(i>=en){clearInterval(img._t);return}i++}
+  else if(mode=='pingpong'){i+=d;if(i>=en){i=en;d=-1}else if(i<=0){i=0;d=1}}
+  else{i++;if(i>en)i=Math.min(ls,en)}
+  img.src=a.f[i]},1000/Math.max(1,a.fps||8))}
 // which stored slot a pose uses (form 2 falls back to its stance, then the Transformation sprite, then form 1)
 function slotKey(c,f,k){const s=c.sprites||{},t=c.sprites2||{};if(k=='transform')return s.transform?'transform':slotKey(c,f,'stance');if(f==2){if(t[k])return 'f2_'+k;if(t.stance)return 'f2_stance';if(s.transform)return 'transform'}return s[k]?k:'stance'}
 const slotAnim=(c,f,k)=>(c.anim||{})[slotKey(c,f,k)];
