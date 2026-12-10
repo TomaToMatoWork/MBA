@@ -6,7 +6,7 @@ TYPES=['normal','fire','water','grass','electric','ice','fight','poison','ground
 FB=14, // second-form boost points (1x-5x per stat, total limited so it stays balanced)
 ANIM={stance:'',s1:'atk0',s2:'atk0',s3:'atk0',s4:'atk0',s5:'atk0',s6:'atk0',transform:'xform',hit:'hit',death:'dead',win:'winner',dodge:'dodge',block:'block',counter:'counter'};
 const lab=k=>/^s\d$/.test(k)?((D.moves[+k[1]-1]||{}).n||'Skill '+k[1]):LAB[k];
-const fresh=()=>({name:'',color:'#ff8c00',flip:0,types:['normal','','',''],tstyle:'aura',tvfx:'',tvs:1,anim:{},sprites:{},sprites2:{},sfx:{},scales:{},stats:{hp:50,atk:50,def:50,spa:50,spd:50,spe:50},mult:{hp:1,atk:2,def:2,spa:2,spd:2,spe:2},
+const fresh=()=>({name:'',color:'#ff8c00',flip:0,types:['normal','','',''],tstyle:'aura',tvfx:'',tvs:1,nat:{up:'',dn:''},models:{},anim:{},sprites:{},sprites2:{},sfx:{},scales:{},stats:{hp:50,atk:50,def:50,spa:50,spd:50,spe:50},mult:{hp:1,atk:2,def:2,spa:2,spd:2,spe:2},
  moves:SKDEF.map(s=>({n:s.n,u:'',ux:'',n2:s.n,u2:'',p:s.p,t:s.t,ra:s.ra,sh:s.sh,dl:s.dl,lim:'',cond:'',exh:0,off:!!s.off,pj:'',pf:0,pjs:1,pjy:0,pjr:0,fx:[null,null]}))});
 let D=fresh(),editId=null,pickFor=null,PT={t:'s',f:1,k:'stance'},run=0,FXS={f:[]},PV={pause:false,i:0,view:'duel',zoom:2,bg:'arena',grid:0,onion:0,pin:0,res:0,add:0,cols:4,rows:1};
 const tot=()=>ST.reduce((a,k)=>a+D.stats[k],0),msum=()=>ST.reduce((a,k)=>a+D.mult[k],0),msg=t=>$('#msg').textContent=t;
@@ -15,7 +15,7 @@ const sprite=(f,mx=256)=>new Promise(r=>{const i=new Image();i.onload=()=>{const
 const nat=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true});
 const files=(inp,mx)=>Promise.all([...inp.files].sort(nat).map(f=>sprite(f,mx)));
 const sheet=(file,cols,rows,mx)=>new Promise(r=>{const i=new Image();i.onload=()=>{const fw=i.width/cols,fh=i.height/rows,out=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const c=document.createElement('canvas'),s=Math.min(1,mx/Math.max(fw,fh));c.width=Math.max(1,Math.round(fw*s));c.height=Math.max(1,Math.round(fh*s));c.getContext('2d').drawImage(i,x*fw,y*fh,fw,fh,0,0,c.width,c.height);out.push(c.toDataURL('image/png'))}r(out)};i.src=URL.createObjectURL(file)});
-const pts=()=>{$('#pts').textContent=`${tot()}/${CONFIG.customBudget} points`;if($('#mult'))renderMult()};
+const pts=()=>{if($('#pts'))$('#pts').textContent=`${tot()}/${CONFIG.customBudget} points`;updStats();if($('#mult'))renderMult()};
 const mvb=(u,n,id)=>`<div class="mvb${u?'':' blank'}" ${id?`id="${id}"`:''} style="background:url(${A('mv/'+(u||'blank'))}) center/100% 100% no-repeat"><span>${n}</span></div>`;
 /* ---------- animation slots: first frame lives in the normal field, extra frames + settings in D.anim[key] ---------- */
 const slotStr=key=>key=='tvfx'?D.tvfx:key.startsWith('proj_')?D.moves[+key.slice(5)].pj:key.startsWith('f2_')?D.sprites2[key.slice(3)]:D.sprites[key];
@@ -23,7 +23,7 @@ const setFirst=(key,s)=>{if(key=='tvfx')D.tvfx=s;else if(key.startsWith('proj_')
 /* per-frame settings (parallel arrays on the animation): hold beats, size (1 = normal), X/Y offset in % of the sprite, flip */
 const PFD={h:1,s:1,ox:0,oy:0,fl:0},PFK=Object.keys(PFD),MAXFR=60;
 const getFr=key=>{const a=D.anim[key];if(a&&a.f&&a.f.length>1)return a;const s=slotStr(key);return s?{f:[s],fps:8}:null};
-const setFr=(key,fr,keep)=>{const old=D.anim[key]||{};setFirst(key,fr[0]||'');
+const setFr=(key,fr,keep)=>{const old=D.anim[key]||{};if(!keep)delete D.models[key];setFirst(key,fr[0]||'');
  if(fr.length>1){const o={...old,f:fr,fps:old.fps||8};PFK.forEach(k=>o[k]=fr.map((_,i)=>keep&&old[k]&&old[k][i]!=null?old[k][i]:PFD[k]));D.anim[key]=o}else delete D.anim[key]};
 const mxOf=key=>PV.res||(key=='tvfx'?160:key.startsWith('proj_')?128:256);
 function editFrames(key,op,i){const a=D.anim[key];if(!a)return;const f=a.f,sw=(p,q)=>{[f[p],f[q]]=[f[q],f[p]];PFK.forEach(k=>{[a[k][p],a[k][q]]=[a[k][q],a[k][p]]})};
@@ -174,7 +174,7 @@ const skillHTML=i=>{const m=D.moves[i];return `<div class="mrow${m.off?' off':''
  <div class="fxrow">${[0,1].map(j=>`<select data-fx="${i}-${j}">${fxOpts((m.fx[j]||{}).id)}</select><select data-fc="${i}-${j}">${[25,50,75,100].map(v=>`<option value="${v}"${Math.round(((m.fx[j]||{}).ch||.5)*100)==v?' selected':''}>${v}%</option>`).join('')}</select>`).join('')}</div><label class="fl"><input type="checkbox" data-pf="${i}" ${m.pf?'checked':''}> Flip projectile</label></div>`};
 const OPENSK=new Set([0]);
 const movesHTML=()=>`<h3>Skills</h3><small>Each skill is built from a range, a shape and a delivery. Energy cost is automatic from its power. Tap a skill to open it.</small>`+D.moves.map((m,i)=>`<details class="acc" data-ac="${i}"${OPENSK.has(i)?' open':''}><summary><span id="sum${i}">${m.n}</span>${m.u?typeChips([m.u]):'<span class="tchip" style="background:#666">none</span>'}${m.ux?typeChips([m.ux]):''}${m.off?' <small>(off)</small>':''}</summary>${skillHTML(i)}</details>`).join('');
-const fromChar=c0=>{const c=migrateChar(JSON.parse(JSON.stringify(c0))),d=fresh(),f=c.form2||{};Object.assign(d,{name:c.name,color:c.color,flip:c.flip||0,types:[(c.types||['normal'])[0]||'normal',(c.types||[])[1]||'',(c.types||[])[2]||'',(c.types||[])[3]||''],tstyle:c.tstyle||'aura',tvfx:c.tvfx||'',tvs:c.tvs||1,anim:c.anim||{},stats:{...c.stats},sprites:{...c.sprites},sprites2:{...(c.sprites2||{})},sfx:{...(c.sfx||{})},scales:{...(c.scales||{})},mult:{...d.mult,...(f.mult||{})}});
+const fromChar=c0=>{const c=migrateChar(JSON.parse(JSON.stringify(c0))),d=fresh(),f=c.form2||{};Object.assign(d,{name:c.name,color:c.color,flip:c.flip||0,types:[(c.types||['normal'])[0]||'normal',(c.types||[])[1]||'',(c.types||[])[2]||'',(c.types||[])[3]||''],tstyle:c.tstyle||'aura',tvfx:c.tvfx||'',tvs:c.tvs||1,nat:{up:'',dn:'',...(c.nature||{})},models:{...(c.models||{})},anim:c.anim||{},stats:{...c.stats},sprites:{...c.sprites},sprites2:{...(c.sprites2||{})},sfx:{...(c.sfx||{})},scales:{...(c.scales||{})},mult:{...d.mult,...(f.mult||{})}});
  d.moves=d.moves.map((m,i)=>{const s=(c.moves||[])[i];if(!s)return m;return{...m,n:s.n||m.n,u:s.u||'',ux:s.ux||'',n2:(f.names&&f.names[i])||s.n||m.n,u2:(f.ui&&f.ui[i])||'',p:s.p,t:s.t||'p',ra:s.ra||'melee',sh:s.sh||'single',dl:s.dl||'',lim:s.lim||'',cond:s.cond||'',exh:s.exh?1:0,off:!!s.off,pj:s.proj||'',pf:s.pf||0,pjs:s.pjs||1,pjy:s.pjy||0,pjr:s.pjr||0,fx:[(s.fx||[])[0]||null,(s.fx||[])[1]||null]}});return d};
 const fxEditHTML=()=>`<h3>Custom status effects</h3><small>Make your own anime-style effect (with its own icon or animated sprite), then attach it to any skill below.</small>
 <div class="fxed"><input id="fxn" maxlength="14" placeholder="Effect name"><input id="fxi" maxlength="4" placeholder="Icon" value="✨" style="width:64px"><input type="color" id="fxc" value="#ff8c00">
@@ -203,28 +203,32 @@ function openPick(t){pickFor=t;$('#pkg').innerHTML=['',...TYPES].map(u=>`<button
 $('#pk').onclick=e=>{if(e.target.id=='pk')$('#pk').hidden=true};
 /* ---------- second form boost ---------- */
 function renderMult(){
- $('#mult').innerHTML=`<h3>Second form boost <small>${msum()}/${FB} points</small></h3><small>Pick 1x to 5x for each stat. Points are limited, so a form can't boost everything to 5x.</small>`+ST.map(k=>`<div class="row"><b>${NM[k]}</b><div class="mx">${[1,2,3,4,5].map(v=>`<button class="mxb${D.mult[k]==v?' on':''}" data-m="${k}" data-v="${v}">${v}x</button>`).join('')}</div><em class="pv2">${k=='hp'?Math.round((D.stats.hp*4+60)*D.mult.hp)+' HP':'→ '+Math.round(D.stats[k]*D.mult[k])}</em></div>`).join('');
+ $('#mult').innerHTML=`<h3>Second form boost <small>${msum()}/${FB} points</small></h3><small>Pick 1x to 5x for each stat. Points are limited, so a form can't boost everything to 5x.</small>`+ST.map(k=>`<div class="row"><b>${NM[k]}</b><div class="mx">${[1,2,3,4,5].map(v=>`<button class="mxb${D.mult[k]==v?' on':''}" data-m="${k}" data-v="${v}">${v}x</button>`).join('')}</div><em class="pv2">${k=='hp'?Math.round((D.stats.hp*4+60)*D.mult.hp)+' HP':'→ '+Math.round(effStats()[k]*D.mult[k])}</em></div>`).join('');
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m,o=msum()-D.mult[k];D.mult[k]=Math.max(1,Math.min(+b.dataset.v,FB-o));renderMult()})}
 /* ---------- form ---------- */
-const row=(k,s2)=>{const key=s2?'f2_'+k:k,src=(s2?D.sprites2:D.sprites)[k],n=D.anim[key]?D.anim[key].f.length:0;return `<div class="row"><b>${lab(k)}${n>1?` <small>(${n} frames)</small>`:''}</b><label class="up">${src?`<img src="${src}">`:'Sprite'}<input type="file" accept="image/*" multiple data-${s2?'s2':'s'}="${k}" hidden></label>${s2?'':`<label class="up">${D.sfx[k]?'🔊 ✔':'🔊 Sound'}<input type="file" accept="audio/*" data-a="${k}" hidden></label>`}</div>`};
+const row=(k,s2)=>{const key=s2?'f2_'+k:k,src=(s2?D.sprites2:D.sprites)[k],n=D.anim[key]?D.anim[key].f.length:0;return `<div class="row"><b>${lab(k)}${n>1?` <small>(${n} frames)</small>`:''}</b><label class="up">${src?`<img src="${src}">`:'📁 Import'}<input type="file" accept="image/*" multiple data-${s2?'s2':'s'}="${k}" hidden></label><button class="up mkb" data-mk="${key}" title="Build this sprite from shapes and layers">${D.models[key]?'✏️ Edit':'🎨 Make'}</button>${s2?'':`<label class="up">${D.sfx[k]?'🔊 ✔':'🔊 Sound'}<input type="file" accept="audio/*" data-a="${k}" hidden></label>`}</div>`};
+function makeSprite(key){const f2=key.startsWith('f2_'),k=f2?key.slice(3):key;
+ openStudio({title:lab(k)+(f2?' (Form 2)':''),layers:D.models[key]||null,
+  keys:()=>Object.keys(D.models).filter(x=>x!=key).map(x=>{const g=x.startsWith('f2_');return[x,lab(g?x.slice(3):x)+(g?' (Form 2)':'')]}),get:x=>D.models[x],
+  onSave:(url,layers)=>{D.models[key]=layers;setFirst(key,url);const a=D.anim[key];if(a&&a.f)a.f[0]=url;draw();msg('Sprite made! Check it in the Animate tab.')}})}
 let TAB='basics';
 const TABS=[['basics','⚙ Basics'],['types','🧬 Types'],['sprites','🖼 Sprites'],['anim','🎞 Animate'],['skills','⚔ Skills'],['stats','📊 Stats'],['fx','✨ Effects'],['saved','💾 Saved']];
 const checkHTML=()=>{const ts=D.types.filter(Boolean),on=D.moves.filter(m=>!m.off).length,its=[[!!D.name.trim(),'Name your fighter','basics'],[!!D.sprites.stance,'Stance sprite (required)','sprites'],[ts.length>0,'Types: '+hybridName(ts),'types'],[true,on+' skill(s) on','skills'],[tot()<=CONFIG.customBudget,'Stats '+tot()+'/'+CONFIG.customBudget,'stats']];return `<div class="chk">${its.map(([ok,t,tab])=>`<button class="ck ${ok?'ok':'no'}" data-tab="${tab}">${ok?'✔':'•'} ${t}</button>`).join('')}</div>`};
-const gotoTab=t=>{TAB=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==TAB));document.querySelectorAll('.tabb').forEach(x=>x.classList.toggle('on',x.dataset.tab==TAB));$('#form').classList.toggle('wide',TAB=='anim');if(TAB=='anim')layoutStage();window.scrollTo(0,0)};
+const gotoTab=t=>{TAB=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==TAB));document.querySelectorAll('.tabb').forEach(x=>x.classList.toggle('on',x.dataset.tab==TAB));$('#form').classList.toggle('wide',TAB=='anim'||TAB=='stats');if(TAB=='anim')layoutStage();window.scrollTo(0,0)};
 const bindTabs=()=>document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>gotoTab(b.dataset.tab));
 const refreshChk=()=>{const c=$('#chkbox');if(c){c.innerHTML=checkHTML();bindTabs()}};
 function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on':''}" data-t="${k}">${h}</div>`;
  $('#form').innerHTML=`<div class="tabbar">${TABS.map(([k,l])=>`<button class="tabb${TAB==k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>${editId?`<div class="editing">✏️ Editing <b>${D.name||'fighter'}</b> <button class="chip2" id="cancelEdit">Cancel</button></div>`:''}
  ${tb('basics',`<h3>Basics</h3><input id="nm" placeholder="Fighter name" maxlength="20" value="${D.name}"><div class="row"><b>Aura color</b><input type="color" id="cl" value="${D.color}"></div><div class="row"><b>Transformation effect</b><select id="tst">${OPT(['aura','lightning','fire','ice','sparkle'],D.tstyle)}</select></div><h3>Checklist</h3><div id="chkbox">${checkHTML()}</div><small>Tap an item to jump to it. Use the tabs above to move around; Save is always at the bottom.</small>`)}
  ${tb('types',typeUI())}
- ${tb('sprites',`<h3>Sprites &amp; sound effects</h3><small>Select several images in one slot to make an animation (tune it in the Animate tab).</small>${KEYS.map(k=>row(k,0)).join('')}<h3>Second form sprites <small>(optional)</small></h3><small>Used after transforming. Missing ones use the form 2 stance, then the Transformation sprite.</small>${K2.map(k=>row(k,1)).join('')}`)}
+ ${tb('sprites',`<h3>Sprites &amp; sound effects</h3><small>For every pose: <b>📁 Import</b> your own image(s), or <b>🎨 Make</b> one yourself from shapes and layers in the Sprite Studio. Several imported images in one slot become an animation (tune it in the Animate tab).</small>${KEYS.map(k=>row(k,0)).join('')}<h3>Second form sprites <small>(optional)</small></h3><small>Used after transforming. Missing ones use the form 2 stance, then the Transformation sprite.</small>${K2.map(k=>row(k,1)).join('')}`)}
  ${tb('anim',previewHTML())}
  ${tb('skills',movesHTML())}
- ${tb('stats',`<h3>Stats <small id="pts"></small></h3>${ST.map(k=>`<div class="row"><b>${NM[k]}</b><input type="range" min="5" max="150" value="${D.stats[k]}" data-k="${k}"><output id="o_${k}">${D.stats[k]}</output></div>`).join('')}<div id="mult"></div>`)}
+ ${tb('stats',statsHTML())}
  ${tb('fx',fxEditHTML())}
  ${tb('saved','<h3>Saved fighters</h3><div id="saved"></div>')}
  <div class="savebar"><span id="msg"></span><button class="btn" id="sv">${editId?'Save changes':'Save fighter'}</button></div>`;
- $('#form').classList.toggle('wide',TAB=='anim');pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
+ $('#form').classList.toggle('wide',TAB=='anim'||TAB=='stats');pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
  [1,2,3,4].forEach(n=>$('#ty'+n).onchange=e=>{D.types[n-1]=e.target.value;tyInfo();refreshChk()});document.querySelectorAll('[data-hy]').forEach(b=>b.onclick=()=>{D.types=b.dataset.hy=='x'?['normal','','','']:[...HYBRIDS[+b.dataset.hy].t,'','','',''].slice(0,4);draw()});
  bindTabs();document.querySelectorAll('[data-ac]').forEach(d=>d.addEventListener('toggle',()=>{d.open?OPENSK.add(+d.dataset.ac):OPENSK.delete(+d.dataset.ac)}));
  $('#nm').oninput=e=>{D.name=e.target.value;refreshChk()};$('#cl').oninput=e=>D.color=e.target.value;
@@ -239,13 +243,14 @@ function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on'
  document.querySelectorAll('[data-fx]').forEach(s=>s.onchange=()=>{const [i,j]=s.dataset.fx.split('-').map(Number);D.moves[i].fx[j]=s.value?{id:s.value,ch:document.querySelector(`[data-fc="${i}-${j}"]`).value/100}:null});
  document.querySelectorAll('[data-fc]').forEach(s=>s.onchange=()=>{const [i,j]=s.dataset.fc.split('-').map(Number),e=D.moves[i].fx[j];if(e)e.ch=s.value/100});
  document.querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>{D.moves[+i.dataset.pf].pf=i.checked?1:0;showTarget(0)});
+ document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>makeSprite(b.dataset.mk));
  document.querySelectorAll('[data-s]').forEach(i=>i.onchange=async()=>{if(i.files.length){setFr(i.dataset.s,await files(i,256));draw()}});
  document.querySelectorAll('[data-s2]').forEach(i=>i.onchange=async()=>{if(i.files.length){setFr('f2_'+i.dataset.s2,await files(i,256));draw()}});
  document.querySelectorAll('[data-a]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>1500000)return msg('Sound too big (max 1.5 MB).');D.sfx[i.dataset.a]=await rd(f);draw()});
- document.querySelectorAll('[data-k]').forEach(r=>r.oninput=()=>{const k=r.dataset.k,v=Math.min(+r.value,CONFIG.customBudget-(tot()-D.stats[k]));D.stats[k]=v;r.value=v;$('#o_'+k).textContent=v;pts()});
+ bindStats();
  list();window.scrollTo(0,sy);
  $('#sv').onclick=async()=>{if(!D.name.trim())return msg('Give your fighter a name.');if(!D.sprites.stance)return msg('Import at least the Stance sprite.');
-  await idb.put({id:editId||'c_'+Date.now(),custom:true,v:3,types:[...new Set(D.types.filter(Boolean))],tstyle:D.tstyle,tvfx:D.tvfx,tvs:D.tvs,anim:D.anim,name:D.name.trim(),role:'Custom',color:D.color,desc:'Custom fighter.',flip:D.flip,scales:D.scales,stats:D.stats,sprites:D.sprites,sprites2:D.sprites2,sfx:D.sfx,
+  await idb.put({id:editId||'c_'+Date.now(),custom:true,v:3,types:[...new Set(D.types.filter(Boolean))],tstyle:D.tstyle,tvfx:D.tvfx,tvs:D.tvs,nature:{...D.nat},models:D.models,anim:D.anim,name:D.name.trim(),role:'Custom',color:D.color,desc:'Custom fighter.',flip:D.flip,scales:D.scales,stats:D.stats,sprites:D.sprites,sprites2:D.sprites2,sfx:D.sfx,
    moves:D.moves.map((m,i)=>({k:'s'+(i+1),n:m.n.trim()||'Skill '+(i+1),u:m.u,ux:m.ux||'',t:m.t,p:m.p,ra:m.ra,sh:m.sh,dl:m.dl,lim:m.lim,cond:m.cond,exh:m.exh,off:m.off,proj:m.pj,pf:m.pf,pjs:m.pjs,pjy:m.pjy,pjr:m.pjr,fx:m.fx.filter(Boolean)})),
    form2:{name:D.name.trim()+' (Form 2)',color:D.color,desc:'Custom 2nd form: stat boosts chosen in the maker.',mult:{...D.mult},names:D.moves.map((m,i)=>m.n2.trim()||m.n.trim()||'Skill '+(i+1)),ui:D.moves.map(m=>m.u2)}});
   editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};TAB='saved';draw();msg('Saved! Pick it in Start.')}}
