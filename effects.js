@@ -51,14 +51,32 @@ const fxDef=id=>fxAll().find(e=>e.id==id);
 const TSTYLE={red:'fire',blue:'sparkle'};
 const tstyle=c=>c.tstyle||TSTYLE[c.id]||'aura';
 /* ---- sprite animation: frames cycle at a custom speed ---- */
-function animImg(img,a){if(!img)return;clearInterval(img._t);if(!a||!a.f||a.f.length<2)return;
- const n=a.f.length,mode=a.mode||'loop',ls=Math.min(Math.max((a.ls||1)-1,0),n-1),en=a.stop>0?Math.min(a.stop,n)-1:n-1;let i=0,d=1,w=0;img.src=a.f[0];
- img._t=setInterval(()=>{if(!img.isConnected){clearInterval(img._t);return}
-  if(++w<((a.h&&a.h[i])||1))return;w=0;
-  if(mode=='once'){if(i>=en){clearInterval(img._t);return}i++}
-  else if(mode=='pingpong'){i+=d;if(i>=en){i=en;d=-1}else if(i<=0){i=0;d=1}}
-  else{i++;if(i>en)i=Math.min(ls,en)}
-  img.src=a.f[i]},1000/Math.max(1,a.fps||8))}
+/* Per-frame settings live in parallel arrays on the animation: h = hold beats, s = size (1 = normal), ox/oy = offset in % of the sprite, fl = flipped.
+   Playback options: fps, mode (loop / once / pingpong / reverse / revonce / bounce / random), ls = loop from, stop = last frame, rep = repeat count (0 = forever), dl = start delay (ms), px = crisp pixels. */
+const ANIM_MODES=[['loop','Loop'],['once','Play once (hold last frame)'],['pingpong','Ping-pong'],['reverse','Reverse loop'],['revonce','Reverse once (hold first frame)'],['bounce','Bounce once (there and back)'],['random','Random frames']];
+function showFrame(img,a,i){if(!img||!a||!a.f||!a.f[i])return;img.src=a.f[i];
+ const s=(a.s&&a.s[i])||1,x=(a.ox&&a.ox[i])||0,y=(a.oy&&a.oy[i])||0,fl=a.fl&&a.fl[i];
+ if(s!=1||x||y||fl){img.style.transformOrigin=img.classList.contains('fig')?'50% 100%':'50% 50%';img.style.scale=(fl?-s:s)+' '+s;img.style.translate=x+'% '+(-y)+'%'}else{img.style.scale=img.style.translate=img.style.transformOrigin=''}}
+function animImg(img,a){if(!img)return;clearInterval(img._t);clearTimeout(img._d);img.style.scale=img.style.translate=img.style.transformOrigin=img.style.imageRendering='';
+ if(!a||!a.f||a.f.length<2)return;
+ const n=a.f.length,mode=a.mode||'loop',ls=Math.min(Math.max((a.ls||1)-1,0),n-1),en=a.stop>0?Math.min(a.stop,n)-1:n-1,rep=a.rep||0;
+ let i=(mode=='reverse'||mode=='revonce')?en:0,d=(mode=='reverse'||mode=='revonce')?-1:1,w=0,cyc=0;
+ if(a.px)img.style.imageRendering='pixelated';
+ showFrame(img,a,i);
+ const stop=()=>clearInterval(img._t),done=()=>{if(rep&&++cyc>=rep){stop();return true}return false};
+ const step=()=>{
+  if(mode=='once'){if(i>=en){stop();return}i++}
+  else if(mode=='revonce'){if(i<=0){stop();return}i--}
+  else if(mode=='bounce'){i+=d;if(d>0&&i>=en){i=en;d=-1}else if(d<0&&i<=0){i=0;stop()}}
+  else if(mode=='pingpong'){i+=d;if(i>=en){i=en;d=-1}else if(i<=0){i=0;d=1;if(done())return}}
+  else if(mode=='reverse'){i--;if(i<0){i=en;if(done())return}}
+  else if(mode=='random'){i=Math.floor(Math.random()*(en+1));if(++w2>en&&done())return}
+  else{i++;if(i>en){if(done()){i=en;return}i=Math.min(ls,en)}}
+  showFrame(img,a,i)};
+ let w2=0;
+ const run=()=>{img._t=setInterval(()=>{if(!img.isConnected){stop();return}
+  if(++w<((a.h&&a.h[i])||1))return;w=0;step()},1000/Math.max(1,a.fps||8))};
+ if(a.dl>0)img._d=setTimeout(run,a.dl);else run()}
 // which stored slot a pose uses (form 2 falls back to its stance, then the Transformation sprite, then form 1)
 function slotKey(c,f,k){const s=c.sprites||{},t=c.sprites2||{};if(k=='transform')return s.transform?'transform':slotKey(c,f,'stance');if(f==2){if(t[k])return 'f2_'+k;if(t.stance)return 'f2_stance';if(s.transform)return 'transform'}return s[k]?k:'stance'}
 const slotAnim=(c,f,k)=>(c.anim||{})[slotKey(c,f,k)];

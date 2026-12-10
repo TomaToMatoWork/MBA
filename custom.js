@@ -8,7 +8,7 @@ ANIM={stance:'',s1:'atk0',s2:'atk0',s3:'atk0',s4:'atk0',s5:'atk0',s6:'atk0',tran
 const lab=k=>/^s\d$/.test(k)?((D.moves[+k[1]-1]||{}).n||'Skill '+k[1]):LAB[k];
 const fresh=()=>({name:'',color:'#ff8c00',flip:0,types:['normal','','',''],tstyle:'aura',tvfx:'',tvs:1,anim:{},sprites:{},sprites2:{},sfx:{},scales:{},stats:{hp:50,atk:50,def:50,spa:50,spd:50,spe:50},mult:{hp:1,atk:2,def:2,spa:2,spd:2,spe:2},
  moves:SKDEF.map(s=>({n:s.n,u:'',ux:'',n2:s.n,u2:'',p:s.p,t:s.t,ra:s.ra,sh:s.sh,dl:s.dl,lim:'',cond:'',exh:0,off:!!s.off,pj:'',pf:0,pjs:1,pjy:0,pjr:0,fx:[null,null]}))});
-let D=fresh(),editId=null,pickFor=null,PT={t:'s',f:1,k:'stance'},run=0,FXS={f:[]},PV={pause:false,i:0};
+let D=fresh(),editId=null,pickFor=null,PT={t:'s',f:1,k:'stance'},run=0,FXS={f:[]},PV={pause:false,i:0,view:'duel',zoom:2,bg:'arena',grid:0,onion:0,pin:0,res:0,add:0,cols:4,rows:1};
 const tot=()=>ST.reduce((a,k)=>a+D.stats[k],0),msum=()=>ST.reduce((a,k)=>a+D.mult[k],0),msg=t=>$('#msg').textContent=t;
 const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
 const sprite=(f,mx=256)=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.src=URL.createObjectURL(f)});
@@ -20,16 +20,19 @@ const mvb=(u,n,id)=>`<div class="mvb${u?'':' blank'}" ${id?`id="${id}"`:''} styl
 /* ---------- animation slots: first frame lives in the normal field, extra frames + settings in D.anim[key] ---------- */
 const slotStr=key=>key=='tvfx'?D.tvfx:key.startsWith('proj_')?D.moves[+key.slice(5)].pj:key.startsWith('f2_')?D.sprites2[key.slice(3)]:D.sprites[key];
 const setFirst=(key,s)=>{if(key=='tvfx')D.tvfx=s;else if(key.startsWith('proj_'))D.moves[+key.slice(5)].pj=s;else if(key.startsWith('f2_'))D.sprites2[key.slice(3)]=s;else D.sprites[key]=s};
+/* per-frame settings (parallel arrays on the animation): hold beats, size (1 = normal), X/Y offset in % of the sprite, flip */
+const PFD={h:1,s:1,ox:0,oy:0,fl:0},PFK=Object.keys(PFD),MAXFR=60;
 const getFr=key=>{const a=D.anim[key];if(a&&a.f&&a.f.length>1)return a;const s=slotStr(key);return s?{f:[s],fps:8}:null};
-const setFr=(key,fr)=>{const old=D.anim[key]||{};setFirst(key,fr[0]||'');if(fr.length>1)D.anim[key]={...old,f:fr,fps:old.fps||8,h:fr.map((_,i)=>(old.h&&old.h[i])||1)};else delete D.anim[key]};
-const mxOf=key=>key=='tvfx'?160:key.startsWith('proj_')?128:256;
-function editFrames(key,op,i){const a=D.anim[key];if(!a)return;const f=a.f,h=a.h||f.map(()=>1);
- if(op=='L'&&i>0){[f[i-1],f[i]]=[f[i],f[i-1]];[h[i-1],h[i]]=[h[i],h[i-1]]}
- if(op=='R'&&i<f.length-1){[f[i+1],f[i]]=[f[i],f[i+1]];[h[i+1],h[i]]=[h[i],h[i+1]]}
- if(op=='D'){f.splice(i+1,0,f[i]);h.splice(i+1,0,h[i])}
- if(op=='X'&&f.length>2){f.splice(i,1);h.splice(i,1)}
- a.h=h;setFirst(key,f[0]);draw()}
-/* ---------- preview ---------- */
+const setFr=(key,fr,keep)=>{const old=D.anim[key]||{};setFirst(key,fr[0]||'');
+ if(fr.length>1){const o={...old,f:fr,fps:old.fps||8};PFK.forEach(k=>o[k]=fr.map((_,i)=>keep&&old[k]&&old[k][i]!=null?old[k][i]:PFD[k]));D.anim[key]=o}else delete D.anim[key]};
+const mxOf=key=>PV.res||(key=='tvfx'?160:key.startsWith('proj_')?128:256);
+function editFrames(key,op,i){const a=D.anim[key];if(!a)return;const f=a.f,sw=(p,q)=>{[f[p],f[q]]=[f[q],f[p]];PFK.forEach(k=>{[a[k][p],a[k][q]]=[a[k][q],a[k][p]]})};
+ if(op=='L'&&i>0){sw(i-1,i);PV.i=i-1}
+ if(op=='R'&&i<f.length-1){sw(i,i+1);PV.i=i+1}
+ if(op=='D'){if(f.length>=MAXFR)return msg('Max '+MAXFR+' frames.');f.splice(i+1,0,f[i]);PFK.forEach(k=>a[k].splice(i+1,0,a[k][i]));PV.i=i+1}
+ if(op=='V'){f.reverse();PFK.forEach(k=>a[k].reverse());PV.i=f.length-1-PV.i}
+ if(op=='X'){if(f.length>2){f.splice(i,1);PFK.forEach(k=>a[k].splice(i,1));PV.i=Math.min(PV.i,f.length-1)}else{const keep=f[1-i];delete D.anim[key];setFirst(key,keep);PV.i=0;PV.pause=false;return draw()}}
+ setFirst(key,f[0]);draw()}
 const skey=(f,k)=>(f==2?'f2_':'')+k,sscale=(f,k)=>D.scales[skey(f,k)]??1;
 const spriteSrc=(f,k)=>{const s=D.sprites,t=D.sprites2;if(k=='transform')return s.transform||spriteSrc(f,'stance');return f==2?(t[k]||t.stance||s.transform||s[k]||s.stance):(s[k]||s.stance)};
 const cwSt=sc=>`transform-origin:50% 100%;transform:scale(${sc})${D.flip?' scaleX(-1)':''}`;
@@ -40,48 +43,110 @@ function arenaHTML(){const st=D.sprites.stance;
  if(PT.t=='fx'){const d=fxDef(PT.id);if(!d||!st)return nopv('Import a Stance sprite first');return `<div class="f afx" id="pf0" style="--fx:${d.color}"><div class="fxs"><span>${d.icon}</span></div>${d.spr?`<div class="fxovs"><img class="fxov" src="${d.spr}" alt=""></div>`:''}<div class="mir"><div class="cw" style="${cwSt(sscale(1,'stance'))}"><img class="fig custom" src="${st}" alt=""></div></div></div>`}
  if(PT.t=='v'){if(!st)return nopv('Import a Stance sprite first');if(!D.tvfx)return nopv('Import a VFX sprite below (it plays when transforming)');const z=150*D.tvs;return fighter(st,sscale(1,'stance'),'pf0',0)+fighter(st,sscale(1,'stance'),'pf1',1)+`<img class="tvp" src="${D.tvfx}" alt="" style="width:${z}px;height:${z}px">`}
  if(PT.t=='p'){const m=D.moves[PT.i];if(!st)return nopv('Import a Stance sprite first');if(!m.pj)return nopv('Import a projectile for this skill first');return fighter(st,sscale(1,'stance'),'pf0',0)+fighter(st,sscale(1,'stance'),'pf1',1)+projEl(PT.i,0)+projEl(PT.i,1)}
- const src=spriteSrc(PT.f,PT.k);if(!src)return nopv('Import a Stance sprite to see the preview');const sc=sscale(PT.f,PT.k);return fighter(src,sc,'pf0',0)+fighter(src,sc,'pf1',1)}
-function runAnim(im,a,edited){if(edited&&PV.pause&&a&&a.f&&a.f.length>1){clearInterval(im._t);im.src=a.f[((PV.i%a.f.length)+a.f.length)%a.f.length]}else animImg(im,a)}
+ const src=spriteSrc(PT.f,PT.k);if(!src)return nopv('Import a Stance sprite to see the preview');const sc=sscale(PT.f,PT.k);return solo()?fighter(src,sc,'pf0',0):fighter(src,sc,'pf0',0)+fighter(src,sc,'pf1',1)}
+/* ---------- player stage ---------- */
+const solo=()=>PV.view=='solo'&&PT.t=='s',stageCls=()=>`stage bg-${PV.bg}${PV.grid?' grid':''}`;
+function layoutStage(){const w=$('#pvw'),p=$('#pv');if(!w||!p)return;const W=w.clientWidth||460,z=Math.max(.6,Math.min(PV.zoom,W/(solo()?200:300)));
+ w.style.height=Math.round(170*z)+'px';p.style.width=(W/z)+'px';p.style.transform=`scale(${z})`;p.classList.toggle('solo',solo())}
+function runAnim(im,a,edited){if(edited&&PV.pause&&a&&a.f&&a.f.length>1){clearInterval(im._t);clearTimeout(im._d);im.style.imageRendering=a.px?'pixelated':'';const n=a.f.length;showFrame(im,a,((PV.i%n)+n)%n)}else animImg(im,a)}
 function pvAnim(){document.querySelectorAll('#pv img.fig').forEach(im=>runAnim(im,PT.t=='s'?slotAnim(D,PT.f,PT.k):slotAnim(D,1,'stance'),PT.t=='s'));document.querySelectorAll('#pv .pjv').forEach(im=>runAnim(im,D.anim['proj_'+PT.i],PT.t=='p'));document.querySelectorAll('#pv .tvp').forEach(im=>runAnim(im,D.anim.tvfx,PT.t=='v'));document.querySelectorAll('#pv .fxov').forEach(im=>{const d=fxDef(PT.id);animImg(im,d&&d.sa)})}
-function showTarget(anim){$('#pv').innerHTML=arenaHTML();pvAnim();if(anim&&PT.t=='s'&&ANIM[PT.k]&&$('#pf0')){$('#pf0').classList.add(ANIM[PT.k]);$('#pf1').classList.add(ANIM[PT.k].replace('atk0','atk1'))}}
+function ghost(){if(!PV.onion||!PV.pause||PT.t!='s')return;const a=slotAnim(D,PT.f,PT.k);if(!a||!a.f||a.f.length<2)return;const n=a.f.length,j=((PV.i%n)+n)%n-1;if(j<0)return;
+ document.querySelectorAll('#pv .cw').forEach(cw=>{const g=document.createElement('img');g.className='fig ghost';g.alt='';showFrame(g,a,j);cw.insertBefore(g,cw.firstChild)})}
+function showTarget(anim){layoutStage();$('#pv').innerHTML=arenaHTML();pvAnim();ghost();if(anim&&PT.t=='s'&&ANIM[PT.k]&&$('#pf0')){$('#pf0').classList.add(ANIM[PT.k]);const p1=$('#pf1');if(p1)p1.classList.add(ANIM[PT.k].replace('atk0','atk1'))}}
+const ZS=[['S',1],['M',1.5],['L',2],['XL',3]],BGS=[['arena','Arena'],['dark','Dark'],['light','Light'],['check','Checker']];
+function renderBar(){const a=PT.t=='s'?slotAnim(D,PT.f,PT.k):null,an=a&&a.f&&a.f.length>1;
+ $('#stbar').innerHTML=`<div class="seg">${[['duel','⚔ Duel'],['solo','🔍 Solo']].map(([v,l])=>`<button class="chip2${PV.view==v?' on':''}" data-sv="${v}" title="${v=='solo'?'One fighter, big (poses only)':'Both fighters, like the battle'}">${l}</button>`).join('')}</div><div class="seg" title="Preview size">${ZS.map(([l,v])=>`<button class="chip2${PV.zoom==v?' on':''}" data-sz="${v}">${l}</button>`).join('')}</div><select id="sbg" title="Background">${OPT(BGS.map(b=>b[0]),PV.bg,v=>BGS.find(b=>b[0]==v)[1])}</select><button class="chip2${PV.grid?' on':''}" data-st="grid">▦ Grid</button>${an?`<button class="chip2${PV.onion?' on':''}" data-st="onion" title="Shows the previous frame faintly while paused">👻 Onion</button>`:''}<button class="chip2${PV.pin?' on':''}" data-st="pin" title="Keep the preview on screen while you scroll">📌 Pin</button>`;
+ document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{PV.view=b.dataset.sv;renderBar();showTarget(0)});
+ document.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{PV.zoom=+b.dataset.sz;renderBar();showTarget(0)});
+ $('#sbg').onchange=e=>{PV.bg=e.target.value;$('#pvw').className=stageCls()};
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;PV[k]=PV[k]?0:1;renderBar();if(k=='pin')$('#stw').classList.toggle('pin',!!PV.pin);else if(k=='grid')$('#pvw').className=stageCls();else showTarget(0)})}
+/* ---------- pose picker (grouped) ---------- */
+const nfr=key=>{const a=D.anim[key];return a&&a.f?a.f.length:0},isAtk=k=>/^(stance|s\d|transform)$/.test(k);
 function renderChips(){
- const L=PT.f==2?K2:KEYS;
- $('#chips').innerHTML=`<button class="chip2${PT.f==1?' on':''}" data-form="1">Form 1</button><button class="chip2${PT.f==2?' on':''}" data-form="2">Form 2</button><label class="fl"><input type="checkbox" id="flp" ${D.flip?'checked':''}> Flip facing</label><div class="brk"></div>`+L.map(k=>`<button class="chip2${PT.t=='s'&&PT.k==k?' on':''}" data-pv="${k}">${lab(k)}${D.anim[skey(PT.f,k)]?' 🎞':''}</button>`).join('')+D.moves.map((m,i)=>`<button class="chip2${PT.t=='p'&&PT.i==i?' on':''}${m.pj?'':' dis'}" data-pp="${i}">🎯 ${m.n.split(' ')[0]}${D.anim['proj_'+i]?' 🎞':''}</button>`).join('')+`<button class="chip2${PT.t=='v'?' on':''}" data-vfx="1">✨ VFX sprite${D.anim.tvfx?' 🎞':''}</button><button class="chip2 play" id="play">&#9654; Play all</button><button class="chip2 play" id="ptf">✨ Transform FX</button>`;
- document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{PT={t:'s',f:+b.dataset.form,k:'stance'};PV.pause=false;refreshAll(1)});
- document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{run++;PT={t:'s',f:PT.f,k:b.dataset.pv};PV.pause=false;refreshAll(1)});
- document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{run++;PT={t:'p',i:+b.dataset.pp,f:1};PV.pause=false;refreshAll(0)});
- document.querySelectorAll('[data-vfx]').forEach(b=>b.onclick=()=>{run++;PT={t:'v',f:1};PV.pause=false;refreshAll(0)});
+ const L=PT.f==2?K2:KEYS,pc=k=>{const n=nfr(skey(PT.f,k));return `<button class="chip2${PT.t=='s'&&PT.k==k?' on':''}" data-pv="${k}">${lab(k)}${n>1?` <i class="fcn">🎞${n}</i>`:''}</button>`};
+ $('#pose').innerHTML=`<div class="pgrp"><div class="seg"><button class="chip2${PT.f==1?' on':''}" data-form="1">Form 1</button><button class="chip2${PT.f==2?' on':''}" data-form="2">Form 2</button></div><label class="fl"><input type="checkbox" id="flp" ${D.flip?'checked':''}> Flip facing</label></div>
+ <div class="pgrp"><b>Stance &amp; skills</b><div class="chips">${L.filter(isAtk).map(pc).join('')}</div></div>
+ <div class="pgrp"><b>Reactions</b><div class="chips">${L.filter(k=>!isAtk(k)).map(pc).join('')}</div></div>
+ <div class="pgrp"><b>Projectiles &amp; effects</b><div class="chips">${D.moves.map((m,i)=>`<button class="chip2${PT.t=='p'&&PT.i==i?' on':''}${m.pj?'':' dis'}" data-pp="${i}">🎯 ${m.n.split(' ')[0]}${nfr('proj_'+i)>1?` <i class="fcn">🎞${nfr('proj_'+i)}</i>`:''}</button>`).join('')}<button class="chip2${PT.t=='v'?' on':''}" data-vfx="1">✨ VFX sprite${nfr('tvfx')>1?` <i class="fcn">🎞${nfr('tvfx')}</i>`:''}</button></div></div>
+ <div class="pgrp"><div class="chips"><button class="chip2 play" id="play">&#9654; Play all poses</button><button class="chip2 play" id="ptf">✨ Transform FX</button></div></div>`;
+ document.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>{PT={t:'s',f:+b.dataset.form,k:'stance'};PV.pause=false;PV.i=0;refreshAll(1)});
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{run++;PT={t:'s',f:PT.f,k:b.dataset.pv};PV.pause=false;PV.i=0;refreshAll(1)});
+ document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{run++;PT={t:'p',i:+b.dataset.pp,f:1};PV.pause=false;PV.i=0;refreshAll(0)});
+ document.querySelectorAll('[data-vfx]').forEach(b=>b.onclick=()=>{run++;PT={t:'v',f:1};PV.pause=false;PV.i=0;refreshAll(0)});
  $('#flp').onchange=e=>{D.flip=e.target.checked?1:0;showTarget(0)};
- $('#play').onclick=async()=>{const id=++run,back={...PT};PV.pause=false;for(const k of L){if(id!=run)return;PT={t:'s',f:back.f||1,k};renderChips();showTarget(1);await new Promise(r=>setTimeout(r,1000))}PT=back;refreshAll(0)};
- $('#ptf').onclick=()=>{if(!D.sprites.stance)return;run++;PT={t:'s',f:1,k:'stance'};refreshAll(0);const f=$('#pf0');playTransform($('#pv'),f,D.tstyle,D.color,()=>{const im=f.querySelector('img');if(im)im.src=spriteSrc(2,'stance')},D.tvfx?{src:D.tvfx,a:D.anim.tvfx,s:D.tvs}:null).then(()=>refreshAll(0))}}
-const animCtl=key=>{const fr=getFr(key),n=fr?fr.f.length:0,o=D.anim[key]||{},fps=o.fps||8;
- let h=`<div class="row"><b>Frames: ${n}</b><label class="up">Import frames<input type="file" accept="image/*" multiple id="af" hidden></label><label class="up">Import sheet<input type="file" accept="image/*" id="as" hidden></label>${n>1?'<button class="chip2" id="afc">Clear</button>':''}</div><div class="row"><b>Sheet cols × rows</b><input type="number" id="shc" min="1" max="16" value="4" class="num"> × <input type="number" id="shr" min="1" max="8" value="1" class="num"></div><div class="row"><b>Speed (fps)</b><input type="range" id="fps" min="1" max="30" value="${fps}"><output id="fpso">${fps}</output></div>`;
- if(n>1){const w=((PV.i%n)+n)%n;h+=`<div class="row"><b>Mode</b><select id="amode">${OPT(['loop','once','pingpong'],o.mode||'loop',v=>({loop:'Loop',once:'Play once (hold last frame)',pingpong:'Ping-pong'}[v]))}</select></div><div class="row"><b>Loop from frame</b><input type="number" id="als" min="1" max="${n}" value="${o.ls||1}" class="num"><b style="flex:.8">Stop on frame</b><input type="number" id="astop" min="0" max="${n}" value="${o.stop||0}" class="num"></div><small>Loop from = the frame it jumps back to. Stop on = the last frame played (0 = the end). Hold = how many beats a frame stays.</small>
- <div class="strip">${fr.f.map((s,i)=>`<div class="fc${i==w&&PV.pause?' cur':''}"><img src="${s}" alt=""><input type="number" min="1" max="8" value="${(o.h&&o.h[i])||1}" data-hold="${i}" class="num" title="hold"><div><button data-fo="L${i}">◀</button><button data-fo="R${i}">▶</button><button data-fo="D${i}">⧉</button><button data-fo="X${i}">✖</button></div></div>`).join('')}</div>
- <div class="row"><button class="chip2" id="pst0">⏮</button><button class="chip2" id="ppause">${PV.pause?'▶ Play':'⏸ Pause'}</button><button class="chip2" id="pst1">⏭</button><small>frame ${w+1}/${n}</small></div>`}
- return h+`<small>Pick several images to make frames (sorted by file name), or one sprite sheet with its columns × rows.</small>`};
-function bindAnim(key){const mx=mxOf(key),a=()=>D.anim[key];
- $('#af').onchange=async e=>{if(e.target.files.length){setFr(key,await files(e.target,mx));draw()}};
- $('#as').onchange=async e=>{const f=e.target.files[0];if(f){setFr(key,await sheet(f,+$('#shc').value||1,+$('#shr').value||1,mx));draw()}};
- $('#fps').oninput=e=>{const v=+e.target.value;$('#fpso').textContent=v;if(a())a().fps=v;showTarget(0)};
- if($('#afc'))$('#afc').onclick=()=>{delete D.anim[key];PV.pause=false;draw()};
- if($('#amode')){$('#amode').onchange=e=>{a().mode=e.target.value;showTarget(0)};$('#als').onchange=e=>{a().ls=Math.max(1,+e.target.value||1);showTarget(0)};$('#astop').onchange=e=>{a().stop=Math.max(0,+e.target.value||0);showTarget(0)};
-  document.querySelectorAll('[data-hold]').forEach(i=>i.onchange=()=>{a().h[+i.dataset.hold]=Math.max(1,Math.min(8,+i.value||1));showTarget(0)});
-  document.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>editFrames(key,b.dataset.fo[0],+b.dataset.fo.slice(1)));
-  const n=a().f.length;$('#ppause').onclick=()=>{PV.pause=!PV.pause;renderCtl();showTarget(0)};$('#pst0').onclick=()=>{PV.pause=true;PV.i=((PV.i-1)%n+n)%n;renderCtl();showTarget(0)};$('#pst1').onclick=()=>{PV.pause=true;PV.i=(PV.i+1)%n;renderCtl();showTarget(0)}}}
+ $('#play').onclick=async()=>{const id=++run,back={...PT};PV.pause=false;for(const k of L){if(id!=run)return;PT={t:'s',f:back.f||1,k};renderChips();renderBar();showTarget(1);await new Promise(r=>setTimeout(r,1000))}PT=back;refreshAll(0)};
+ $('#ptf').onclick=()=>{if(!D.sprites.stance)return;run++;PT={t:'s',f:1,k:'stance'};refreshAll(0);const f=$('#pf0');playTransform($('#pvw'),f,D.tstyle,D.color,()=>{const im=f.querySelector('img');if(im)im.src=spriteSrc(2,'stance')},D.tvfx?{src:D.tvfx,a:D.anim.tvfx,s:D.tvs}:null).then(()=>refreshAll(0))}}
+/* ---------- controls: frames / selected frame / playback / size ---------- */
+const PVO=new Set(['frames','sel','play','size']),MDESC={loop:'Plays the frames over and over. "Loop from" is the frame it jumps back to.',once:'Plays through one time and stays on the last frame (good for attacks and death).',pingpong:'Plays forwards, then backwards, forever.',reverse:'Plays the frames backwards, over and over.',revonce:'Plays backwards once and stays on the first frame.',bounce:'Plays forwards and back once, ending on the first frame.',random:'Jumps to a random frame each beat (flicker, fire, glitch).'};
+const thumbSt=(o,i)=>{const s=(o.s&&o.s[i])||1,x=(o.ox&&o.ox[i])||0,y=(o.oy&&o.oy[i])||0;return `transform-origin:50% 100%;scale:${o.fl&&o.fl[i]?-s:s} ${s};translate:${x}% ${-y}%`};
+const fmeta=(o,i)=>Math.round(((o.s&&o.s[i])||1)*100)+'%'+((o.h&&o.h[i])>1?' · ⏱'+o.h[i]:''),
+ sld=(id,l,min,max,v,suf)=>`<div class="row"><b>${l}</b><input type="range" id="${id}" min="${min}" max="${max}" value="${v}"><output id="${id}o">${v}${suf}</output></div>`,
+ sec=(id,title,body,tag)=>`<details class="acc2" data-pvo="${id}"${PVO.has(id)?' open':''}><summary>${title}${tag||''}</summary><div class="accb">${body}</div></details>`;
+function secFrames(fr,n,o,w){
+ let h=`<div class="row"><b>${n>1?n+' frames':n?'1 frame (still)':'No frames yet'}</b><label class="up">＋ Frames<input type="file" accept="image/*" multiple id="af" hidden></label><label class="up">▦ Sheet<input type="file" accept="image/*" id="as" hidden></label>${n>1?'<button class="chip2" id="afc">Clear</button>':''}</div>
+ <div class="row"><b>Sheet cols × rows</b><input type="number" id="shc" min="1" max="16" value="${PV.cols}" class="num"> × <input type="number" id="shr" min="1" max="8" value="${PV.rows}" class="num"></div>
+ <div class="row"><label class="fl"><input type="checkbox" id="padd" ${PV.add?'checked':''}> Add to the end (keep current frames)</label><b style="flex:0 0 auto">Quality</b><select id="pres">${OPT([0,128,256,384,512],PV.res,v=>v?v+' px':'Auto')}</select></div>`;
+ if(n>1)h+=`<div class="fgrid">${fr.f.map((s,i)=>`<div class="fc${i==w?' sel':''}" data-fsel="${i}"><span class="fn">${i+1}</span><div class="ft"><img src="${s}" alt="" style="${thumbSt(o,i)}"></div><small class="fm">${fmeta(o,i)}</small><div class="fb"><button data-fo="L${i}" title="Move earlier">◀</button><button data-fo="R${i}" title="Move later">▶</button><button data-fo="D${i}" title="Duplicate">⧉</button><button data-fo="X${i}" title="Delete">✖</button></div></div>`).join('')}</div>
+ <div class="row"><button class="chip2" id="pst0">⏮</button><button class="chip2" id="ppause">${PV.pause?'▶ Play':'⏸ Pause'}</button><button class="chip2" id="pst1">⏭</button><small>frame ${w+1}/${n}</small><button class="chip2" id="prev" style="margin-left:auto">⇄ Reverse order</button></div>`;
+ return h+`<small>Pick several images (sorted by file name) or one sprite sheet. Tap a frame to select it and edit it below.</small>`}
+function secSel(o,n,w){const g=(k,d)=>o[k]&&o[k][w]!=null?o[k][w]:d;
+ return `<div class="selhead"><div class="ft big"><img id="selimg" src="${o.f[w]}" alt="" style="${thumbSt(o,w)}"></div><div><b>Frame ${w+1} of ${n}</b><small>Size, position and hold here change only this frame.</small><div class="row2"><button class="chip2" id="fprev">◀ Prev</button><button class="chip2" id="fnext">Next ▶</button></div></div></div>`+
+ sld('fs','Frame size',10,400,Math.round(g('s',1)*100),'%')+sld('fx','Left / Right',-60,60,g('ox',0),'%')+sld('fy','Down / Up',-60,60,g('oy',0),'%')+sld('fh','Hold (beats)',1,16,g('h',1),'')+
+ `<label class="fl"><input type="checkbox" id="ffl" ${g('fl',0)?'checked':''}> Flip this frame</label><div class="row2"><button class="chip2" id="frst">Reset frame</button><button class="chip2" id="fall">Size → all frames</button><button class="chip2" id="fpos">Position → all</button></div>`}
+function secPlay(o,n){const fps=o.fps||8,m=o.mode||'loop';
+ return sld('fps','Speed (fps)',1,60,fps,'')+`<div class="row2">${[['Slow',4],['Normal',8],['Fast',14],['Rapid',24]].map(([l,v])=>`<button class="chip2${fps==v?' on':''}" data-fps="${v}">${l}</button>`).join('')}</div>
+ <div class="row"><b>Mode</b><select id="amode">${OPT(ANIM_MODES.map(x=>x[0]),m,v=>ANIM_MODES.find(x=>x[0]==v)[1])}</select></div><small id="mdesc">${MDESC[m]}</small>
+ <div class="row"><b>Loop from frame</b><input type="number" id="als" min="1" max="${n}" value="${o.ls||1}" class="num"><b>Stop on frame</b><input type="number" id="astop" min="0" max="${n}" value="${o.stop||0}" class="num"></div>
+ <div class="row"><b>Repeat (0 = forever)</b><input type="number" id="arep" min="0" max="99" value="${o.rep||0}" class="num"><b>Start delay (ms)</b><input type="number" id="adl" min="0" max="5000" step="50" value="${o.dl||0}" class="num"></div>
+ <label class="fl"><input type="checkbox" id="apx" ${o.px?'checked':''}> Crisp pixels (pixel art, no blur)</label><small id="dur"></small><div class="row2"><button class="chip2" id="prst">Reset playback</button></div>
+ <small>Loop from = the frame it jumps back to. Stop on = the last frame played (0 = the end). Hold = how many beats a frame stays.</small>`}
+const durTxt=o=>{const n=o.f.length,b=o.f.reduce((s,_,i)=>s+((o.h&&o.h[i])||1),0);return `One pass ≈ ${(b/(o.fps||8)).toFixed(2)} s (${b} beats)`};
 function renderCtl(){const el=$('#ctl');
  if(PT.t=='fx'){const d=fxDef(PT.id)||{};el.innerHTML=`<small>${d.icon||''} ${d.name||''}: this is the aura, icon${d.spr?' and sprite':''} it shows on a fighter.</small>`;return}
- let h,key;
- if(PT.t=='s'){key=skey(PT.f,PT.k);const v=Math.round(sscale(PT.f,PT.k)*100);h=`<div class="row"><b>Size: ${lab(PT.k)}${PT.f==2?' (Form 2)':''}</b><input type="range" id="scl" min="30" max="250" value="${v}"><output id="sclo">${v}%</output></div><small>Only this sprite changes size.</small>`}
- else if(PT.t=='p'){key='proj_'+PT.i;const m=D.moves[PT.i];h=`<b style="font-size:13px">Projectile: ${m.n}</b><div class="row"><b>Size</b><input type="range" id="ps" min="20" max="300" value="${Math.round(m.pjs*100)}"><output id="pso">${Math.round(m.pjs*100)}%</output></div><div class="row"><b>Up / Down</b><input type="range" id="py" min="-60" max="80" value="${m.pjy}"><output id="pyo">${m.pjy}</output></div><div class="row"><b>Rotate</b><input type="range" id="pr" min="-180" max="180" value="${m.pjr}"><output id="pro">${m.pjr}°</output></div>`}
- else{key='tvfx';const v=Math.round(D.tvs*100);h=`<b style="font-size:13px">Transformation VFX sprite</b><div class="row"><b>VFX size</b><input type="range" id="vs" min="40" max="300" value="${v}"><output id="vso">${v}%</output></div>`}
- el.innerHTML=h+animCtl(key);
+ let sz,key,st;
+ if(PT.t=='s'){key=skey(PT.f,PT.k);const v=Math.round(sscale(PT.f,PT.k)*100);st=`${lab(PT.k)}${PT.f==2?' (Form 2)':''}`;sz=`<div class="row"><b>Size: ${st}</b><input type="range" id="scl" min="30" max="250" value="${v}"><output id="sclo">${v}%</output></div><small>Scales the whole pose (every frame together). Use the frame size above to resize a single frame.</small>`}
+ else if(PT.t=='p'){key='proj_'+PT.i;const m=D.moves[PT.i];st='Projectile';sz=`<b style="font-size:13px">Projectile: ${m.n}</b><div class="row"><b>Size</b><input type="range" id="ps" min="20" max="300" value="${Math.round(m.pjs*100)}"><output id="pso">${Math.round(m.pjs*100)}%</output></div><div class="row"><b>Up / Down</b><input type="range" id="py" min="-60" max="80" value="${m.pjy}"><output id="pyo">${m.pjy}</output></div><div class="row"><b>Rotate</b><input type="range" id="pr" min="-180" max="180" value="${m.pjr}"><output id="pro">${m.pjr}°</output></div>`}
+ else{key='tvfx';const v=Math.round(D.tvs*100);st='VFX';sz=`<div class="row"><b>VFX size</b><input type="range" id="vs" min="40" max="300" value="${v}"><output id="vso">${v}%</output></div>`}
+ const fr=getFr(key),n=fr?fr.f.length:0,o=D.anim[key]||{},w=n>1?((PV.i%n)+n)%n:0;
+ el.innerHTML=sec('frames','🎞 Frames',secFrames(fr,n,o,w),n>1?`<em class="tag">${n}</em>`:'')+(n>1?`<div class="pair">${sec('sel','🎯 Frame '+(w+1)+' settings',secSel(o,n,w))}${sec('play','⚙ Playback',secPlay(o,n))}</div>`:`<small class="hint2">Add 2 or more frames to unlock per-frame size / position and the playback options (speed, modes, repeat, delay…).</small>`)+sec('size','📏 '+(PT.t=='s'?'Whole pose size':st+' size'),sz);
+ el.querySelectorAll('details[data-pvo]').forEach(d=>d.ontoggle=()=>{d.open?PVO.add(d.dataset.pvo):PVO.delete(d.dataset.pvo)});
  if(PT.t=='s')$('#scl').oninput=e=>{D.scales[skey(PT.f,PT.k)]=e.target.value/100;$('#sclo').textContent=e.target.value+'%';showTarget(0)};
  else if(PT.t=='p'){const b=(id,k,div,suf)=>{$('#'+id).oninput=e=>{const v=+e.target.value;D.moves[PT.i][k]=v/div;$('#'+id+'o').textContent=v+suf;showTarget(0)}};b('ps','pjs',100,'%');b('py','pjy',1,'');b('pr','pjr',1,'°')}
  else $('#vs').oninput=e=>{D.tvs=e.target.value/100;$('#vso').textContent=e.target.value+'%';showTarget(0)};
- bindAnim(key)}
-function refreshAll(anim){renderChips();renderCtl();showTarget(anim)}
-const previewHTML=()=>`<h3>Preview, size &amp; animation</h3><div class="pvbox" id="pv"></div><div class="chips" id="chips"></div><div id="ctl"></div><small>Left = Player 1, right = Player 2. Both should face each other. 🎞 = animated.</small>`;
+ bindAnim(key,n)}
+function bindAnim(key,n){const a=()=>D.anim[key],cur=()=>{const c=getFr(key);return c?c.f:[]};
+ const put=fr=>{if(!fr.length)return;if(PV.add){fr=[...cur(),...fr];if(fr.length>MAXFR){fr=fr.slice(0,MAXFR);msg('Max '+MAXFR+' frames.')}setFr(key,fr,true)}else{setFr(key,fr.slice(0,MAXFR),false);PV.i=0}PV.pause=false;draw()};
+ $('#af').onchange=async e=>{if(e.target.files.length)put(await files(e.target,mxOf(key)))};
+ $('#as').onchange=async e=>{const f=e.target.files[0];if(f)put(await sheet(f,PV.cols,PV.rows,mxOf(key)))};
+ $('#shc').onchange=e=>PV.cols=Math.max(1,Math.min(16,+e.target.value||1));$('#shr').onchange=e=>PV.rows=Math.max(1,Math.min(8,+e.target.value||1));
+ $('#padd').onchange=e=>PV.add=e.target.checked?1:0;$('#pres').onchange=e=>PV.res=+e.target.value;
+ if(n<2)return;
+ const w=((PV.i%n)+n)%n,go=i=>{PV.i=((i%n)+n)%n;PV.pause=true;renderCtl();showTarget(0)};
+ $('#afc').onclick=()=>{delete D.anim[key];PV.pause=false;PV.i=0;draw()};
+ document.querySelectorAll('[data-fsel]').forEach(c=>c.onclick=ev=>{if(!ev.target.closest('button'))go(+c.dataset.fsel)});
+ document.querySelectorAll('[data-fo]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();editFrames(key,b.dataset.fo[0],+b.dataset.fo.slice(1))});
+ $('#ppause').onclick=()=>{PV.pause=!PV.pause;renderCtl();showTarget(0)};$('#pst0').onclick=()=>go(w-1);$('#pst1').onclick=()=>go(w+1);$('#prev').onclick=()=>editFrames(key,'V',0);
+ $('#fprev').onclick=()=>go(w-1);$('#fnext').onclick=()=>go(w+1);
+ /* selected frame: live edits (pauses on that frame so you can see it) */
+ const upd=()=>{const o=a(),card=document.querySelector(`[data-fsel="${w}"]`);if(card){card.querySelector('img').style.cssText=thumbSt(o,w);card.querySelector('.fm').textContent=fmeta(o,w)}const si=$('#selimg');if(si)si.style.cssText=thumbSt(o,w);
+  if(!PV.pause){PV.pause=true;PV.i=w;$('#ppause').textContent='▶ Play'}showTarget(0)};
+ const bs=(id,k,div,suf)=>$('#'+id).oninput=e=>{const v=+e.target.value;a()[k][w]=v/div;$('#'+id+'o').textContent=v+suf;upd()};
+ bs('fs','s',100,'%');bs('fx','ox',1,'%');bs('fy','oy',1,'%');bs('fh','h',1,'');
+ $('#ffl').onchange=e=>{a().fl[w]=e.target.checked?1:0;upd()};
+ $('#frst').onclick=()=>{PFK.forEach(k=>a()[k][w]=PFD[k]);renderCtl();showTarget(0)};
+ $('#fall').onclick=()=>{a().s.fill(a().s[w]);renderCtl();showTarget(0)};
+ $('#fpos').onclick=()=>{const o=a(),x=o.ox[w],y=o.oy[w];o.ox.fill(x);o.oy.fill(y);renderCtl();showTarget(0)};
+ /* playback */
+ const dur=()=>$('#dur').textContent=durTxt(a());dur();
+ $('#fps').oninput=e=>{const v=+e.target.value;$('#fpso').textContent=v;a().fps=v;dur();showTarget(0)};
+ document.querySelectorAll('[data-fps]').forEach(b=>b.onclick=()=>{a().fps=+b.dataset.fps;renderCtl();showTarget(0)});
+ $('#amode').onchange=e=>{a().mode=e.target.value;$('#mdesc').textContent=MDESC[e.target.value];showTarget(0)};
+ $('#als').onchange=e=>{a().ls=Math.max(1,Math.min(n,+e.target.value||1));showTarget(0)};$('#astop').onchange=e=>{a().stop=Math.max(0,Math.min(n,+e.target.value||0));showTarget(0)};
+ $('#arep').onchange=e=>{a().rep=Math.max(0,Math.min(99,+e.target.value||0));showTarget(0)};$('#adl').onchange=e=>{a().dl=Math.max(0,Math.min(5000,+e.target.value||0));showTarget(0)};
+ $('#apx').onchange=e=>{a().px=e.target.checked?1:0;showTarget(0)};
+ $('#prst').onclick=()=>{const o=a();['mode','ls','stop','rep','dl','px'].forEach(k=>delete o[k]);o.fps=8;renderCtl();showTarget(0)}}
+function refreshAll(anim){renderBar();renderChips();renderCtl();showTarget(anim)}
+const previewHTML=()=>`<h3>Animation player</h3><div class="stagewrap${PV.pin?' pin':''}" id="stw"><div class="stbar" id="stbar"></div><div class="${stageCls()}" id="pvw"><div class="pvbox" id="pv"></div></div></div><div id="pose"></div><div id="ctl"></div><small>Left = Player 1, right = Player 2 (both face each other). 🎞 = animated. ⚔ Duel is the real battle look; 🔍 Solo shows one fighter big so you can check each frame.</small>`;
 /* ---------- types, effects, skills ---------- */
 const OPT=(vals,sel,fmt)=>vals.map(v=>`<option value="${v}"${v==sel?' selected':''}>${fmt?fmt(v):v}</option>`).join('');
 const typeUI=()=>`<h3>Fighter types</h3><small>Mix up to 4 types: <b>hybrid</b> = 2 types, <b>multi-hybrid</b> = 3-4 (★). Every type adds its own weaknesses and resistances, and the own-type bonus shrinks the more you mix.</small><div class="chips">${HYBRIDS.map((h,i)=>`<button class="chip2" data-hy="${i}" title="${h.t.map(tshort).join(' + ')}">${h.n}${h.t.length>2?' ★':''}</button>`).join('')}<button class="chip2 dis" data-hy="x">Reset</button></div>${[0,1,2,3].map(n=>`<div class="row"><b>Type ${n+1}</b><select id="ty${n+1}">${n?'<option value="">— none —</option>':''}${OPT(TYPELIST,D.types[n],t=>TLABEL[t])}</select></div>`).join('')}<div id="tyinfo"></div>`;
@@ -131,7 +196,7 @@ function addFx(){const n=$('#fxn').value.trim();if(!n)return $('#fxmsg').textCon
  L.push(d);store.set('fx',L);FXS={f:[]};draw()}
 function renderFxList(){const L=store.get('fx',[]);$('#fxlist').innerHTML=L.length?L.map(e=>`<div class="sv"><span class="fxn" data-fxp="${e.id}" style="color:${e.color}">${e.icon} ${e.name} <small>(tap to preview)</small></span><button data-fxd="${e.id}">Delete</button></div>`).join(''):'<small>No custom effects yet.</small>';
  document.querySelectorAll('[data-fxd]').forEach(b=>b.onclick=()=>{store.set('fx',store.get('fx',[]).filter(e=>e.id!=b.dataset.fxd));draw()});
- document.querySelectorAll('[data-fxp]').forEach(b=>b.onclick=()=>{PT={t:'fx',id:b.dataset.fxp,f:1};refreshAll(0);$('#pv').scrollIntoView({block:'center'})});
+ document.querySelectorAll('[data-fxp]').forEach(b=>b.onclick=()=>{PT={t:'fx',id:b.dataset.fxp,f:1};gotoTab('anim');refreshAll(0);$('#pvw').scrollIntoView({block:'center'})});
  $('#fxsp').onchange=async e=>{if(e.target.files.length){FXS.f=(await files(e.target,96)).slice(0,8);$('#fxspn').textContent=FXS.f.length+' frame(s)'}}}
 function openPick(t){pickFor=t;$('#pkg').innerHTML=['',...TYPES].map(u=>`<button data-u="${u}">${mvb(u,u?'':'None')}</button>`).join('');$('#pk').hidden=false;
  document.querySelectorAll('#pkg [data-u]').forEach(b=>b.onclick=()=>{D.moves[pickFor[0]][pickFor[1]]=b.dataset.u;$('#pk').hidden=true;draw()})}
@@ -145,7 +210,8 @@ const row=(k,s2)=>{const key=s2?'f2_'+k:k,src=(s2?D.sprites2:D.sprites)[k],n=D.a
 let TAB='basics';
 const TABS=[['basics','⚙ Basics'],['types','🧬 Types'],['sprites','🖼 Sprites'],['anim','🎞 Animate'],['skills','⚔ Skills'],['stats','📊 Stats'],['fx','✨ Effects'],['saved','💾 Saved']];
 const checkHTML=()=>{const ts=D.types.filter(Boolean),on=D.moves.filter(m=>!m.off).length,its=[[!!D.name.trim(),'Name your fighter','basics'],[!!D.sprites.stance,'Stance sprite (required)','sprites'],[ts.length>0,'Types: '+hybridName(ts),'types'],[true,on+' skill(s) on','skills'],[tot()<=CONFIG.customBudget,'Stats '+tot()+'/'+CONFIG.customBudget,'stats']];return `<div class="chk">${its.map(([ok,t,tab])=>`<button class="ck ${ok?'ok':'no'}" data-tab="${tab}">${ok?'✔':'•'} ${t}</button>`).join('')}</div>`};
-const bindTabs=()=>document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t==TAB));document.querySelectorAll('.tabb').forEach(t=>t.classList.toggle('on',t.dataset.tab==TAB));window.scrollTo(0,0)});
+const gotoTab=t=>{TAB=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==TAB));document.querySelectorAll('.tabb').forEach(x=>x.classList.toggle('on',x.dataset.tab==TAB));$('#form').classList.toggle('wide',TAB=='anim');if(TAB=='anim')layoutStage();window.scrollTo(0,0)};
+const bindTabs=()=>document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>gotoTab(b.dataset.tab));
 const refreshChk=()=>{const c=$('#chkbox');if(c){c.innerHTML=checkHTML();bindTabs()}};
 function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on':''}" data-t="${k}">${h}</div>`;
  $('#form').innerHTML=`<div class="tabbar">${TABS.map(([k,l])=>`<button class="tabb${TAB==k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>${editId?`<div class="editing">✏️ Editing <b>${D.name||'fighter'}</b> <button class="chip2" id="cancelEdit">Cancel</button></div>`:''}
@@ -158,7 +224,7 @@ function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on'
  ${tb('fx',fxEditHTML())}
  ${tb('saved','<h3>Saved fighters</h3><div id="saved"></div>')}
  <div class="savebar"><span id="msg"></span><button class="btn" id="sv">${editId?'Save changes':'Save fighter'}</button></div>`;
- pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
+ $('#form').classList.toggle('wide',TAB=='anim');pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
  [1,2,3,4].forEach(n=>$('#ty'+n).onchange=e=>{D.types[n-1]=e.target.value;tyInfo();refreshChk()});document.querySelectorAll('[data-hy]').forEach(b=>b.onclick=()=>{D.types=b.dataset.hy=='x'?['normal','','','']:[...HYBRIDS[+b.dataset.hy].t,'','','',''].slice(0,4);draw()});
  bindTabs();document.querySelectorAll('[data-ac]').forEach(d=>d.addEventListener('toggle',()=>{d.open?OPENSK.add(+d.dataset.ac):OPENSK.delete(+d.dataset.ac)}));
  $('#nm').oninput=e=>{D.name=e.target.value;refreshChk()};$('#cl').oninput=e=>D.color=e.target.value;
@@ -187,3 +253,5 @@ async function list(){const R=await idb.all();SAVED=R.map(migrateChar);if($('#te
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await idb.del(b.dataset.d);list()});
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const c=R.find(x=>x.id==b.dataset.e);D=fromChar(c);editId=c.id;PT={t:'s',f:1,k:'stance'};TAB='basics';draw();window.scrollTo(0,0)})}
 draw();list();
+
+addEventListener('resize',()=>layoutStage());
