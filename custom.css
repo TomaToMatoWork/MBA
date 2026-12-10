@@ -82,3 +82,18 @@ body{padding-bottom:92px}#form,#saved{width:min(460px,100%)}
 .selhead{display:flex;gap:12px;align-items:center}.selhead>div:last-child{display:flex;flex-direction:column;gap:4px}.row2{display:flex;flex-wrap:wrap;gap:6px}
 .hint2{color:#ffffffaa;background:#0006;border-radius:10px;padding:8px 10px}
 .row select{max-width:50%}
+
+/* ---- stats menu ---- */
+.stgrid{display:grid;grid-template-columns:1fr;gap:10px}.stcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(min-width:760px){.stgrid{grid-template-columns:1fr 1fr;align-items:start}}
+.stcard{background:#0008;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.sth{color:#ffb347;font-size:14px}.stcard .row{background:#0006}
+.meter{height:12px;border-radius:999px;background:#2a2f4a;overflow:hidden}.meter i{display:block;height:100%;border-radius:999px;transition:width .15s,background .2s}.mtxt{font-size:13px;text-align:center}.mtxt b{color:#ffd60a}
+.radar svg{width:100%;max-width:340px;display:block;margin:auto}.rg{fill:none;stroke:#ffffff30;stroke-width:1}.rm{fill:#ff8c0055;stroke:#ff9a1f;stroke-width:2.5;stroke-linejoin:round}.rc{fill:#4da3ff22;stroke:#4da3ff;stroke-width:2;stroke-dasharray:5 4}
+.rl{fill:#ffffffcc;font-size:11px;font-weight:700}.rv{font-size:14px;font-weight:900}
+.cls{display:flex;flex-wrap:wrap;gap:6px}.natn{font-size:13px}.ef{font-size:11px;font-style:normal;color:#ffffffaa}.ef.up{color:#7bff7b}.ef.dn{color:#ff8a8a}
+.sr{display:flex;flex-direction:column;gap:3px;background:#0006;border-radius:10px;padding:7px 8px}.sh{display:flex;align-items:center;gap:6px}.sh b{font-size:14px}.sh .si{font-size:16px}.sh .ef{margin-left:auto}
+.tier{font-size:10px;font-weight:800;color:#111;border-radius:999px;padding:1px 8px}
+.sc2{display:flex;align-items:center;gap:5px}.sc2 input[type=range]{flex:1;min-width:0;height:28px}.sc2 .sn{width:58px;text-align:center;font-weight:800}
+.stp{font:inherit;font-weight:800;font-size:12px;background:#2a2f4a;color:#fff;border:0;border-radius:8px;min-width:32px;height:32px;cursor:pointer}.stp:disabled{opacity:.3;cursor:default}.stp:active:not(:disabled){background:#e85d04}
+.role{font-weight:900;font-size:16px;color:#ffd60a;text-align:center;margin-bottom:6px}.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sc3{background:#0006;border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column}.sc3 b{font-size:18px}.sc3 small{font-size:10px;color:#ffffffaa}
