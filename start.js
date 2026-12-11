@@ -54,8 +54,7 @@ const bar=(l,v,m,c)=>`<div class="bar ${c}"><i style="width:${Math.max(0,v)/m*10
 /* ---- setup screens ---- */
 /* ---- game modes, arenas (fields), parties ---- */
 const MODES=[{id:'duel',ic:'⚔️',n:'Duel',d:'Classic 1 vs 1. First to fall loses.',size:1},{id:'p3',ic:'🛡️',n:'Party Battle',d:'Each player drafts 3 fighters. When one faints the next steps in. Last team standing wins.',size:3},{id:'p6',ic:'👑',n:'Grand Party',d:'Full 6 vs 6. Build a team, switch fighters mid-fight and outlast your rival.',size:6},{id:'draft',ic:'🎲',n:'Random Draft',d:'Two random teams of 3 are dealt. Pure skill, no picking.',size:3,rand:1}];
-const STAGES=[{n:'Sunset Dojo',ic:'⛩️',up:['fight','fire'],down:['ghost','fairy']},{n:'Neon City',ic:'🌃',up:['electric','psychic'],down:['ground','grass']},{n:'Misty Forest',ic:'🌲',up:['grass','bug'],down:['fire','ice']},{n:'Volcano',ic:'🌋',up:['fire','ground'],down:['water','ice']},{n:'Frozen Cave',ic:'🧊',up:['ice','rock'],down:['fire','flying']},{n:'Sky Temple',ic:'☁️',up:['flying','fairy'],down:['ground','dark']},{n:'Haunted Hall',ic:'🏚️',up:['ghost','dark'],down:['fairy','normal']},{n:'Toxic Swamp',ic:'☣️',up:['poison','water'],down:['steel','electric']}];
-const FUP=1.2,FDN=.85,fieldMult=m=>!FIELD||!SET.field?1:FIELD.up.includes(m.u)?FUP:FIELD.down.includes(m.u)?FDN:1;
+const fieldMult=m=>!FIELD||!SET.field?1:FIELD.up.includes(m.u)?FUP:FIELD.down.includes(m.u)?FDN:1;
 const stageIdx=()=>SET.stage=='rot'||SET.stage=='auto'?Math.floor(Math.random()*STAGES.length):+SET.stage;
 function select(){P=[];logs=[];PARTY=[[],[]];ACT=[0,0];ROUND=1;FOC=-1;drawMode()}
 function drawMode(){show('mode');
@@ -160,5 +159,5 @@ async function next(){await wait(250);cur=1-cur;const p=P[cur];p.stance=null;p.e
 function win(i,sur){const l=1-i;menu([]);log(sur?`${nm(P[l])} surrendered!`:`${nm(P[l])} is defeated!`);log(`Player ${i+1} wins!`);upd();show('battle');
  if(!sur){$('#f'+l).classList.add('dead');hold(l,'death');sfx(P[l],'death')}$('#f'+i).classList.add('winner');hold(i,'win');sfx(P[i],'win');
  setTimeout(()=>{show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">🏆</div><h2>Player ${i+1} wins!</h2><p>${nm(P[i])}${sur?' (opponent surrendered)':''}</p><button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=select},2600)}
-allChars().then(r=>{ROS=r.map(migrateChar);select()});
+allChars().then(r=>{ROS=r.map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});select()});
 document.documentElement.style.setProperty('--panel',`url("${A('bt/panel')}")`);

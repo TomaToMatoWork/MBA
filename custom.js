@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),
 KEYS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'],
 LAB={stance:'Stance (idle)',transform:'Transformation',hit:'Hit reaction',death:'Death',win:'Win pose',dodge:'Dodge',block:'Block',counter:'Counter'},
 K2=KEYS.filter(k=>k!='transform'),ST=['hp','atk','def','spa','spd','spe'],NM={hp:'HP',atk:'Attack',def:'Defense',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed'},
-TYPES=['normal','fire','water','grass','electric','ice','fight','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy','unknown'],
+TYPES=['normal','fire','water','grass','electric','ice','fight','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy','sound','crystal','cosmic','unknown'],
 FB=8, // second-form boost points: 1x costs 0, each +1x costs 1, going below 1x refunds 1.5 per -1x
 ANIM={stance:'',s1:'atk0',s2:'atk0',s3:'atk0',s4:'atk0',s5:'atk0',s6:'atk0',transform:'xform',hit:'hit',death:'dead',win:'winner',dodge:'dodge',block:'block',counter:'counter'};
 const lab=k=>/^s\d$/.test(k)?((D.moves[+k[1]-1]||{}).n||'Skill '+k[1]):LAB[k];
@@ -187,14 +187,31 @@ const fxEditHTML=()=>`<h3>Custom status effects</h3><small>Make your own anime-s
 ${['atk','def','spa','spd','spe'].map(k=>`<label>${NM[k]} <select data-fm="${k}">${OPT([1,.5,.75,1.25,1.5,2],1,v=>'x'+v)}</select></label>`).join('')}
 <label><input type="checkbox" id="fxl"> Seals big skills</label><label><input type="checkbox" id="fxdr"> Drains HP to the attacker</label>
 <label class="up">Effect sprite (frames)<input type="file" accept="image/*" multiple id="fxsp" hidden></label><small id="fxspn">${FXS.f.length?FXS.f.length+' frame(s)':''}</small><label>Speed <select id="fxfps">${OPT([4,8,12,16],8,v=>v+' fps')}</select></label>
-<button class="btn" id="fxadd">Add effect</button><p id="fxmsg"></p></div><div id="fxlist"></div>`;
-function addFx(){const n=$('#fxn').value.trim();if(!n)return $('#fxmsg').textContent='Name your effect.';const L=store.get('fx',[]);if(L.length>=12)return $('#fxmsg').textContent='Max 12 custom effects.';
+<button class="btn" id="fxadd">Add effect</button><p id="fxmsg"></p></div><div id="fxlist"></div>
+<h3>🧬 Trait maker</h3><small>Design a passive perk that a character keeps while in Form 2, then pick it in the Stats tab. Every perk costs points: you have ${TRB} to spend, and weaknesses give points back.</small>
+<div class="fxed" id="trm"><input id="trn" maxlength="16" placeholder="Trait name"><input id="tri" maxlength="4" placeholder="Icon" value="🧬" style="width:64px"><input type="color" id="trc" value="#7c4dff">
+${['atk','def','spa','spd','spe'].map(k=>`<label>${NM[k]} <select data-tm="${k}">${OPT([.9,.95,1,1.05,1.1,1.15,1.2,1.25,1.3],1,v=>v==1?'normal':(v>1?'+':'')+Math.round((v-1)*100)+'%')}</select></label>`).join('')}
+<label>Regen / turn <select id="trg">${OPT([0,2,4,6,8],0,v=>v?v+'% HP':'none')}</select></label>
+<label>Lifesteal <select id="trl">${OPT([0,5,10,15,20,25,30],0,v=>v?v+'%':'none')}</select></label>
+<label>Thorns (melee) <select id="trt">${OPT([0,10,15,20,30],0,v=>v?v+'%':'none')}</select></label>
+<label>Evasion <select id="trv">${OPT([0,5,10,15,20,25],0,v=>v?v+'%':'none')}</select></label>
+<label>Damage taken <select id="trk">${OPT([1.1,1.05,1,.95,.9,.85,.8,.75,.7],1,v=>v==1?'normal':(v<1?'-':'+')+Math.round(Math.abs(1-v)*100)+'%')}</select></label>
+<label>Energy / turn <select id="tre">${OPT([0,5,10,15,20,25],0,v=>v?'+'+v:'none')}</select></label>
+<div id="trp" class="trp"></div><button class="btn" id="tradd">Save trait</button><p id="trmsg"></p></div>`;
+const TRB=12;
+const trCost=()=>{let p=0;document.querySelectorAll('[data-tm]').forEach(s=>p+=(+s.value-1)/.05);p+=(+$('#trg').value)/2+(+$('#trl').value)/5+(+$('#trt').value)/5+(+$('#trv').value)/4+(1-+$('#trk').value)/.03+(+$('#tre').value)/5;return Math.round(p*10)/10};
+const trBuild=()=>{const d={mods:{}};document.querySelectorAll('[data-tm]').forEach(s=>{if(+s.value!=1)d.mods[s.dataset.tm]=+s.value});if(!Object.keys(d.mods).length)delete d.mods;if(+$('#trg').value)d.dot=-+$('#trg').value;if(+$('#trl').value)d.steal=+$('#trl').value;if(+$('#trt').value)d.thorns=+$('#trt').value;if(+$('#trv').value)d.eva=+$('#trv').value/100;if(+$('#trk').value!=1)d.take=+$('#trk').value;if(+$('#tre').value)d.en=+$('#tre').value;return d};
+function trLive(){const p=trCost(),d=trBuild();$('#trp').innerHTML=`<b style="color:${p>TRB?'#ff8a80':'#7dff8a'}">${p} / ${TRB} points</b><small>${traitDesc(d)||'Pick some perks.'}</small>`}
+function bindTrait(){document.querySelectorAll('#trm select').forEach(s=>s.onchange=trLive);trLive();$('#tradd').onclick=()=>{const n=$('#trn').value.trim(),d=trBuild(),L=store.get('fx',[]);
+ if(!n)return $('#trmsg').textContent='Name your trait.';if(!traitDesc(d))return $('#trmsg').textContent='Add at least one perk.';if(trCost()>TRB)return $('#trmsg').textContent='Over budget: remove some perks.';if(L.length>=24)return $('#trmsg').textContent='Max 24 custom effects and traits.';
+ L.push({id:'xt_'+Date.now(),name:n,icon:$('#tri').value||'🧬',color:$('#trc').value,trait:1,target:'self',turns:99,...d});store.set('fx',L);draw()}}
+function addFx(){const n=$('#fxn').value.trim();if(!n)return $('#fxmsg').textContent='Name your effect.';const L=store.get('fx',[]);if(L.length>=24)return $('#fxmsg').textContent='Max 24 custom effects and traits.';
  const mods={};document.querySelectorAll('[data-fm]').forEach(s=>{if(+s.value!=1)mods[s.dataset.fm]=+s.value});
  const d={id:'x_'+Date.now(),name:n,icon:$('#fxi').value||'✨',color:$('#fxc').value,target:$('#fxt').value,turns:+$('#fxu').value};
  if(+$('#fxd').value)d.dot=+$('#fxd').value;if(+$('#fxe').value)d.en=+$('#fxe').value;if(+$('#fxs2').value)d.skip=+$('#fxs2').value;if(+$('#fxk').value!=1)d.take=+$('#fxk').value;if(Object.keys(mods).length)d.mods=mods;if($('#fxl').checked)d.seal=['big'];if($('#fxdr').checked&&d.dot>0)d.drain=true;
  if(FXS.f.length){d.spr=FXS.f[0];if(FXS.f.length>1)d.sa={f:FXS.f,fps:+$('#fxfps').value}}
  L.push(d);store.set('fx',L);FXS={f:[]};draw()}
-function renderFxList(){const L=store.get('fx',[]);$('#fxlist').innerHTML=L.length?L.map(e=>`<div class="sv"><span class="fxn" data-fxp="${e.id}" style="color:${e.color}">${e.icon} ${e.name} <small>(tap to preview)</small></span><button data-fxd="${e.id}">Delete</button></div>`).join(''):'<small>No custom effects yet.</small>';
+function renderFxList(){const L=store.get('fx',[]);$('#fxlist').innerHTML=L.length?L.map(e=>`<div class="sv"><span class="fxn" data-fxp="${e.id}" style="color:${e.color}">${e.icon} ${e.name} <small>${e.trait?'trait: '+traitDesc(e):'(tap to preview)'}</small></span><button data-fxd="${e.id}">Delete</button></div>`).join(''):'<small>No custom effects yet.</small>';
  document.querySelectorAll('[data-fxd]').forEach(b=>b.onclick=()=>{store.set('fx',store.get('fx',[]).filter(e=>e.id!=b.dataset.fxd));draw()});
  document.querySelectorAll('[data-fxp]').forEach(b=>b.onclick=()=>{PT={t:'fx',id:b.dataset.fxp,f:1};gotoTab('anim');refreshAll(0);$('#pvw').scrollIntoView({block:'center'})});
  $('#fxsp').onchange=async e=>{if(e.target.files.length){FXS.f=(await files(e.target,96)).slice(0,8);$('#fxspn').textContent=FXS.f.length+' frame(s)'}}}
@@ -225,7 +242,7 @@ function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on'
  ${tb('fx',fxEditHTML())}
  ${tb('saved','<h3>Saved fighters</h3><div id="saved"></div>')}
  <div class="savebar"><span id="msg"></span><button class="btn" id="sv">${editId?'Save changes':'Save fighter'}</button></div>`;
- $('#form').classList.toggle('wide',TAB=='anim'||TAB=='stats');pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
+ $('#form').classList.toggle('wide',TAB=='anim'||TAB=='stats');pts();refreshAll(0);renderFxList();tyInfo();D.moves.forEach((_,i)=>skInfo(i));$('#fxadd').onclick=addFx;bindTrait();$('#tst').onchange=e=>D.tstyle=e.target.value;if($('#cancelEdit'))$('#cancelEdit').onclick=()=>{editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};draw()};
  [1,2,3,4].forEach(n=>$('#ty'+n).onchange=e=>{D.types[n-1]=e.target.value;tyInfo();refreshChk()});document.querySelectorAll('[data-hy]').forEach(b=>b.onclick=()=>{D.types=b.dataset.hy=='x'?['normal','','','']:[...HYBRIDS[+b.dataset.hy].t,'','','',''].slice(0,4);draw()});
  bindTabs();document.querySelectorAll('[data-ac]').forEach(d=>d.addEventListener('toggle',()=>{d.open?OPENSK.add(+d.dataset.ac):OPENSK.delete(+d.dataset.ac)}));
  $('#nm').oninput=e=>{D.name=e.target.value;refreshChk()};$('#tg').oninput=e=>D.tag=e.target.value;$('#cl').oninput=e=>D.color=e.target.value;
@@ -249,7 +266,7 @@ function draw(){const sy=window.scrollY,tb=(k,h)=>`<div class="tab${TAB==k?' on'
  $('#sv').onclick=async()=>{if(!D.name.trim())return msg('Give your fighter a name.');if(!D.sprites.stance)return msg('Import at least the Stance sprite.');
   await idb.put({id:editId||'c_'+Date.now(),custom:true,v:3,types:[...new Set(D.types.filter(Boolean))],tstyle:D.tstyle,tag:(D.tag||'').trim(),tvfx:D.tvfx,tvs:D.tvs,nature:{...D.nat},models:D.models,anim:D.anim,name:D.name.trim(),role:'Custom',color:D.color,desc:'Custom fighter.',flip:D.flip,scales:D.scales,stats:D.stats,sprites:D.sprites,sprites2:D.sprites2,sfx:D.sfx,
    moves:D.moves.map((m,i)=>({k:'s'+(i+1),n:m.n.trim()||'Skill '+(i+1),u:m.u,ux:m.ux||'',t:m.t,p:m.p,ra:m.ra,sh:m.sh,dl:m.dl,lim:m.lim,cond:m.cond,exh:m.exh,off:m.off,proj:m.pj,pf:m.pf,pjs:m.pjs,pjy:m.pjy,pjr:m.pjr,fx:m.fx.filter(Boolean)})),
-   form2:{name:D.name.trim()+' (Form 2)',color:D.color,desc:'Custom 2nd form: stat boosts chosen in the maker.',mult:{...D.mult},trait:D.trait||'',names:D.moves.map((m,i)=>m.n2.trim()||m.n.trim()||'Skill '+(i+1)),ui:D.moves.map(m=>m.u2)}});
+   form2:{name:D.name.trim()+' (Form 2)',color:D.color,desc:'Custom 2nd form: stat boosts chosen in the maker.',mult:{...D.mult},trait:D.trait||'',traitDef:(D.trait&&D.trait.startsWith('xt_')&&store.get('fx',[]).find(e=>e.id==D.trait))||null,names:D.moves.map((m,i)=>m.n2.trim()||m.n.trim()||'Skill '+(i+1)),ui:D.moves.map(m=>m.u2)}});
   editId=null;D=fresh();PT={t:'s',f:1,k:'stance'};TAB='saved';draw();msg('Saved! Pick it in Start.')}}
 async function list(){const R=await idb.all();SAVED=R.map(migrateChar);if($('#tester'))renderTester();$('#saved').innerHTML=R.length?R.map(c=>`<div class="sv"><span>${c.name}</span><span><button data-e="${c.id}">Edit</button> <button data-d="${c.id}">Delete</button></span></div>`).join(''):'<small>None yet.</small>';
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await idb.del(b.dataset.d);list()});

@@ -17,10 +17,13 @@ const TCH={normal:{half:['rock','steel'],zero:['ghost']},
  dragon:{dbl:['dragon'],half:['steel'],zero:['fairy']},
  dark:{dbl:['psychic','ghost'],half:['fight','dark','fairy']},
  steel:{dbl:['ice','rock','fairy'],half:['fire','water','electric','steel']},
- fairy:{dbl:['fight','dragon','dark'],half:['fire','poison','steel']}};
+ fairy:{dbl:['fight','dragon','dark'],half:['fire','poison','steel']},
+ sound:{dbl:['crystal','ice','ghost'],half:['steel','rock','cosmic']},crystal:{dbl:['fire','flying','poison'],half:['steel','rock','electric']},cosmic:{dbl:['dragon','psychic','fairy'],half:['steel','dark','cosmic']}};
+/* the new elements also change how older types hit them */
+(()=>{const a=(t,k,v)=>{(TCH[t][k]=TCH[t][k]||[]).push(v)};a('steel','dbl','crystal');a('ground','dbl','crystal');a('electric','dbl','sound');a('bug','dbl','sound');a('dark','dbl','cosmic');a('fight','half','cosmic');a('ghost','half','sound')})();
 const TYPELIST=Object.keys(TCH);
-const TLABEL={normal:'Normal (Physical)',fire:'Fire',water:'Water',grass:'Grass (Nature)',electric:'Electric (Lightning)',ice:'Ice',fight:'Fighting',poison:'Poison',ground:'Ground',flying:'Flying (Wind)',psychic:'Psychic (Quantum)',bug:'Bug',rock:'Rock',ghost:'Ghost (Imaginary)',dragon:'Dragon',dark:'Dark',steel:'Steel',fairy:'Fairy (Light)'};
-const TCOL={normal:'#a8a77a',fire:'#ee8130',water:'#6390f0',grass:'#7ac74c',electric:'#f7d02c',ice:'#96d9d6',fight:'#c22e28',poison:'#a33ea1',ground:'#e2bf65',flying:'#a98ff3',psychic:'#f95587',bug:'#a6b91a',rock:'#b6a136',ghost:'#735797',dragon:'#6f35fc',dark:'#705746',steel:'#b7b7ce',fairy:'#ee99ac'};
+const TLABEL={normal:'Normal (Physical)',fire:'Fire',water:'Water',grass:'Grass (Nature)',electric:'Electric (Lightning)',ice:'Ice',fight:'Fighting',poison:'Poison',ground:'Ground',flying:'Flying (Wind)',psychic:'Psychic (Quantum)',bug:'Bug',rock:'Rock',ghost:'Ghost (Imaginary)',dragon:'Dragon',dark:'Dark',steel:'Steel',fairy:'Fairy (Light)',sound:'Sound (Sonic)',crystal:'Crystal (Gem)',cosmic:'Cosmic (Space)'};
+const TCOL={normal:'#a8a77a',fire:'#ee8130',water:'#6390f0',grass:'#7ac74c',electric:'#f7d02c',ice:'#96d9d6',fight:'#c22e28',poison:'#a33ea1',ground:'#e2bf65',flying:'#a98ff3',psychic:'#f95587',bug:'#a6b91a',rock:'#b6a136',ghost:'#735797',dragon:'#6f35fc',dark:'#705746',steel:'#b7b7ce',fairy:'#ee99ac',sound:'#17b8a6',crystal:'#2bd9ff',cosmic:'#4f46e5'};
 function typeMult(att,def){const c=TCH[att];if(!c)return 1;let m=1;(def||[]).forEach(t=>{if(c.dbl&&c.dbl.includes(t))m*=2;else if(c.half&&c.half.includes(t))m*=.5;else if(c.zero&&c.zero.includes(t))m*=IMM});return Math.max(IMM,Math.min(4,m))}
 const weakness=types=>{const w=[],r=[];TYPELIST.forEach(a=>{const m=typeMult(a,types);if(m>1)w.push([a,m]);else if(m<1)r.push([a,m])});return{w,r}};
 const typeChips=ts=>(ts||['normal']).map(t=>`<span class="tchip" style="background:${TCOL[t]||'#777'}">${t}</span>`).join('');
@@ -36,7 +39,12 @@ const REACT=[
  {e:'leech',t:['fire'],m:1.35,use:1,n:'Wildfire'},
  {e:'curse',t:['fairy'],m:1.25,use:1,n:'Purifying Light'},
  {e:'soulmark',t:['ghost','dark','psychic'],m:1.25,use:0,n:'Soul Resonance'},
- {e:'paralysis',t:['ground','rock'],m:1.2,use:1,n:'Grounded'}];
+ {e:'paralysis',t:['ground','rock'],m:1.2,use:1,n:'Grounded'},
+ {e:'wet',t:['sound'],m:1.35,use:0,n:'Sonic Wave'},
+ {e:'freeze',t:['sound'],m:1.5,use:1,n:'Glass Break'},
+ {e:'burn',t:['crystal'],m:1.3,use:0,n:'Prism Flare'},
+ {e:'soulmark',t:['cosmic'],m:1.3,use:1,n:'Gravity Well'},
+ {e:'vulnerable',t:['cosmic','sound'],m:1.15,use:0,n:'Exposed'}];
 const reactOf=(d,m)=>{const ts=[m.u,m.ux].filter(Boolean),on=(d.fx||[]).map(e=>e.id);return REACT.filter(r=>on.includes(r.e)&&r.t.some(t=>ts.includes(t))).sort((a,b)=>b.m-a.m)};
 const reactMult=(d,m)=>{const r=reactOf(d,m)[0];return r?r.m:1};
 /* ---- skill attributes ---- */
@@ -77,3 +85,7 @@ const hybridTier=ts=>{const n=(ts||[]).filter(Boolean).length;return n>=3?'Multi
 const stabFor=n=>n<=1?1.3:n==2?1.25:n==3?1.2:1.15; // own-type bonus shrinks as a fighter mixes more types
 const moveMult=(m,def)=>Math.max(IMM,Math.min(4,typeMult(m.u,def)*(m.ux?typeMult(m.ux,def):1))); // hybrid skills: both types apply
 const moveStab=(m,atk)=>{const a=(atk||[]).filter(Boolean);return(a.includes(m.u)||(m.ux&&a.includes(m.ux)))?stabFor(a.length):1};
+
+/* ---- arena fields: favoured elements deal +20%, weak elements -15% ---- */
+const STAGES=[{n:'Sunset Dojo',ic:'⛩️',up:['fight','fire'],down:['ghost','fairy']},{n:'Neon City',ic:'🌃',up:['electric','psychic'],down:['ground','grass']},{n:'Misty Forest',ic:'🌲',up:['grass','bug'],down:['fire','ice']},{n:'Volcano',ic:'🌋',up:['fire','ground'],down:['water','ice']},{n:'Frozen Cave',ic:'🧊',up:['ice','rock'],down:['fire','flying']},{n:'Sky Temple',ic:'☁️',up:['flying','fairy'],down:['ground','dark']},{n:'Haunted Hall',ic:'🏚️',up:['ghost','dark'],down:['fairy','normal']},{n:'Toxic Swamp',ic:'☣️',up:['poison','water'],down:['steel','electric']}];
+const FUP=1.2,FDN=.85;

@@ -76,9 +76,24 @@ const FXLIB=[
  {cat:'Form trait',trait:1,id:'tr_vamp',name:'Vampiric Aura',icon:'🧛',color:'#d50000',target:'self',turns:99,steal:20},
  {cat:'Form trait',trait:1,id:'tr_haste',name:'Phantom Step',icon:'👣',color:'#b39ddb',target:'self',turns:99,eva:.15,mods:{spe:1.15}},
  {cat:'Form trait',trait:1,id:'tr_thorn',name:'Thorn Aura',icon:'🥀',color:'#8bc34a',target:'self',turns:99,thorns:20,take:.95},
- {cat:'Form trait',trait:1,id:'tr_sage',name:'Arcane Insight',icon:'🔮',color:'#ba68c8',target:'self',turns:99,mods:{spa:1.2,spd:1.15},en:10}];
-const FXTRAITS=()=>FXLIB.filter(e=>e.trait);
-const fxAll=()=>FXLIB.concat(store.get('fx',[]).map(e=>({cat:'Custom',...e})));
+ {cat:'Form trait',trait:1,id:'tr_sage',name:'Arcane Insight',icon:'🔮',color:'#ba68c8',target:'self',turns:99,mods:{spa:1.2,spd:1.15},en:10},
+ {cat:'Form trait',trait:1,id:'tr_glass',name:'Glass Cannon',icon:'💎',color:'#ff80ab',target:'self',turns:99,mods:{atk:1.25,spa:1.25},take:1.1},
+ {cat:'Form trait',trait:1,id:'tr_iron',name:'Iron Will',icon:'🪨',color:'#b0bec5',target:'self',turns:99,mods:{def:1.2,spd:1.2,spe:.95}},
+ {cat:'Form trait',trait:1,id:'tr_lucky',name:'Lucky Star',icon:'🍀',color:'#9ccc65',target:'self',turns:99,eva:.2},
+ {cat:'Form trait',trait:1,id:'tr_focus',name:'Laser Focus',icon:'🎯',color:'#ffab40',target:'self',turns:99,mods:{atk:1.15,spa:1.15},en:5},
+ {cat:'Form trait',trait:1,id:'tr_phoenix',name:'Phoenix Heart',icon:'🔥',color:'#ff7043',target:'self',turns:99,dot:-4,take:.9},
+ {cat:'Form trait',trait:1,id:'tr_siphon',name:'Soul Siphon',icon:'👻',color:'#9575cd',target:'self',turns:99,steal:15,mods:{spa:1.1}},
+ {cat:'Form trait',trait:1,id:'tr_titan',name:'Titan Skin',icon:'🗿',color:'#8d6e63',target:'self',turns:99,take:.8,mods:{spe:.9}},
+ {cat:'Form trait',trait:1,id:'tr_gale',name:'Gale Force',icon:'🌪️',color:'#4dd0e1',target:'self',turns:99,mods:{spe:1.25},eva:.1},
+ {cat:'Form trait',trait:1,id:'tr_zen',name:'Inner Peace',icon:'🧘',color:'#80cbc4',target:'self',turns:99,en:15,dot:-3},
+ {cat:'Form trait',trait:1,id:'tr_bulwark',name:'Bulwark',icon:'🏰',color:'#90a4ae',target:'self',turns:99,mods:{def:1.15},thorns:15,take:.92},
+ {cat:'Form trait',trait:1,id:'tr_predator',name:'Predator',icon:'🐺',color:'#ef5350',target:'self',turns:99,mods:{atk:1.15,spe:1.1},steal:8}];
+const TRNAME={atk:'Attack',def:'Defense',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed'};
+/* plain-language description of a trait (built-in or custom), used by the FAQ, stats tab and trait maker */
+const traitDesc=d=>{if(!d)return'';const p=[];Object.entries(d.mods||{}).forEach(([k,v])=>{const n=Math.round((v-1)*100);if(n)p.push((n>0?'+':'')+n+'% '+(TRNAME[k]||k))});if(d.steal)p.push('heal '+d.steal+'% of damage dealt');if(d.dot<0)p.push('recover '+Math.abs(d.dot)+'% HP each turn');if(d.take){const n=Math.round((1-d.take)*100);if(n)p.push(n>0?n+'% less damage taken':-n+'% more damage taken')}if(d.en)p.push('+'+d.en+' energy each turn');if(d.thorns)p.push('reflect '+d.thorns+'% damage to melee attackers');if(d.eva)p.push(Math.round(d.eva*100)+'% chance to evade');return p.join(', ')};
+const FXTRAITS=()=>fxAll().filter(e=>e.trait);
+const FXEXTRA=[];
+const fxAll=()=>FXLIB.concat(store.get('fx',[]).map(e=>({cat:'Custom',...e})),FXEXTRA);
 const fxDef=id=>fxAll().find(e=>e.id==id);
 const TSTYLE={red:'fire',blue:'sparkle'};
 const tstyle=c=>c.tstyle||TSTYLE[c.id]||'aura';
