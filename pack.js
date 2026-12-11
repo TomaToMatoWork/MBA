@@ -9,7 +9,22 @@ function pkXf(L,by,D){let x=L.x,y=L.y,r=L.r,w=L.w,h=L.h,node=L;const step=(d,pv)
  while(node){step(D[node.n],node.pv||[node.x,node.y]);node=node.p?by[node.p]:null}step(D.all,PK.FEET);return {...L,x,y,r,w,h}}
 const pkMerge=(a,b)=>{const o={};for(const n of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const x=(a&&a[n])||{},y=(b&&b[n])||{};o[n]={dx:(x.dx||0)+(y.dx||0),dy:(x.dy||0)+(y.dy||0),dr:(x.dr||0)+(y.dr||0),ds:(x.ds||1)*(y.ds||1)}}return o};
 function pkRender(model,D){const c=document.createElement('canvas');c.width=PK.W[2];c.height=PK.W[3];const x=c.getContext('2d');x.translate(-PK.W[0],-PK.W[1]);const by={};model.forEach(L=>by[L.n]=L);
- model.forEach(L=>{const T=pkXf(L,by,D);if(T.v)drawL(x,T,1)});return c.toDataURL('image/png')}
+ model.forEach(L=>{const T=pkXf(L,by,D);if(T.v)drawL(x,T,1)});return pkShade(c)}
+/* shading pass: soft light from the top-left, rim light, bottom shadow (clipped to the sprite shape) */
+function pkShade(c){const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(c,0,0);
+ const m=document.createElement('canvas');m.width=w;m.height=h;const q=m.getContext('2d');
+ x.globalCompositeOperation='source-atop';
+ let g=x.createLinearGradient(0,0,w*.9,h);g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(10,0,40,.30)');x.fillStyle=g;x.fillRect(0,0,w,h);
+ const edge=(dx,dy,col,a)=>{q.clearRect(0,0,w,h);q.globalCompositeOperation='source-over';q.drawImage(c,0,0);q.globalCompositeOperation='destination-out';q.drawImage(c,dx,dy);q.globalCompositeOperation='source-in';q.fillStyle=col;q.globalAlpha=a;q.fillRect(0,0,w,h);q.globalAlpha=1;x.drawImage(m,0,0)};
+ edge(3,3,'#fff',.45);edge(-3,-3,'#1a0030',.28);
+ /* vertical ground falloff */
+ g=x.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');x.fillStyle=g;x.fillRect(0,0,w,h);
+ return o.toDataURL('image/png')}
+/* in-between frames so every move animates smoothly */
+function pkLerp(a,b,t){const o={};new Set([...Object.keys(a||{}),...Object.keys(b||{})]).forEach(p=>{const A=(a&&a[p])||{},B=(b&&b[p])||{},r={};new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{const d=k=='ds'?1:0,u=A[k]??d,v=B[k]??d;r[k]=u+(v-u)*t});o[p]=r});return o}
+function pkTween(T,skip){const n=T.f.length;if(n<2||skip)return{f:T.f,h:T.h||T.f.map(()=>1),fps:T.fps};const f=[],h=[],hs=T.h||T.f.map(()=>1),loop=T.mode=='loop';
+ for(let i=0;i<n;i++){f.push(T.f[i]);h.push(hs[i]);if(i<n-1||loop){f.push(pkLerp(T.f[i],T.f[(i+1)%n],.5));h.push(1)}}
+ const t0=hs.reduce((a,b)=>a+b,0),t1=h.reduce((a,b)=>a+b,0);return{f,h,fps:Math.round(T.fps*t1/t0)}}
 /* ---------- pose animation templates (deltas on named parts: dx dy dr(deg, negative = swing forward) ds) ---------- */
 const AR={dr:-92}; // arm pointing straight forward
 const AN={
@@ -206,6 +221,39 @@ const PACKDEF=[
  form2:{name:'Nyx: Plague Queen',color:'#d500f9',desc:'Translucent insect wings and a toxic aura. Special attack triples and she bristles with thorns. Trait: Thorn Aura.',mult:{atk:2,def:1,spa:3,spd:2,spe:2,hp:1},trait:'tr_thorn',
   names:['Queen Jab','Queen Dart','Queen Swarm','Queen Mist','Final Pandemic','Final: Black Death'],ui:['poison','poison','bug','poison','poison','dragon']}}
 ];
+
+PACKDEF.unshift(
+{id:'red',tag:'Fires Up!',name:'Ryuken Crimson',role:'Brawler',color:'#ff3b30',types:['fire','fight'],tstyle:'fire',
+ desc:'A hard-hitting brawler with a big health pool. Burns and breaks guards, then finishes with meteor fists. Weak to Water, Flying and Psychic.',
+ stats:{hp:90,atk:78,def:62,spa:25,spd:40,spe:40},base:{armR:{dr:-22}},pose:{s1:'punch',s2:'punch',s3:'shoot',s4:'flurry',s5:'slam',s6:'ult'},
+ look:{build:'bulky',hairStyle:'spiky',hair:'#c62828',top:'#e53935',sleeve:'#e53935',pants:'#3b0d0d',boots:'#1a0a0a',belt:'#ffb300',weapon:'gauntlet',metal:'#f1d3b8',glove:'#ffffff',scarf:'#ffffff',emblem:['hex','#ffd54f',32],eye:'#ffeb3b'},
+ look2:{hair:'#ff1744',aura:'#ff0a0a',top:'#b71c1c',sleeve:'#b71c1c',eyeGlow:'#ffffff',emblem:['hex','#ffffff',38],metal:'#ff8a65',glove:'#ffcdd2',horns:'#ff6d00',front:[['vein1','capsule',100,150,4,38,'#ffcdd2','torso',{r:20,sw:0}],['vein2','capsule',156,152,4,38,'#ffcdd2','torso',{r:-20,sw:0}]]},
+ moves:[
+  {k:'s1',n:'Iron Fist',u:'fight',t:'p',p:45,ra:'melee',sh:'single',dl:''},
+  {k:'s2',n:'Flame Knuckle',u:'fire',t:'p',p:80,ra:'melee',sh:'pb',dl:'',fx:fxs(['burn',.4])},
+  {k:'s3',n:'Shockwave Punch',u:'fight',t:'p',p:60,ra:'ranged',sh:'cone',dl:'hitscan',fx:fxs(['defdown',.3],['vulnerable',.2])},
+  {k:'s4',n:'Meteor Barrage',u:'rock',t:'p',p:55,ra:'ranged',sh:'spray',dl:'arc',fx:fxs(['defdown',.2]),pj:['star','#8d6e63','#4e342e']},
+  {k:'s5',n:'Crimson Meteor Fist',u:'fire',t:'p',p:180,ra:'melee',sh:'single',dl:'',fx:fxs(['bleed',.5],['rage',1],['bloodlust',1])},
+  {k:'s6',n:'Last Inferno Crash',u:'dragon',t:'p',p:230,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['curse',1],['burn',1])}],
+ form2:{name:'Ryuken: Berserk Rage',color:'#ff0a0a',desc:'Red aura, glowing eyes and bulging veins. Attack and speed soar, but his body is frail. Trait: Berserker Blood (more damage, heals on hit).',mult:{atk:3.5,def:1,spa:1,spd:1,spe:3,hp:.75},trait:'tr_berserk',
+  names:['Berserk Fist','Blood Knuckle','Rage Wave','Rage Barrage','Apocalypse Fist','Final: Ragnarok Crash'],ui:['dragon','dark','fight','rock','dragon','dark'],
+  mv:{1:{p:100,fx:fxs(['burn',.7],['bleed',.4])},2:{fx:fxs(['defdown',.6],['vulnerable',.4])},4:{p:210,fx:fxs(['bleed',.8],['rage',1],['bloodlust',1])},5:{p:260}}}},
+{id:'blue',tag:'Casts a Spell!',name:'Kaito Azure',role:'Magic caster',color:'#0a84ff',types:['water','psychic'],tstyle:'sparkle',
+ desc:'A glass-cannon mage. Soaks foes with water, then zaps or freezes them for reaction damage. Weak to Grass, Electric, Bug, Ghost and Dark.',
+ stats:{hp:50,atk:25,def:30,spa:95,spd:50,spe:85},base:{armR:{dr:-8}},pose:{s1:'punch',s2:'cast',s3:'cast',s4:'shoot',s5:'ult',s6:'ult'},
+ look:{hairStyle:'hoodlong',hair:'#1e4d9b',top:'#2a74d9',dress:1,sleeve:'#2a74d9',pants:'#173d7a',boots:'#0d2a57',belt:'#ffd54f',weapon:'staff',orb:'#7fe0ff',rod:'#8b5a2b',crown:{t:'diamond',c:'#ffd54f'},emblem:['star','#ffd54f',24],eye:'#0d2a57'},
+ look2:{hair:'#ffffff',top:'#ffffff',sleeve:'#e6f4ff',aura:'#cfe8ff',eyeGlow:'#ffffff',orb:'#ffffff',halo:'#ffd54f',back:[['o1','ellipse',34,100,22,22,'#ff6d00','torso',{o:.95}],['o2','ellipse',222,100,22,22,'#29b6f6','torso',{o:.95}],['o3','ellipse',34,170,22,22,'#8d6e63','torso',{o:.95}],['o4','ellipse',222,170,22,22,'#e0f7fa','torso',{o:.95}]]},
+ moves:[
+  {k:'s1',n:'Psi Staff',u:'psychic',t:'s',p:45,ra:'melee',sh:'single',dl:''},
+  {k:'s2',n:'Tidal Orb',u:'water',t:'s',p:60,ra:'ranged',sh:'single',dl:'homing',fx:fxs(['wet',.8]),pj:['orb','#4da3ff','#e0f7fa']},
+  {k:'s3',n:'Elemental Barrage',u:'electric',t:'s',p:65,ra:'ranged',sh:'cone',dl:'straight',fx:fxs(['spedown',.35],['paralysis',.2]),pj:['bolt','#ffd60a']},
+  {k:'s4',n:'Frost Lance',u:'ice',t:'s',p:85,ra:'ranged',sh:'line',dl:'pierce',fx:fxs(['freeze',.25]),pj:['shard','#8fe3ff','#ffffff']},
+  {k:'s5',n:'Cataclysm Spell',u:'water',t:'s',p:170,ra:'global',sh:'gaoe',dl:'beam',fx:fxs(['freeze',.35],['spaup',1],['wet',1])},
+  {k:'s6',n:'Genesis Beam',u:'dragon',t:'s',p:220,ra:'ranged',sh:'line',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['seal',1],['disrupt',1])}],
+ form2:{name:'Kaito: Elemental Ascension',color:'#cfe8ff',desc:'White robes and four elemental orbs circle him. Special attack and defenses triple, but he slows down. Trait: Arcane Insight (energy and special power).',mult:{atk:1,def:2,spa:3.5,spd:3,spe:.75,hp:1.25},trait:'tr_sage',
+  names:['Void Strike','Nova Bolt','Elemental Storm','Absolute Zero','Cataclysm Prime','Final: Genesis Nova'],ui:['psychic','ghost','water','ice','electric','dragon'],
+  mv:{1:{p:85,fx:fxs(['wet',1],['disrupt',.5])},2:{p:90,fx:fxs(['paralysis',.4],['spedown',.5])},3:{p:115,fx:fxs(['freeze',.5])},4:{p:230,fx:fxs(['freeze',.6],['spaup',1],['aegis',1])}}}}
+);
 /* ---------- builders ---------- */
 const pkModel=(d,f)=>human(f==2?{...d.look,...d.look2}:d.look);
 const PKSLOTS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'];
@@ -218,8 +266,8 @@ async function packChars(){if(!_pack)_pack=PACKDEF.map(packBase);return _pack}
 function packFull(c){if(c._full)return c;const d=c._def,cache={};
  [1,2].forEach(f=>{const S=f==1?c.sprites:c.sprites2,pre=f==1?'':'f2_';
   PKSLOTS.forEach(slot=>{if(f==2&&slot=='transform')return;const name=pkPose(d,slot),T=AN[name];if(!T)return;const ck=f+name;
-   const frames=cache[ck]||(cache[ck]=T.f.map(D=>pkRender(c._m[f],pkMerge(d.base||{},D))));
-   S[slot]=frames[0];if(frames.length>1)c.anim[pre+slot]={f:frames,fps:T.fps,mode:T.mode,h:T.h?[...T.h]:frames.map(()=>1),ls:1}})});
+   const TW=pkTween(T,name=='transform'||name=='death'||name=='hit'),frames=cache[ck]||(cache[ck]=TW.f.map(D=>pkRender(c._m[f],pkMerge(d.base||{},D))));
+   S[slot]=frames[0];if(frames.length>1)c.anim[pre+slot]={f:frames,fps:TW.fps,mode:T.mode,h:[...TW.h],ls:1}})});
  /* projectiles + transformation VFX */
  c.moves.forEach((m,i)=>{if(m.pj){const a=pkArtAnim(m.pj[0],m.pj[1],m.pj[2],64,14);m.proj=a.f[0];c.anim['proj_'+i]=a;m.pjs=m.pjs||1}});
  const v=pkArtAnim('burst',c.color,'#ffffff',128,10);c.tvfx=v.f[0];c.anim.tvfx=v;

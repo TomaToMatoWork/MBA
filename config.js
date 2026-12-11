@@ -41,7 +41,7 @@ const idb={open:()=>new Promise((r,j)=>{const q=indexedDB.open('mba',1);q.onupgr
  async all(){try{const d=await this.open();return await new Promise(r=>{const q=d.transaction('chars').objectStore('chars').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}catch(e){return[]}},
  async put(o){const d=await this.open();return new Promise(r=>{const t=d.transaction('chars','readwrite');t.objectStore('chars').put(o);t.oncomplete=r})},
  async del(id){const d=await this.open();return new Promise(r=>{const t=d.transaction('chars','readwrite');t.objectStore('chars').delete(id);t.oncomplete=r})}};
-const allChars=async()=>CONFIG.roster.concat(typeof packChars=='function'?await packChars():[],await idb.all());
+const allChars=async()=>{const pk=typeof packChars=='function'?await packChars():[],ids=new Set(pk.map(x=>x.id));return CONFIG.roster.filter(r=>!ids.has(r.id)).concat(pk,await idb.all())};
 /* Pokemon-style nature: +10% to one stat, -10% to another (never HP) */
 const natMod=(s,n)=>{if(n&&n.up&&n.dn&&n.up!=n.dn&&s[n.up]!=null&&s[n.dn]!=null){s[n.up]=Math.round(s[n.up]*1.1);s[n.dn]=Math.round(s[n.dn]*.9)}return s};
 const statsOf=(c,f)=>{const s=natMod({...c.stats},c.nature);if(f==2){const m=(c.form2&&c.form2.mult)||CONFIG.customForm;for(const k in s)if(k!='hp')s[k]=Math.round(s[k]*(m[k]??1))}return s};
