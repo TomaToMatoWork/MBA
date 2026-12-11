@@ -65,3 +65,21 @@ function bindStats(){const $g=id=>document.getElementById(id);if(!$g('radar'))re
  $g('natC').onclick=()=>{D.nat={up:'',dn:''};updStats();pts()};
  $g('natR').onclick=()=>{const u=NATK[Math.floor(Math.random()*5)],o=NATK.filter(k=>k!=u);D.nat={up:u,dn:o[Math.floor(Math.random()*4)]};updStats();pts()};
  updStats()}
+
+/* ===== Form 2 editor ===== */
+const TRDESC={tr_berserk:'+15% attack and special attack, and heal 10% of damage dealt.',tr_regen:'Recover a little HP every turn.',tr_armor:'Take 15% less damage from everything.',tr_overdrive:'Gain +20 bonus energy every turn.',tr_vamp:'Heal 20% of the damage you deal.',tr_haste:'+15% speed and a 15% chance to evade attacks.',tr_thorn:'Reflect damage to melee attackers and take 5% less damage.',tr_sage:'+20% special attack, +15% special defense and +10 energy per turn.'};
+const MSTEPS=[.5,1,1.5,2,2.5,3,4,5];
+const mcost=m=>m>=1?m-1:-(1-m)*1.5;
+const F2PRE=[['Berserk','😡',{hp:.5,atk:4,def:.5,spa:1,spd:1,spe:3},'tr_berserk'],['Fortress','🏰',{hp:1.5,atk:2,def:3,spa:1,spd:2.5,spe:.5},'tr_armor'],['Arcane','🔮',{hp:1,atk:.5,def:1,spa:4,spd:3,spe:1.5},'tr_sage'],['Swift','💨',{hp:1,atk:2.5,def:.5,spa:2,spd:1,spe:4},'tr_haste'],['Ascended','✨',{hp:1.25,atk:2,def:2,spa:2,spd:2,spe:2},'tr_regen'],['Glass Giant','🗿',{hp:1.5,atk:5,def:.5,spa:1,spd:.5,spe:1},'tr_vamp']];
+function f2Stats(){const e=effStats(),o={};ST.forEach(k=>o[k]=k=='hp'?Math.round(e.hp*D.mult.hp):Math.round(e[k]*D.mult[k]));return o}
+function renderMult(){const el=document.getElementById('mult');if(!el)return;
+ const left=+(FB-msum()).toFixed(2),tr=(typeof FXTRAITS=='function'?FXTRAITS():[]),cur=tr.find(t=>t.id==D.trait);
+ el.innerHTML=`<h3>Second form boost <small>${left>=0?left+' points left':'over budget'} of ${FB}</small></h3>
+ <small>Each +1x costs 1 point. Dropping a stat below 1x refunds 1.5 points, so you can trade weakness for power.</small>
+ <div class="row2">${F2PRE.map((p,i)=>`<button class="chip2" data-pre="${i}">${p[1]} ${p[0]}</button>`).join('')}<button class="chip2" data-pre="-1">↺ Reset</button></div>`
+ +ST.map(k=>`<div class="row"><b>${NM[k]}</b><div class="mx">${MSTEPS.map(v=>`<button class="mxb${D.mult[k]==v?' on':''}" data-m="${k}" data-v="${v}">${v}x</button>`).join('')}</div><em class="pv2">${k=='hp'?Math.round((D.stats.hp*4+60)*D.mult.hp)+' HP':'→ '+Math.round(effStats()[k]*D.mult[k])}</em></div>`).join('')
+ +`<div class="row"><b>Trait</b><select id="trSel"><option value="">— none —</option>${tr.map(t=>`<option value="${t.id}"${t.id==D.trait?' selected':''}>${t.icon} ${t.name}</option>`).join('')}</select></div><small>${cur?TRDESC[cur.id]||'':'A passive bonus that is active for as long as the second form lasts.'}</small>
+ <div class="radar2"><div class="radar">${radarSVG(f2Stats(),effStats())}</div><small>Filled = Form 2, outline = Form 1</small></div>`;
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m,old=D.mult[k],nv=+b.dataset.v;D.mult[k]=nv;if(msum()>FB+1e-9)D.mult[k]=old;renderMult()});
+ el.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pre;if(i<0){D.mult={hp:1,atk:1,def:1,spa:1,spd:1,spe:1};D.trait=''}else{D.mult={...F2PRE[i][2]};D.trait=F2PRE[i][3]}renderMult()});
+ const sel=document.getElementById('trSel');if(sel)sel.onchange=()=>{D.trait=sel.value;renderMult()}}

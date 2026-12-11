@@ -45,7 +45,39 @@ const FXLIB=[
  {cat:'Fantasy mage',id:'magebar',name:'Mage Barrier',icon:'🔷',color:'#29b6f6',target:'self',turns:2,take:.6},
  {cat:'Fantasy mage',id:'manaburn',name:'Mana Burn',icon:'🔻',color:'#ef5350',target:'foe',turns:3,en:-30},
  {cat:'Fantasy mage',id:'manasurge',name:'Mana Surge',icon:'💧',color:'#26c6da',target:'self',turns:3,en:30},
- {cat:'Fantasy mage',id:'wardbreak',name:'Ward Break',icon:'🔓',color:'#ffb74d',target:'foe',turns:3,take:1.3,mods:{def:.8,spd:.8}}];
+ {cat:'Fantasy mage',id:'wardbreak',name:'Ward Break',icon:'🔓',color:'#ffb74d',target:'foe',turns:3,take:1.3,mods:{def:.8,spd:.8}},
+ // ---- Elemental statuses (set up reactions, see REACT in skills.js) ----
+ {cat:'Elemental',id:'wet',name:'Soaked',icon:'💧',color:'#4da3ff',target:'foe',turns:3,mods:{spe:.9}},
+ {cat:'Elemental',id:'toxic',name:'Toxic',icon:'🧪',color:'#7b1fa2',target:'foe',turns:5,dot:4,stack:3},
+ {cat:'Elemental',id:'leech',name:'Leech Seed',icon:'🌱',color:'#66bb6a',target:'foe',turns:4,dot:6,drain:1},
+ // ---- Competitive tools (shields, sustain, evasion, cleanse...) ----
+ {cat:'Competitive',id:'shield',name:'Energy Shield',icon:'🛡️',color:'#4dd0e1',target:'self',turns:3,shield:25,cost:20},
+ {cat:'Competitive',id:'aegis',name:'Aegis',icon:'🔰',color:'#ffd54f',target:'self',turns:2,shield:40,cost:35},
+ {cat:'Competitive',id:'thornarmor',name:'Thorn Armor',icon:'🌵',color:'#7cb342',target:'self',turns:3,thorns:25,take:.9,cost:20},
+ {cat:'Competitive',id:'bloodlust',name:'Bloodthirst',icon:'🩸',color:'#c62828',target:'self',turns:3,steal:25,mods:{atk:1.1},cost:25},
+ {cat:'Competitive',id:'mirage',name:'Mirage',icon:'🌫️',color:'#b0bec5',target:'self',turns:3,eva:.3,cost:20},
+ {cat:'Competitive',id:'focus',name:'Focus',icon:'🎯',color:'#ff7043',target:'self',turns:2,mods:{atk:1.3,spa:1.3},cost:15},
+ {cat:'Competitive',id:'haste',name:'Haste',icon:'💨',color:'#80deea',target:'self',turns:3,mods:{spe:1.4},en:10,cost:15},
+ {cat:'Competitive',id:'purify',name:'Purify',icon:'🧼',color:'#e1f5fe',target:'self',cleanse:1,cost:20},
+ {cat:'Competitive',id:'recover',name:'Recover',icon:'💚',color:'#69f0ae',target:'self',iheal:12,cost:15},
+ {cat:'Competitive',id:'surge',name:'Energy Surge',icon:'🔋',color:'#ffee58',target:'self',ien:50,cost:30},
+ {cat:'Competitive',id:'disrupt',name:'Dispel',icon:'🌀',color:'#9575cd',target:'foe',dispel:1,cost:15},
+ {cat:'Competitive',id:'siphon',name:'Mana Siphon',icon:'🕳️',color:'#5c6bc0',target:'foe',ien:-40},
+ {cat:'Competitive',id:'regen',name:'Regrowth',icon:'🌿',color:'#81c784',target:'self',turns:3,dot:-7,cost:20},
+ {cat:'Competitive',id:'vulnerable',name:'Vulnerable',icon:'🎯',color:'#ff8a65',target:'foe',turns:3,take:1.25},
+ {cat:'Competitive',id:'timestop',name:'Time Stop',icon:'⏳',color:'#fff176',target:'foe',turns:1,skip:1},
+ // ---- Fighter signature effects ----
+ {cat:'Signature',id:'soulmark',name:'Soul Mark',icon:'🔖',color:'#b388ff',target:'foe',turns:3,take:1.2,dot:3},
+ // ---- Form traits: permanent perks while in Form 2 (pick one in the Custom maker's Stats tab) ----
+ {cat:'Form trait',trait:1,id:'tr_berserk',name:'Berserker Blood',icon:'💢',color:'#ff1744',target:'self',turns:99,mods:{atk:1.15,spa:1.15},steal:10},
+ {cat:'Form trait',trait:1,id:'tr_regen',name:'Regeneration',icon:'💚',color:'#69f0ae',target:'self',turns:99,dot:-6},
+ {cat:'Form trait',trait:1,id:'tr_armor',name:'Aura Armor',icon:'🛡️',color:'#90caf9',target:'self',turns:99,take:.85},
+ {cat:'Form trait',trait:1,id:'tr_overdrive',name:'Overdrive',icon:'⚙️',color:'#ffca28',target:'self',turns:99,en:20},
+ {cat:'Form trait',trait:1,id:'tr_vamp',name:'Vampiric Aura',icon:'🧛',color:'#d50000',target:'self',turns:99,steal:20},
+ {cat:'Form trait',trait:1,id:'tr_haste',name:'Phantom Step',icon:'👣',color:'#b39ddb',target:'self',turns:99,eva:.15,mods:{spe:1.15}},
+ {cat:'Form trait',trait:1,id:'tr_thorn',name:'Thorn Aura',icon:'🥀',color:'#8bc34a',target:'self',turns:99,thorns:20,take:.95},
+ {cat:'Form trait',trait:1,id:'tr_sage',name:'Arcane Insight',icon:'🔮',color:'#ba68c8',target:'self',turns:99,mods:{spa:1.2,spd:1.15},en:10}];
+const FXTRAITS=()=>FXLIB.filter(e=>e.trait);
 const fxAll=()=>FXLIB.concat(store.get('fx',[]).map(e=>({cat:'Custom',...e})));
 const fxDef=id=>fxAll().find(e=>e.id==id);
 const TSTYLE={red:'fire',blue:'sparkle'};

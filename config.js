@@ -41,7 +41,7 @@ const idb={open:()=>new Promise((r,j)=>{const q=indexedDB.open('mba',1);q.onupgr
  async all(){try{const d=await this.open();return await new Promise(r=>{const q=d.transaction('chars').objectStore('chars').getAll();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}catch(e){return[]}},
  async put(o){const d=await this.open();return new Promise(r=>{const t=d.transaction('chars','readwrite');t.objectStore('chars').put(o);t.oncomplete=r})},
  async del(id){const d=await this.open();return new Promise(r=>{const t=d.transaction('chars','readwrite');t.objectStore('chars').delete(id);t.oncomplete=r})}};
-const allChars=async()=>CONFIG.roster.concat(await idb.all());
+const allChars=async()=>CONFIG.roster.concat(typeof packChars=='function'?await packChars():[],await idb.all());
 /* Pokemon-style nature: +10% to one stat, -10% to another (never HP) */
 const natMod=(s,n)=>{if(n&&n.up&&n.dn&&n.up!=n.dn&&s[n.up]!=null&&s[n.dn]!=null){s[n.up]=Math.round(s[n.up]*1.1);s[n.dn]=Math.round(s[n.dn]*.9)}return s};
 const statsOf=(c,f)=>{const s=natMod({...c.stats},c.nature);if(f==2){const m=(c.form2&&c.form2.mult)||CONFIG.customForm;for(const k in s)if(k!='hp')s[k]=Math.round(s[k]*(m[k]??1))}return s};
@@ -49,7 +49,7 @@ const hpMult=c=>((c.form2&&c.form2.mult)||CONFIG.customForm).hp??1;
 const maxHp=s=>s.hp*4+60;
 function pickBg(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);store.set('menubg',c.toDataURL('image/jpeg',.8));cb&&cb()};i.src=r.result};r.readAsDataURL(file)}
 function fig(c,f,pose){
- if(c.custom){const s=c.sprites||{};return `<img class="fig custom${f==2?' f2':''}" src="${(f==2&&s.transform)||s[pose]||s.stance}" alt="">`}
+ if(c.custom){const s=c.sprites||{},t=c.sprites2||{};return `<img class="fig custom${f==2?' f2':''}" src="${f==2?(t.stance||s.transform||s.stance):(s[pose]||s.stance)}" alt="">`}
  const e=f==2?'#fff':'#0a2a6a',col=f==2?c.form2.color:c.color,K='#1a0a0a';
  if(c.id=='blue')return `<svg viewBox="0 0 100 120" class="fig blue${f==2?' f2':''}"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f==2?'#ffffff':'#4da3ff'}"/><stop offset="1" stop-color="${col}"/></linearGradient><radialGradient id="bg2"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#7bd9ff"/></radialGradient></defs>${f==2?'<g class="orbs"><circle cx="50" cy="6" r="6" fill="#ff5a36"/><circle cx="94" cy="60" r="6" fill="#35a7ff"/><circle cx="50" cy="114" r="6" fill="#7bd957"/><circle cx="6" cy="60" r="6" fill="#f2f2ff"/></g><ellipse cx="50" cy="14" rx="18" ry="4" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/>':''}
  <path d="M26 62Q50 50 74 62L84 114H16Z" fill="url(#bg1)" stroke="${K}" stroke-width="2"/><path d="M50 58V114" stroke="#0a2a6a" stroke-width="1.5" opacity=".5"/><path d="M34 66Q50 74 66 66" fill="none" stroke="#ffd54f" stroke-width="3"/><rect x="40" y="84" width="20" height="5" rx="2" fill="#ffd54f"/>
