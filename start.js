@@ -31,7 +31,7 @@ function addTrait(p,i){const t=p.c.form2&&p.c.form2.trait,d=t&&fxDef(t);if(!d)re
 function useFx(a,ai,d,di,m,landed){mfx(a.c,m).forEach(f=>{const x=fxDef(f.id);if(!x||Math.random()>=f.ch)return;if(x.target=='self')giveFx(a,ai,f.id,ai);else if(landed)giveFx(d,di,f.id,ai)})}
 const nm=p=>p.form==2&&p.c.form2?p.c.form2.name:p.c.name,col=p=>p.form==2&&p.c.form2?p.c.form2.color:p.c.color;
 const mv=p=>p.c.moves.map((m,i)=>{const f=p.form==2&&p.c.form2;return{...m,n:(f&&f.names&&f.names[i])||m.n,u:(f&&f.ui&&f.ui[i])||m.u,pa:(p.c.anim||{})['proj_'+i]}}).filter(m=>!m.off);
-const log=t=>logs.push(t),show=id=>['sel','flip','battle','pass','end'].forEach(x=>$('#'+x).hidden=x!=id);
+const log=t=>logs.push(t),show=id=>['sel','vs','battle','pass','end'].forEach(x=>$('#'+x).hidden=x!=id);
 const newP=c=>{const s=statsOf(c,1);return{c,form:1,s,max:maxHp(s),hp:maxHp(s),en:0,g:0,stance:null,stun:0,fx:[],mines:[],usedSk:{},it:{potion:C.items.potion.count,drink:C.items.drink.count}}};
 const tys=p=>p.c.types||['normal'];
 /* ---- damage ---- */
@@ -52,10 +52,22 @@ const refig=i=>{$('#f'+i+' .mir').innerHTML=figB(P[i].c,P[i].form);const im=$('#
 const bar=(l,v,m,c)=>`<div class="bar ${c}"><i style="width:${Math.max(0,v)/m*100}%"></i><span>${l} ${Math.max(0,Math.round(v))}/${Math.round(m)}</span></div>`;
 /* ---- setup screens ---- */
 function select(){P=[];logs=[];drawSel()}
-function drawSel(){show('sel');$('#sel').innerHTML=`<h2>Player ${P.length+1}: choose your fighter</h2><div class="cards">${ROS.map((c,i)=>{const s=statsOf(c,1);return `<button class="card" style="--c:${c.color}" data-i="${i}"><div class="f">${fig(c,1)}</div><b>${c.name}</b><small>${c.role||'Custom'}</small><div>${typeChips(c.types)}</div><small>HP ${maxHp(s)} · ATK ${s.atk} · SPA ${s.spa} · SPE ${s.spe}</small></button>`}).join('')}</div>`;
- document.querySelectorAll('.card').forEach(b=>b.onclick=async()=>{const c=ROS[b.dataset.i];if(c.pack&&!c._full){$('#sel').insertAdjacentHTML('beforeend','<div class="ldg">Loading fighter…</div>');await wait(40);packFull(c)}P.push(newP(c));P.length<2?drawSel():flip()})}
-function flip(){show('flip');$('#flip').innerHTML='<div class="coin">🪙</div><h2>Coin flip…</h2>';cur=Math.random()<.5?0:1;
- setTimeout(()=>{$('#flip').innerHTML=`<div class="coin" style="animation:none">🪙</div><h2>Player ${cur+1} goes first!</h2><button class="btn" id="go">Fight</button>`;$('#go').onclick=()=>{P[cur].en+=E.turn;log(`Player ${cur+1} starts.`);build()}},1300)}
+const TAGS={red:'Fires Up!',blue:'Casts a Spell!'},tagOf=c=>c.tag||TAGS[c.id]||'Joins the Battle!';
+let FOC=-1;
+const miniBars=c=>{const s=statsOf(c,1),hp=maxHp(s)/6;return [['HP',hp],['ATK',s.atk],['SPA',s.spa],['DEF',s.def],['SPD',s.spd],['SPE',s.spe]].map(([n,v])=>`<div class="sb"><span>${n}</span><i><u style="width:${Math.min(100,v/1.5)}%;background:${v>=100?'#4da3ff':v>=70?'#6cc04a':v>=45?'#d9c441':'#c98a4a'}"></u></i></div>`).join('')};
+function drawSel(){show('sel');const n=P.length,pv=i=>{const c=i==n&&FOC>=0?ROS[FOC]:P[i]&&P[i].c;if(!c)return `<div class="pv empty"><div class="q">?</div><div class="pn"><b>${i<n?'':'Choose…'}</b></div></div>`;
+  return `<div class="pv" style="--c:${c.color}"><div class="pf">${fig(c,1)}</div><div class="pn"><b>${c.name}</b><small>${c.role||'Custom'}</small><div>${typeChips(c.types)}</div></div><div class="pst">${miniBars(c)}</div></div>`};
+ $('#sel').innerHTML=`<div class="hdr"><span>${n?'Player 2':'Player 1'} · pick your fighter</span></div>
+ <div class="roster">${ROS.map((c,i)=>`<button class="tile${i==FOC?' foc':''}${P.some(p=>p.c==c)?' taken':''}" style="--c:${c.color}" data-i="${i}"><div class="tf">${fig(c,1)}</div><em>${c.name}</em>${P[0]&&P[0].c==c?'<b class="tg t1">P1</b>':''}${i==FOC&&!(P[0]&&P[0].c==c)?`<b class="tg t${n+1}">P${n+1}</b>`:''}</button>`).join('')}</div>
+ <div class="duo"><div class="side s1${n==0?' act':''}">${pv(0)}<div class="pl"><b>Player 1</b></div></div><div class="side s2${n==1?' act':''}">${pv(1)}<div class="pl"><b>Player 2</b></div></div></div>
+ <div class="pickbar"><button class="btn" id="pk"${FOC<0?' disabled':''}>${FOC<0?'Tap a fighter':'Pick '+ROS[FOC].name}</button></div>`;
+ const ok=async()=>{if(FOC<0)return;const c=ROS[FOC];if(c.pack&&!c._full){$('#sel').insertAdjacentHTML('beforeend','<div class="ldg">Loading fighter…</div>');await wait(40);packFull(c)}P.push(newP(c));FOC=-1;P.length<2?drawSel():versus()};
+ document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==FOC)return ok();FOC=i;drawSel()});$('#pk').onclick=ok;
+ const t=document.querySelector('.tile.foc');if(t)t.scrollIntoView({block:'nearest'})}
+function versus(){show('vs');cur=Math.random()<.5?0:1;
+ const half=i=>{const c=P[i].c;return `<div class="vh v${i+1}" style="--c:${c.color}"><div class="vfig">${fig(c,1)}</div><div class="vname"><small>Player ${i+1}</small><b>${c.name}</b><span>${tagOf(c)}</span></div></div>`};
+ $('#vs').innerHTML=`${half(0)}${half(1)}<div class="vbadge">VS</div><div class="vfoot"><div id="vmsg" class="vmsg">🪙 Flipping a coin…</div><button class="btn" id="go" hidden>Fight!</button></div>`;
+ setTimeout(()=>{$('#vmsg').innerHTML=`🪙 Player ${cur+1} goes first!`;const g=$('#go');g.hidden=false;g.onclick=()=>{P[cur].en+=E.turn;log(`Player ${cur+1} starts.`);build()}},1700)}
 function build(){show('battle');$('#battle').innerHTML=`<div class="top"><div id="h0"></div><div id="h1"></div></div><div class="arena" id="ar">${[0,1].map(i=>`<div class="f f${i}" id="f${i}"><div class="mir">${figB(P[i].c,P[i].form)}</div><div class="fxs"></div><div class="fxovs"></div></div>`).join('')}</div><div id="log"></div><div id="menu"></div>`;P.forEach((p,i)=>{const im=$('#f'+i+' img');if(im)animImg(im,slotAnim(p.c,p.form,'stance'))});upd();main()}
 function upd(){[0,1].forEach(i=>{const p=P[i],h=$('#h'+i);h.className='hud'+(cur==i?' on':'');h.style.setProperty('--c',col(p));h.innerHTML=`<b>P${i+1} ${nm(p)}</b><div>${typeChips(tys(p))}</div>${bar('HP',p.hp,p.max,'hp')}${bar('EN',p.en,E.max,'en')}${bar('TF',p.g,G.max,'tf')}<small>${p.stance?'🛡 '+p.stance+' ':''}${ef(p).map(x=>x.d.icon+(x.e.sh>0?x.e.sh:x.e.t>=90?'':x.e.t)).join(' ')} ${p.stun?'💫 stunned':'&nbsp;'}</small>`;const f=$('#f'+i);f.style.setProperty('--c',col(p));f.classList.toggle('on',cur==i);const E2=ef(p);f.classList.toggle('afx',E2.length>0);if(E2.length)f.style.setProperty('--fx',E2[0].d.color);const fs=f.querySelector('.fxs');if(fs)fs.innerHTML=E2.map(x=>`<span>${x.d.icon}</span>`).join('');const ov=f.querySelector('.fxovs'),os=E2.filter(x=>x.d.spr),ids=os.map(x=>x.d.id).join(',');if(ov&&f.dataset.ov!==ids){f.dataset.ov=ids;ov.innerHTML=os.map(x=>`<img class="fxov" src="${x.d.spr}" alt="">`).join('');ov.querySelectorAll('img').forEach((im,j)=>animImg(im,os[j].d.sa))}});$('#log').innerHTML=logs.slice(-3).join('<br>')}
 /* ---- menus ---- */

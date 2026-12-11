@@ -93,7 +93,7 @@ function human(o){const b=PB[o.build||'normal'],L=[],tw=b.tw,sk=o.skin||'#f1c9a0
 /* ---------- the fighters ---------- */
 const fxs=(...a)=>a.map(([id,ch])=>({id,ch}));
 const PACKDEF=[
-{id:'p_sora',name:'Sora Voltaic',role:'Storm duelist',color:'#ffd60a',types:['electric','flying'],tstyle:'lightning',
+{id:'p_sora',tag:'Strikes Like Lightning!',name:'Sora Voltaic',role:'Storm duelist',color:'#ffd60a',types:['electric','flying'],tstyle:'lightning',
  desc:'A lightning-fast swordsman. Paralyses, outspeeds and chains lightning across the arena. Pairs well with Soaked targets (Electro-Charged).',
  stats:{hp:55,atk:70,def:40,spa:55,spd:40,spe:70},base:{armR:{dr:-26}},pose:{s1:'slash',s2:'dash',s3:'slash',s4:'cast',s5:'slam',s6:'ult'},
  look:{hairStyle:'spiky',hair:'#ffe45c',top:'#1f3a8a',sleeve:'#1f3a8a',pants:'#14213d',boots:'#ffd60a',belt:'#ffd60a',scarf:'#ffd60a',weapon:'sword',blade:'#bfe9ff',emblem:['star','#ffd60a',26]},
@@ -107,7 +107,7 @@ const PACKDEF=[
   {k:'s6',n:"Kirin's Wrath",u:'electric',ux:'flying',t:'s',p:210,ra:'global',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['paralysis',1])}],
  form2:{name:'Sora: Raijin Mode',color:'#fff3a0',desc:'Hair turns white-gold and lightning wraps his body. Attack and speed triple, but his defense drops. Trait: Phantom Step (evasion and speed).',mult:{atk:3,def:.5,spa:2,spd:1,spe:3,hp:1},trait:'tr_haste',
   names:['Lightning Slash','Thunder Rush','Tempest Cutter','Chain Lightning','Raijin Judgement','Final: Kirin Descent'],ui:['electric','electric','flying','electric','electric','dragon']}},
-{id:'p_mira',name:'Mira Verdant',role:'Forest druid',color:'#5fd35f',types:['grass','fairy'],tstyle:'sparkle',
+{id:'p_mira',tag:'Blooms Into Battle!',name:'Mira Verdant',role:'Forest druid',color:'#5fd35f',types:['grass','fairy'],tstyle:'sparkle',
  desc:'A nature healer who plants Leech Seeds, drains life and mends herself. Fire is her nightmare: Wildfire burns her seeds for big damage.',
  stats:{hp:70,atk:25,def:45,spa:75,spd:65,spe:45},base:{armR:{dr:-8}},pose:{s1:'punch',s2:'cast',s3:'cast',s4:'cast',s5:'ult',s6:'ult'},
  look:{hairStyle:'long',hair:'#2e9e44',top:'#f5f5dc',dress:1,sleeve:'#7bd957',pants:'#7bd957',boots:'#8b5a2b',weapon:'staff',orb:'#ff8fd0',rod:'#8b5a2b',crown:{t:'ellipse',c:'#7bd957'},emblem:['heart','#ff8fd0',24]},
@@ -121,7 +121,7 @@ const PACKDEF=[
   {k:'s6',n:"Gaia's Requiem",u:'fairy',t:'s',p:170,ra:'global',sh:'gaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['purify',1],['aegis',1]),pj:['ring','#ffb3e6']}],
  form2:{name:'Mira: Verdant Empress',color:'#b8ff9a',desc:'Petal wings and a flower halo. Special attack and defenses rise and she regrows every turn. Trait: Regeneration.',mult:{atk:1,def:2,spa:3,spd:2.5,spe:1,hp:1.5},trait:'tr_regen',
   names:['Thorn Lash','Empress Bloom','Petal Tempest','Sacred Bloom','World Tree Bloom','Final: Gaia Requiem'],ui:['grass','grass','fairy','fairy','grass','fairy']}},
-{id:'p_zeke',name:'Zeke Umbra',role:'Shadow assassin',color:'#8e44ad',types:['dark','ghost'],tstyle:'aura',
+{id:'p_zeke',tag:'Slips Out of the Shadows!',name:'Zeke Umbra',role:'Shadow assassin',color:'#8e44ad',types:['dark','ghost'],tstyle:'aura',
  desc:'Marks foes with Soul Mark, slips through attacks with Mirage and drains HP. Ghost and Dark skills explode on a marked target.',
  stats:{hp:50,atk:75,def:35,spa:40,spd:45,spe:85},base:{armR:{dr:-30}},pose:{s1:'dash',s2:'slash',s3:'flurry',s4:'cast',s5:'slam',s6:'ult'},
  look:{hood:'#2a1538',hairStyle:'hood',hair:'#2a1538',top:'#3b2057',sleeve:'#3b2057',pants:'#1c1028',boots:'#111',belt:'#8e44ad',mask:'#1c1028',eye:'#ff5252',weapon:'dagger',blade:'#b9a7ff',scarf:'#b2102f',slim:1,build:'slim',cape:'#2a1538'},
@@ -135,7 +135,7 @@ const PACKDEF=[
   {k:'s6',n:'Abyssal Requiem',u:'ghost',t:'p',p:230,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['curse',1],['disrupt',1])}],
  form2:{name:'Zeke: Umbra Eclipse',color:'#4a148c',desc:'Red eyes burn in the dark and horns rise. Attack and speed soar at the cost of toughness. Trait: Vampiric Aura (lifesteal).',mult:{atk:3,def:.5,spa:1,spd:1,spe:2.5,hp:.75},trait:'tr_vamp',
   names:['Eclipse Stab','Soul Devour','Nightfall Barrage','Void Chain','Total Eclipse','Final: Abyssal Requiem'],ui:['ghost','dark','dark','ghost','ghost','dragon']}},
-{id:'p_gorath',name:'Gorath Ironhide',role:'Living fortress',color:'#9aa5b8',types:['steel','ground'],tstyle:'aura',
+{id:'p_gorath',tag:'Stands Like a Fortress!',name:'Gorath Ironhide',role:'Living fortress',color:'#9aa5b8',types:['steel','ground'],tstyle:'aura',
  desc:'A walking wall. Thorn Armor and Aegis shields punish melee attackers while his quakes slow the enemy. Weak to Fire, Fighting and Water.',
  stats:{hp:100,atk:60,def:80,spa:15,spd:50,spe:15},base:{},pose:{s1:'punch',s2:'slam',s3:'punch',s4:'shoot',s5:'slam',s6:'ult'},
  look:{build:'bulky',skin:'#9a8f86',helm:'#8a94a6',hairStyle:'helm',visor:'#ff8f00',top:'#6b7385',sleeve:'#59606f',pants:'#4a505e',boots:'#2d313b',belt:'#ffb300',weapon:'gauntlet',metal:'#aab3c5',pads:'#8a94a6',emblem:['hex','#ffb300',34],glove:'#8a94a6'},
@@ -149,7 +149,7 @@ const PACKDEF=[
   {k:'s6',n:'Last Bastion',u:'steel',t:'p',p:200,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['timestop',1])}],
  form2:{name:'Gorath: Titan Mode',color:'#ff6d00',desc:'Molten cracks split his armor. Attack and defense triple and his body swells. Trait: Aura Armor (-15% damage taken).',mult:{atk:3,def:3,spa:1,spd:2,spe:1,hp:1.5},trait:'tr_armor',
   names:['Titan Fist','Magma Stomp','Titan Slam','Meteor Toss','Worldbreaker','Final: Titan Bastion'],ui:['steel','fire','steel','rock','ground','dragon']}},
-{id:'p_lumi',name:'Lumi Seraph',role:'Light cleric',color:'#ffc2e6',types:['fairy','flying'],tstyle:'sparkle',
+{id:'p_lumi',tag:'Descends From Above!',name:'Lumi Seraph',role:'Light cleric',color:'#ffc2e6',types:['fairy','flying'],tstyle:'sparkle',
  desc:'A supportive angel who shields, cleanses and dispels. Her Sanctuary can turn a fight around. Weak to Steel, Poison and Electric.',
  stats:{hp:60,atk:20,def:40,spa:80,spd:70,spe:55},base:{armR:{dr:-8}},pose:{s1:'punch',s2:'cast',s3:'cast',s4:'charge',s5:'ult',s6:'ult'},
  look:{hairStyle:'bun',hair:'#fff0f8',top:'#ffffff',dress:1,sleeve:'#ffe9a8',pants:'#ffffff',boots:'#ffd54f',weapon:'staff',orb:'#ffd54f',rod:'#d4af37',halo:'#ffd54f',wings:{c:'#ffffff',c2:'#ffd9ef',n:1,o:.95},emblem:['cross','#ffd54f',26]},
@@ -163,7 +163,7 @@ const PACKDEF=[
   {k:'s6',n:'Divine Descent',u:'fairy',t:'s',p:200,ra:'global',sh:'gaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['purify',1],['recover',1],['aegis',1]),pj:['ring','#ffd54f']}],
  form2:{name:'Lumi: Seraph Ascendant',color:'#fff3c4',desc:'Six radiant wings and a crown of light. Special attack triples and she gains energy every turn. Trait: Arcane Insight.',mult:{atk:1,def:1,spa:3,spd:2,spe:2,hp:1.25},trait:'tr_sage',
   names:['Holy Tap','Nova Ray','Feather Tempest','Grand Sanctuary','Archangel Judgement','Final: Divine Ascent'],ui:['fairy','psychic','flying','fairy','fairy','dragon']}},
-{id:'p_drako',name:'Drako Emberscale',role:'Dragon warlord',color:'#e8590c',types:['dragon','fire'],tstyle:'fire',
+{id:'p_drako',tag:'Breathes Fire!',name:'Drako Emberscale',role:'Dragon warlord',color:'#e8590c',types:['dragon','fire'],tstyle:'fire',
  desc:'A fire-breathing bruiser. Bloodthirst heals him while he burns foes. Weak to Ice, Rock, Dragon and Fairy.',
  stats:{hp:75,atk:80,def:55,spa:35,spd:35,spe:40},base:{armR:{dr:-22}},pose:{s1:'punch',s2:'shoot',s3:'kick',s4:'slash',s5:'slam',s6:'ult'},
  look:{build:'bulky',skin:'#c0502a',hairStyle:'spiky',hair:'#4a0e0e',horns:'#f4d9a8',top:'#8c1c13',sleeve:'#6d1610',pants:'#4a0e0e',boots:'#2a0707',belt:'#ffb300',weapon:'claws',metal:'#f4d9a8',tail:'#c0502a',emblem:['hex','#ffb300',30],eye:'#ffd600'},
@@ -177,7 +177,7 @@ const PACKDEF=[
   {k:'s6',n:'Draconic Annihilation',u:'dragon',t:'p',p:220,ra:'ranged',sh:'line',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['curse',1])}],
  form2:{name:'Drako: Dragon Lord',color:'#ff3d00',desc:'Dragon wings unfurl and his scales blaze. Attack and special attack triple. Trait: Berserker Blood.',mult:{atk:3,def:1.5,spa:3,spd:1,spe:1.5,hp:1},trait:'tr_berserk',
   names:['Lord Claw','Hellfire Breath','Lord Tail','Lord Fang','Hellfire Dive','Final: Dragon Annihilation'],ui:['dragon','fire','dragon','dark','fire','dragon']}},
-{id:'p_yuki',name:'Yuki Frostveil',role:'Ice empress',color:'#8fe3ff',types:['ice','water'],tstyle:'ice',
+{id:'p_yuki',tag:'Freezes the Field!',name:'Yuki Frostveil',role:'Ice empress',color:'#8fe3ff',types:['ice','water'],tstyle:'ice',
  desc:'Soaks foes with water, then freezes them for Flash Freeze combos. Slows and locks down. Weak to Fire, Fighting, Rock, Steel, Electric and Grass.',
  stats:{hp:55,atk:25,def:45,spa:80,spd:55,spe:70},base:{armR:{dr:-8}},pose:{s1:'punch',s2:'shoot',s3:'cast',s4:'cast',s5:'ult',s6:'ult'},
  look:{hairStyle:'long',hair:'#d7f4ff',top:'#e8f9ff',dress:1,sleeve:'#8fe3ff',pants:'#e8f9ff',boots:'#4da3ff',weapon:'staff',orb:'#8fe3ff',rod:'#bfe9ff',crown:{t:'diamond',c:'#bfe9ff'},emblem:['star','#4da3ff',24],eye:'#1565c0'},
@@ -191,7 +191,7 @@ const PACKDEF=[
   {k:'s6',n:'Eternal Winter',u:'ice',t:'s',p:200,ra:'global',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['freeze',1],['wet',1])}],
  form2:{name:'Yuki: Blizzard Empress',color:'#e8f9ff',desc:'A crown of ice shards floats around her. Special attack triples and she gains energy every turn. Trait: Overdrive.',mult:{atk:1,def:1.5,spa:3,spd:2,spe:2,hp:1},trait:'tr_overdrive',
   names:['Empress Touch','Tsunami Lash','Blizzard Needles','Empress Prison','Absolute Zero','Final: Eternal Blizzard'],ui:['ice','water','ice','ice','ice','dragon']}},
-{id:'p_nyx',name:'Nyx Toxicant',role:'Plague alchemist',color:'#9be15d',types:['poison','bug'],tstyle:'aura',
+{id:'p_nyx',tag:'Spreads the Plague!',name:'Nyx Toxicant',role:'Plague alchemist',color:'#9be15d',types:['poison','bug'],tstyle:'aura',
  desc:'Stacks Toxic that grows every turn and drains life with Leech Seed. Hard to finish if you run out of time. Weak to Fire, Psychic, Flying and Rock.',
  stats:{hp:60,atk:55,def:50,spa:60,spd:45,spe:60},base:{armR:{dr:-22}},pose:{s1:'dash',s2:'shoot',s3:'flurry',s4:'cast',s5:'ult',s6:'slam'},
  look:{hairStyle:'bun',hair:'#6a1b9a',top:'#2d4a22',sleeve:'#2d4a22',pants:'#1b2a14',boots:'#111',belt:'#9be15d',cape:'#355e28',weapon:'dagger',blade:'#c6ff7a',mask:'#1b2a14',eye:'#9be15d',scarf:'#9be15d',front:[['vial1','ellipse',112,170,14,20,'#9be15d','torso',{}],['vial2','ellipse',130,172,14,20,'#c62828','torso',{}],['vial3','ellipse',148,170,14,20,'#4da3ff','torso',{}]]},
@@ -210,7 +210,7 @@ const PACKDEF=[
 const pkModel=(d,f)=>human(f==2?{...d.look,...d.look2}:d.look);
 const PKSLOTS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'];
 const pkPose=(d,slot)=>slot=='stance'?'idle':d.pose[slot]||({transform:'transform',hit:'hit',death:'death',win:'win',dodge:'dodge',block:'block',counter:'counter'})[slot];
-function packBase(d){const c={id:d.id,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,v:3,
+function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,v:3,
   sprites:{},sprites2:{},anim:{},scales:{},scale:1.15,flip:0,tstyle:d.tstyle||'aura',tvs:1.2,sfx:{},_def:d,_m:[null,pkModel(d,1),pkModel(d,2)]};
  c.sprites.stance=pkRender(c._m[1],d.base||{});c.sprites2.stance=pkRender(c._m[2],d.base||{});return c}
 let _pack=null;
