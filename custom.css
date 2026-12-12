@@ -102,3 +102,8 @@ body{padding-bottom:92px}#form,#saved{width:min(460px,100%)}
 .radar2{margin-top:10px;text-align:center}.radar2 .radar svg{max-width:300px}#trSel{flex:1;background:#2a2f4a;color:#fff;border:0;border-radius:8px;padding:8px;font:inherit}
 
 .trp{flex-basis:100%;display:flex;flex-direction:column;gap:2px;background:#0006;border-radius:8px;padding:6px 10px}
+
+.fseg{display:flex;gap:6px;margin:10px 0 6px}.fseg .chip2{flex:1;padding:9px 6px;font-weight:800}
+.fseg .chip2.on:nth-child(2){background:linear-gradient(#a24bff,#6a1fd0);border-color:#d6a8ff}
+.f2bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#a24bff22;border:1px solid #a24bff66;border-radius:8px;padding:6px 8px;margin-bottom:6px}.f2bar>span{display:flex;gap:6px}
+.f2off{background:#a24bff18;border:1px dashed #a24bff88;border-radius:10px;padding:12px;text-align:center;font-size:13px}.f2off p{margin:0 0 8px;color:#ffffffcc}.f2off .chip2{padding:10px 14px}

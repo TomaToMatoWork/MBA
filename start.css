@@ -195,3 +195,6 @@ html{height:auto;min-height:100%}body{min-height:100dvh;overflow-x:hidden}
 @media (orientation:landscape) and (max-height:520px){.arena{height:auto!important}.f.pk{height:92%}}
 .tile .fig.pk,.pf .fig.pk{width:auto;height:150%;max-width:none;max-height:none;margin-bottom:-24%}.pf>.cw{height:100%}.tile .tf>.cw{height:100%}.tile .tf .fig.pk{height:158%}.vfig .fig.pk{height:118%;max-width:none;margin-bottom:-12%}
 html,body{overflow-x:hidden}
+
+.f.cu{width:auto;height:80%;max-width:46%;flex:none}.f.cu .mir,.f.cu .cw{height:100%;width:auto}.f.cu .fig{height:100%;width:auto;max-width:100%;object-fit:contain;image-rendering:pixelated}
+@media (max-width:900px) and (orientation:portrait){.f.cu{height:auto;width:56%;max-width:56%;max-height:92%}.f.cu .mir,.f.cu .cw{height:auto;width:100%}.f.cu .fig{width:100%;height:auto}.f.cu.f0{margin-right:-8%}.f.cu.f1{margin-left:-8%}}
