@@ -1,0 +1,12 @@
+#pg{padding-top:46px}
+.fc{border-radius:14px;overflow:hidden;background:#0b0d17;border:1px solid #fff3;display:flex;flex-direction:column}
+.fc .fb{height:58px;position:relative}.fc .fb .pfp{position:absolute;left:12px;bottom:-26px;width:60px!important;height:60px!important}.fc .fb .pfp i{font-size:34px!important}
+.fc .fi{padding:30px 12px 10px;display:flex;flex-direction:column;gap:6px}.fc .fi h4{margin:0;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fc .fi em{font-style:normal;color:#ffe9b0;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{background:#ffffff14;border-radius:999px;padding:3px 9px;font-size:12px}.chips b{color:#ffd60a}
+.favs{display:flex;gap:6px;flex-wrap:wrap}.fav{display:flex;align-items:center;gap:6px;background:#ffffff10;border-radius:8px;padding:3px 8px 3px 3px;font-size:12px}.fav img{width:28px;height:28px;border-radius:6px;object-fit:cover;background:#0006}.fav small{color:#fff9;display:block;font-size:10px}.fav .cu{color:#ffd60a;font-size:10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.acts button,.acts a{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#ffffff18;border:1px solid #fff3;border-radius:9px;padding:7px 11px;cursor:pointer;text-decoration:none}.acts .p{background:linear-gradient(#ff9a1f,#e85d04);color:#000;border-color:#ffd60a}.acts .d{color:#ff8a80}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.code{width:100%;font:12px monospace;border-radius:10px;border:0;padding:10px;background:#fff;color:#111;word-break:break-all;box-sizing:border-box}
+.mod{position:fixed;inset:0;z-index:150;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px}.mod .bx{background:#12142a;border:2px solid #fff3;border-radius:16px;width:min(440px,100%);max-height:92vh;overflow:auto;padding:14px;color:#fff}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.cmp th{padding:7px 4px;text-align:center;border-bottom:1px solid #fff2}table.cmp td:first-child{text-align:left;color:#ffffffbb;font-size:12px}table.cmp .win{color:#7dff8a;font-weight:900}table.cmp .hd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.msg{min-height:1.2em;font-size:13px;color:#ffd60a}

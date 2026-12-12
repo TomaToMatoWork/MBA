@@ -1,10 +1,6 @@
 /* ---- Online play: phone-to-phone (WebRTC, no server). Players swap two short codes to connect. ---- */
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-async function packCode(o){const s=JSON.stringify(o);if(window.CompressionStream){const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(s));w.close();return 'M2-'+b64(await new Response(cs.readable).arrayBuffer())}return 'M1-'+b64(new TextEncoder().encode(s))}
-async function unpackCode(c){c=(c||'').replace(/\s+/g,'');const k=c.slice(0,3),d=c.slice(3);if(k=='M1-')return JSON.parse(new TextDecoder().decode(unb64(d)));if(k=='M2-'){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(unb64(d));w.close();return JSON.parse(await new Response(ds.readable).text())}throw 0}
 const gather=pc=>new Promise(res=>{if(pc.iceGatheringState=='complete')return res();const t=setTimeout(res,5000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState=='complete'){clearTimeout(t);res()}})});
 function mkNet(isHost){const pc=new RTCPeerConnection(ICE);let dc=null,ch={},hb=null;
  const net={isHost,pc,q:[],wq:[],got:{},wt:{},h:{},peer:null,open:false,closed:false,last:Date.now(),seed:0,
@@ -27,27 +23,35 @@ function mkNet(isHost){const pc=new RTCPeerConnection(ICE);let dc=null,ch={},hb=
 const lob=h=>{show('lobby');$('#lobby').innerHTML=h};
 const copyTxt=async(id,btn)=>{const t=$('#'+id);t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}btn.textContent='✔ Copied'};
 const shareTxt=async id=>{const v=$('#'+id).value;if(navigator.share){try{await navigator.share({title:'Multiversal Battle Arena',text:v})}catch(e){}}};
+const inviteText=code=>`⚔️ ${getProf().name} challenges ${CHAL?CHAL.n:'you'} in Multiversal Battle Arena!\n1) Open ${location.href.replace(/[^\/]*$/,'')}start.html\n2) Tap Join\n3) Paste this code:\n${code}`;
+async function shareInvite(code){const t=inviteText(code);if(navigator.share){try{return await navigator.share({title:'Multiversal Battle Arena',text:t})}catch(e){if(e&&e.name=='AbortError')return}}try{await navigator.clipboard.writeText(t);alert('Invite message copied. Paste it to your friend.')}catch(e){prompt('Copy this invite:',t)}}
 const lobbyHead=t=>`<div class="hdr"><span>${t}</span></div>`;
 const rtcOk=()=>typeof RTCPeerConnection!='undefined';
 function netSetup(){NET.ondead=()=>{if(!ENDED&&P.length){log('The other player disconnected!');win(ME,1)}else if($('#end').hidden){lob(`${lobbyHead('Disconnected')}<p class="lbp">The connection was lost.</p><button class="btn" id="lbx">Back</button>`);$('#lbx').onclick=drawMode}};
- NET.h.rm=()=>{RM.op=1;rmCheck()};NET.h.setup=m=>{if(NET.isHost)return;applySetup(m)}}
+ NET.h.rm=()=>{RM.op=1;rmCheck()};NET.h.bye=()=>{lob(`${lobbyHead('Declined')}<p class="lbp">The other player cannot play with you right now.</p><button class="btn" id="lbx">Back</button>`);$('#lbx').onclick=drawMode};NET.h.setup=m=>{if(NET.isHost)return;applySetup(m)}}
 const RM={me:0,op:0};
 async function onlineHost(){if(!rtcOk())return alert('Online play needs a newer browser.');PLAY='online';ME=0;NET=mkNet(true);netSetup();RM.me=RM.op=0;
  lob(`${lobbyHead('🌐 Create a room')}<p class="lbp">Creating your room…</p>`);
- const pc=NET.pc;await pc.setLocalDescription(await pc.createOffer());await gather(pc);const code=await packCode({t:'o',s:pc.localDescription.sdp});
- lob(`${lobbyHead('🌐 Create a room')}<div class="lbstep"><b>1</b> Send this code to your friend (message, chat, anything):</div><textarea id="lc" readonly rows="3">${code}</textarea><div class="lbbtn"><button class="btn alt" id="lcc">📋 Copy</button><button class="btn alt" id="lcs">📤 Share</button></div>
+ const pc=NET.pc;await pc.setLocalDescription(await pc.createOffer());await gather(pc);const me=getProf(),code=await packCode({t:'o',s:pc.localDescription.sdp,h:{u:myUid(),n:me.name},to:CHAL?CHAL.u:null});
+ lob(`${lobbyHead('🌐 Create a room')}<div class="lbstep"><b>1</b> Send this code to your friend (message, chat, anything):</div><textarea id="lc" readonly rows="3">${code}</textarea><div class="lbbtn"><button class="btn alt" id="lcc">📋 Copy</button><button class="btn alt" id="lcs">📤 Share invite</button></div>
  <div class="lbstep"><b>2</b> Your friend opens the game, taps <i>Join</i>, pastes it and sends you back a reply code. Paste it here:</div><textarea id="lr" rows="3" placeholder="Paste the reply code"></textarea><button class="btn" id="lgo">Connect</button><p class="lbp" id="lst"></p><button class="btn alt" id="lbx">Cancel</button>`);
- $('#lcc').onclick=e=>copyTxt('lc',e.target);$('#lcs').onclick=()=>shareTxt('lc');$('#lbx').onclick=drawMode;
+ $('#lcc').onclick=e=>copyTxt('lc',e.target);$('#lcs').onclick=()=>shareInvite(code);$('#lbx').onclick=drawMode;
  NET.onopen=()=>hostHello();
  $('#lgo').onclick=async()=>{try{const m=await unpackCode($('#lr').value);if(m.t!='a')throw 0;$('#lst').textContent='Connecting…';await pc.setRemoteDescription({type:'answer',sdp:m.s})}catch(e){$('#lst').textContent='That code does not look right. Ask your friend to copy it again.'}}}
 async function onlineJoin(){if(!rtcOk())return alert('Online play needs a newer browser.');PLAY='online';ME=1;NET=mkNet(false);netSetup();RM.me=RM.op=0;
- lob(`${lobbyHead('🔗 Join a friend')}<div class="lbstep"><b>1</b> Paste the room code your friend sent you:</div><textarea id="lr" rows="3" placeholder="Paste the room code"></textarea><button class="btn" id="lgo">Create reply code</button><p class="lbp" id="lst"></p><button class="btn alt" id="lbx">Cancel</button>`);
+ lob(`${lobbyHead('🔗 Join a friend')}<div class="lbstep"><b>1</b> Paste the room code or invite your friend sent you:</div><textarea id="lr" rows="3" placeholder="Paste the room code"></textarea><button class="btn" id="lgo">Continue</button><p class="lbp" id="lst"></p><button class="btn alt" id="lbx">Cancel</button>`);
  $('#lbx').onclick=drawMode;const pc=NET.pc;NET.onopen=()=>guestHello();
- $('#lgo').onclick=async()=>{try{const m=await unpackCode($('#lr').value);if(m.t!='o')throw 0;$('#lst').textContent='Working…';await pc.setRemoteDescription({type:'offer',sdp:m.s});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);const code=await packCode({t:'a',s:pc.localDescription.sdp});
+ const go=async m=>{try{$('#lst')&&($('#lst').textContent='Working…');await pc.setRemoteDescription({type:'offer',sdp:m.s});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);const code=await packCode({t:'a',s:pc.localDescription.sdp});
    lob(`${lobbyHead('🔗 Join a friend')}<div class="lbstep"><b>2</b> Send this reply code back to your friend:</div><textarea id="lc" readonly rows="3">${code}</textarea><div class="lbbtn"><button class="btn alt" id="lcc">📋 Copy</button><button class="btn alt" id="lcs">📤 Share</button></div><p class="lbp">Waiting for the host to connect… keep this screen open.</p><button class="btn alt" id="lbx">Cancel</button>`);
-   $('#lcc').onclick=e=>copyTxt('lc',e.target);$('#lcs').onclick=()=>shareTxt('lc');$('#lbx').onclick=drawMode}catch(e){$('#lst').textContent='That code does not look right. Ask your friend to copy it again.'}}}
-async function hostHello(){NET.send({t:'hello',p:pubProf(getProf())});const h=await NET.wait('hello');if(!h)return;NET.peer=h.p;hostNew()}
-async function guestHello(){NET.send({t:'hello',p:pubProf(getProf())});const h=await NET.wait('hello');if(!h)return;NET.peer=h.p;lob(`${lobbyHead('✅ Connected!')}<p class="lbp">Connected to <b>${h.p.name.replace(/</g,'&lt;')}</b>. Waiting for the host to choose the mode…</p>`);}
+   $('#lcc').onclick=e=>copyTxt('lc',e.target);$('#lcs').onclick=()=>shareTxt('lc');$('#lbx').onclick=drawMode}catch(e){drawMode()}};
+ $('#lgo').onclick=async()=>{let m;try{const raw=$('#lr').value,x=raw.match(/M[12]-[A-Za-z0-9_-]+/);m=await unpackCode(x?x[0]:raw);if(m.t!='o')throw 0}catch(e){return $('#lst').textContent='That code does not look right. Ask your friend to copy it again.'}
+  const h=m.h;if(h&&isBlocked(h.u)){return $('#lst').textContent='This invite is from a player you blocked.'}
+  if(!h)return go(m);const fr=isFriend(h.u);
+  lob(`${lobbyHead('⚔️ Challenge!')}<div class="chal"><div style="font-size:44px">⚔️</div><p class="lbp"><b>${h.n.replace(/</g,'&lt;')}</b> ${fr?'(your friend) ':''}challenges you to a match!</p><small>${m.to&&m.to!=myUid()?'This invite was made for someone else, but you can still accept.':''}</small></div><button class="btn" id="cya">✔ Accept</button><button class="btn alt" id="cno">Decline</button><button class="btn alt" id="cbl">🚫 Block this player</button>`);
+  $('#cya').onclick=()=>go(m);$('#cno').onclick=drawMode;$('#cbl').onclick=()=>{blockUser(h.u,h.n);drawMode()}}}
+const metPeer=h=>{if(h.p.u&&isBlocked(h.p.u)){NET.send({t:'bye'});setTimeout(()=>{NET&&NET.close()},300);lob(`${lobbyHead('Blocked')}<p class="lbp">That player is on your block list.</p><button class="btn" id="lbx">Back</button>`);$('#lbx').onclick=drawMode;return false}if(h.p.u)seeOpponent(profCard(h.p));return true};
+async function hostHello(){NET.send({t:'hello',p:pubProf(getProf())});const h=await NET.wait('hello');if(!h)return;if(!metPeer(h))return;NET.peer=h.p;hostNew()}
+async function guestHello(){NET.send({t:'hello',p:pubProf(getProf())});const h=await NET.wait('hello');if(!h)return;if(!metPeer(h))return;NET.peer=h.p;lob(`${lobbyHead('✅ Connected!')}<p class="lbp">Connected to <b>${h.p.name.replace(/</g,'&lt;')}</b>. Waiting for the host to choose the mode…</p>`);}
 function hostNew(){NET.seed=Math.floor(Math.random()*2147483647);RM.me=RM.op=0;PARTY=[[],[]];FOC=-1;SET={...SET};NET.send({t:'setup',mode:MODE.id,stage:SET.stage,field:SET.field,seed:NET.seed});beginPick()}
 function applySetup(m){MODE=MODES.find(x=>x.id==m.mode);SET={stage:m.stage,field:m.field};NET.seed=m.seed;RM.me=RM.op=0;PARTY=[[],[]];FOC=-1;beginPick()}
 function beginPick(){PLAY='online';ENDED=1;P=[];if(MODE.rand)draftRandom();else drawSel()}
