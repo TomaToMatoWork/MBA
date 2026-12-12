@@ -1,7 +1,7 @@
 /* ===== Sprite Studio: build a fighter sprite from layered shapes (layer limit keeps it light) =====
    openStudio({title, layers, keys:()=>[[key,label]], get:key=>layers, onSave:(pngDataUrl, layers)=>{}}) */
 const STU={MAXL:24,S:256,E:384,HIST:50};
-const SHAPES=[['rect','▭','Rectangle'],['round','▢','Rounded box'],['capsule','⬬','Capsule'],['ellipse','⬭','Ellipse'],['tri','△','Triangle'],['trap','⏢','Trapezoid'],['diamond','◇','Diamond'],['star','☆','Star'],['hex','⬡','Hexagon'],['heart','♡','Heart'],['cross','✚','Cross'],['wedge','◢','Wedge']];
+const SHAPES=[['rect','▭','Rectangle'],['round','▢','Rounded box'],['capsule','⬬','Capsule'],['ellipse','⬭','Ellipse'],['tri','△','Triangle'],['trap','⏢','Trapezoid'],['diamond','◇','Diamond'],['star','☆','Star'],['hex','⬡','Hexagon'],['heart','♡','Heart'],['cross','✚','Cross'],['wedge','◢','Wedge'],['leaf','🍃','Leaf'],['drop','💧','Drop'],['flame','🔥','Flame'],['bolt','⚡','Bolt'],['moon','🌙','Moon'],['wing','🪽','Wing']];
 const SHN=Object.fromEntries(SHAPES.map(s=>[s[0],s])),PAL=['#ff8c00','#3d5afe','#e53935','#43a047','#fdd835','#8e24aa','#00acc1','#f4a460'];
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function shapePath(c,t,w,h){const a=-w/2,b=-h/2,P=p=>{c.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c.lineTo(p[i][0],p[i][1]);c.closePath()};c.beginPath();
@@ -10,6 +10,12 @@ function shapePath(c,t,w,h){const a=-w/2,b=-h/2,P=p=>{c.moveTo(p[0][0],p[0][1]);
  else if(t=='star'){const p=[];for(let i=0;i<10;i++){const r=i%2?.45:1,g=-Math.PI/2+i*Math.PI/5;p.push([Math.cos(g)*r*w/2,Math.sin(g)*r*h/2])}P(p)}
  else if(t=='hex'){const p=[];for(let i=0;i<6;i++){const g=i*Math.PI/3;p.push([Math.cos(g)*w/2,Math.sin(g)*h/2])}P(p)}
  else if(t=='cross'){const x=w/6,y=h/6;P([[-x,b],[x,b],[x,-y],[w/2,-y],[w/2,y],[x,y],[x,h/2],[-x,h/2],[-x,y],[a,y],[a,-y],[-x,-y]])}
+ else if(t=='leaf'){c.moveTo(0,b);c.bezierCurveTo(w*.75,b+h*.25,w*.6,h*.3,0,h/2);c.bezierCurveTo(-w*.6,h*.3,-w*.75,b+h*.25,0,b);c.closePath()}
+ else if(t=='drop'){c.moveTo(0,b);c.bezierCurveTo(w*.55,-h*.05,w*.5,h*.5,0,h*.5);c.bezierCurveTo(-w*.5,h*.5,-w*.55,-h*.05,0,b);c.closePath()}
+ else if(t=='flame'){c.moveTo(0,h/2);c.bezierCurveTo(w*.6,h*.4,w*.6,0,w*.2,-h*.15);c.bezierCurveTo(w*.3,-h*.3,w*.1,-h*.4,0,b);c.bezierCurveTo(-w*.1,-h*.3,-w*.45,-h*.2,-w*.25,h*.05);c.bezierCurveTo(-w*.6,h*.1,-w*.55,h*.4,0,h/2);c.closePath()}
+ else if(t=='bolt')P([[w*.1,b],[-w*.5,h*.1],[-w*.05,h*.1],[-w*.2,h/2],[w*.5,-h*.1],[w*.05,-h*.1]]);
+ else if(t=='moon'){c.moveTo(0,b);c.bezierCurveTo(w*.65,b+h*.1,w*.65,h*.4,0,h/2);c.bezierCurveTo(w*.25,h*.25,w*.25,-h*.25,0,b);c.closePath()}
+ else if(t=='wing')P([[a,b+h*.25],[-w*.1,b],[w*.5,b+h*.12],[w*.34,h*.02],[w*.46,h*.5],[w*.08,h*.12],[-w*.08,h*.42],[a+w*.1,h*.05]]);
  else if(t=='heart'){c.moveTo(0,h/2);c.bezierCurveTo(-w*.62,h*.1,-w*.5,-h*.5,0,-h*.18);c.bezierCurveTo(w*.5,-h*.5,w*.62,h*.1,0,h/2);c.closePath()}}
 function drawL(ctx,L,k){ctx.save();ctx.globalAlpha=L.o;ctx.translate(L.x*k,L.y*k);ctx.rotate(L.r*Math.PI/180);ctx.scale(L.fx?-1:1,L.fy?-1:1);shapePath(ctx,L.t,L.w*k,L.h*k);
  if(L.g){const g=ctx.createLinearGradient(0,-L.h*k/2,0,L.h*k/2);g.addColorStop(0,L.c);g.addColorStop(1,L.c2);ctx.fillStyle=g}else ctx.fillStyle=L.c;ctx.fill();

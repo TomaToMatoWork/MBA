@@ -1,6 +1,6 @@
 /* ===== Fighter Pack: built-in fighters made of layered shapes, rigged and animated when the game loads =====
    Needs studio.js (drawL / mkL). packChars() gives quick stance-only fighters for menus; packFull(c) builds every pose animation. */
-const PK={W:[0,0,272,256],FEET:[128,246]};
+const PK={W:[0,0,360,420],FEET:[180,334],K:1.25};
 /* ---------- skeleton: each layer has a name n, optional parent p and pivot pv ---------- */
 function pkXf(L,by,D){let x=L.x,y=L.y,r=L.r,w=L.w,h=L.h,node=L;const step=(d,pv)=>{if(!d)return;
   if(d.ds&&d.ds!=1){x=pv[0]+(x-pv[0])*d.ds;y=pv[1]+(y-pv[1])*d.ds;w*=d.ds;h*=d.ds}
@@ -8,15 +8,15 @@ function pkXf(L,by,D){let x=L.x,y=L.y,r=L.r,w=L.w,h=L.h,node=L;const step=(d,pv)
   x+=d.dx||0;y+=d.dy||0};
  while(node){step(D[node.n],node.pv||[node.x,node.y]);node=node.p?by[node.p]:null}step(D.all,PK.FEET);return {...L,x,y,r,w,h}}
 const pkMerge=(a,b)=>{const o={};for(const n of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const x=(a&&a[n])||{},y=(b&&b[n])||{};o[n]={dx:(x.dx||0)+(y.dx||0),dy:(x.dy||0)+(y.dy||0),dr:(x.dr||0)+(y.dr||0),ds:(x.ds||1)*(y.ds||1)}}return o};
-function pkRender(model,D){const c=document.createElement('canvas');c.width=PK.W[2];c.height=PK.W[3];const x=c.getContext('2d');x.translate(-PK.W[0],-PK.W[1]);const by={};model.forEach(L=>by[L.n]=L);
- model.forEach(L=>{const T=pkXf(L,by,D);if(T.v)drawL(x,T,1)});return pkShade(c)}
+function pkRender(model,D){const c=document.createElement('canvas');c.width=Math.round(PK.W[2]*PK.K);c.height=Math.round(PK.W[3]*PK.K);const x=c.getContext('2d');const by={};model.forEach(L=>by[L.n]=L);
+ model.forEach(L=>{const T=pkXf(L,by,D);if(T.v)drawL(x,T,PK.K)});return pkShade(c)}
 /* shading pass: soft light from the top-left, rim light, bottom shadow (clipped to the sprite shape) */
 function pkShade(c){const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(c,0,0);
  const m=document.createElement('canvas');m.width=w;m.height=h;const q=m.getContext('2d');
  x.globalCompositeOperation='source-atop';
  let g=x.createLinearGradient(0,0,w*.9,h);g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(10,0,40,.30)');x.fillStyle=g;x.fillRect(0,0,w,h);
  const edge=(dx,dy,col,a)=>{q.clearRect(0,0,w,h);q.globalCompositeOperation='source-over';q.drawImage(c,0,0);q.globalCompositeOperation='destination-out';q.drawImage(c,dx,dy);q.globalCompositeOperation='source-in';q.fillStyle=col;q.globalAlpha=a;q.fillRect(0,0,w,h);q.globalAlpha=1;x.drawImage(m,0,0)};
- edge(3,3,'#fff',.45);edge(-3,-3,'#1a0030',.28);
+ const e=Math.round(3*PK.K);edge(e,e,'#fff',.45);edge(-e,-e,'#1a0030',.28);
  /* vertical ground falloff */
  g=x.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');x.fillStyle=g;x.fillRect(0,0,w,h);
  return o.toDataURL('image/png')}
@@ -255,11 +255,11 @@ PACKDEF.unshift(
   mv:{1:{p:85,fx:fxs(['wet',1],['disrupt',.5])},2:{p:90,fx:fxs(['paralysis',.4],['spedown',.5])},3:{p:115,fx:fxs(['freeze',.5])},4:{p:230,fx:fxs(['freeze',.6],['spaup',1],['aegis',1])}}}}
 );
 /* ---------- builders ---------- */
-const pkModel=(d,f)=>human(f==2?{...d.look,...d.look2}:d.look);
+const pkModel=(d,f)=>typeof MODELS!='undefined'&&MODELS[d.id]?MODELS[d.id](f):human(f==2?{...d.look,...d.look2}:d.look);
 const PKSLOTS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'];
 const pkPose=(d,slot)=>slot=='stance'?'idle':d.pose[slot]||({transform:'transform',hit:'hit',death:'death',win:'win',dodge:'dodge',block:'block',counter:'counter'})[slot];
 function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,v:3,
-  sprites:{},sprites2:{},anim:{},scales:{},scale:1.15,flip:0,tstyle:d.tstyle||'aura',tvs:1.2,sfx:{},_def:d,_m:[null,pkModel(d,1),pkModel(d,2)]};
+  sprites:{},sprites2:{},anim:{},scales:{},scale:d.size||1,flip:0,tstyle:d.tstyle||'aura',tvs:1.2,sfx:{},_def:d,_m:[null,pkModel(d,1),pkModel(d,2)]};
  c.sprites.stance=pkRender(c._m[1],d.base||{});c.sprites2.stance=pkRender(c._m[2],d.base||{});return c}
 let _pack=null;
 async function packChars(){if(!_pack)_pack=PACKDEF.map(packBase);return _pack}
