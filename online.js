@@ -37,6 +37,7 @@ async function onlineHost(){if(!rtcOk())return alert('Online play needs a newer 
  <div class="lbstep"><b>2</b> Your friend opens the game, taps <i>Join</i>, pastes it and sends you back a reply code. Paste it here:</div><textarea id="lr" rows="3" placeholder="Paste the reply code"></textarea><button class="btn" id="lgo">Connect</button><p class="lbp" id="lst"></p><button class="btn alt" id="lbx">Cancel</button>`);
  $('#lcc').onclick=e=>copyTxt('lc',e.target);$('#lcs').onclick=()=>shareInvite(code);$('#lbx').onclick=drawMode;
  NET.onopen=()=>hostHello();
+ if(CHAL&&CHAL.cuid&&typeof CA!='undefined'&&CA.active()){$('#lst').textContent='📨 Invite sent to '+CHAL.n+' — waiting for them to accept…';CA.sendInvite(CHAL,MODE.id,code,async ans=>{try{const m=await unpackCode(ans);$('#lst').textContent='Connecting…';await pc.setRemoteDescription({type:'answer',sdp:m.s})}catch(e){}},()=>{$('#lst').textContent='They declined the challenge.'}).then(inv=>{$('#lbx').onclick=()=>{inv.cancel();drawMode()}})}
  $('#lgo').onclick=async()=>{try{const m=await unpackCode($('#lr').value);if(m.t!='a')throw 0;$('#lst').textContent='Connecting…';await pc.setRemoteDescription({type:'answer',sdp:m.s})}catch(e){$('#lst').textContent='That code does not look right. Ask your friend to copy it again.'}}}
 async function onlineJoin(){if(!rtcOk())return alert('Online play needs a newer browser.');PLAY='online';ME=1;NET=mkNet(false);netSetup();RM.me=RM.op=0;
  lob(`${lobbyHead('🔗 Join a friend')}<div class="lbstep"><b>1</b> Paste the room code or invite your friend sent you:</div><textarea id="lr" rows="3" placeholder="Paste the room code"></textarea><button class="btn" id="lgo">Continue</button><p class="lbp" id="lst"></p><button class="btn alt" id="lbx">Cancel</button>`);
@@ -66,3 +67,8 @@ async function onlineReady(){NET.send({t:'party',c:PARTY[ME].map(q=>serChar(q.c)
  PROFS[1-ME]=NET.peer;RNG=mulb(NET.seed);startFight()}
 function onlineRematch(){const b=$('#rm');if(b){b.disabled=true;b.textContent='Waiting for opponent…'}RM.me=1;NET.send({t:'rm'});rmCheck()}
 function rmCheck(){if(RM.me&&RM.op&&NET&&NET.isHost)hostNew()}
+
+/* friend accepted a live challenge: connect straight from the invite */
+window.acceptInvite=async function(id){try{const inv=await CLOUD.get('invites/'+id);if(!inv||inv.status!='pending')return alert('That challenge is no longer available.');PLAY='online';ME=1;if(NET)NET.close();NET=mkNet(false);netSetup();RM.me=RM.op=0;NET.onopen=()=>guestHello();
+ lob(`${lobbyHead('⚔️ Challenge accepted')}<p class="lbp">Connecting to <b>${String(inv.fromName).replace(/</g,'&lt;')}</b>…</p><button class="btn alt" id="lbx">Cancel</button>`);$('#lbx').onclick=drawMode;
+ const m=await unpackCode(inv.offer),pc=NET.pc;await pc.setRemoteDescription({type:'offer',sdp:m.s});await pc.setLocalDescription(await pc.createAnswer());await gather(pc);await CA.answerInvite(id,await packCode({t:'a',s:pc.localDescription.sdp}))}catch(e){console.error(e);alert('Could not connect. Ask your friend to send the challenge again.');drawMode()}};

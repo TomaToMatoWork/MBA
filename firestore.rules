@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function blockedBy(target, who) {
+      return exists(/databases/$(database)/documents/users/$(target)/blocked/$(who));
+    }
+
+    // Public player card (name, picture, record). Anyone signed in can read it.
+    match /users/{u} {
+      allow read: if signed();
+      allow create, update: if signed() && request.auth.uid == u;
+
+      match /friends/{f} {
+        allow read, create, update: if signed() && request.auth.uid == u;
+        allow delete: if signed() && (request.auth.uid == u || request.auth.uid == f);
+      }
+      match /blocked/{b} {
+        allow read, write: if signed() && request.auth.uid == u;
+      }
+      match /saves/{s} {
+        allow read, write: if signed() && request.auth.uid == u;
+      }
+    }
+
+    // Friend requests: id = fromUid_toUid
+    match /requests/{id} {
+      allow create: if signed() && request.resource.data.from == request.auth.uid
+                    && !blockedBy(request.resource.data.to, request.auth.uid);
+      allow read: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow update: if signed() && resource.data.to == request.auth.uid;
+      allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // Match invites: id = fromUid_toUid. Carries the WebRTC offer/answer so friends connect without copy-paste.
+    match /invites/{id} {
+      allow create: if signed() && request.resource.data.from == request.auth.uid
+                    && !blockedBy(request.resource.data.to, request.auth.uid);
+      allow read, update, delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+  }
+}

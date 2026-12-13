@@ -189,5 +189,7 @@ function win(i,sur){if(ENDED)return;ENDED=1;BT++;const l=1-i;menu([]);log(sur?`$
  if(!sur){$('#f'+l).classList.add('dead');hold(l,'death');sfx(P[l],'death')}$('#f'+i).classList.add('winner');hold(i,'win');sfx(P[i],'win');
  setTimeout(()=>{show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">${mi>=0?(i==mi?'🏆':'💔'):'🏆'}</div><h2>${mi>=0?(i==mi?'Victory!':'Defeat'):pname(i)+' wins!'}</h2><p>${pname(i)} · ${nm(P[i])}${sur?' (opponent surrendered)':''}</p>${rec}<button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=()=>PLAY=='online'?onlineRematch():select()},2600)}
 try{const q=new URLSearchParams(location.search).get('challenge');if(q){CHAL=getFr().find(f=>f.u==q)||null;if(CHAL){PLAY='online'}}}catch(e){}
+const ACC=(()=>{try{return new URLSearchParams(location.search).get('accept')}catch(e){return null}})();
+if(ACC&&typeof CLOUD!='undefined')CLOUD.init().then(()=>setTimeout(()=>window.acceptInvite&&acceptInvite(ACC),900));
 allChars().then(r=>{ROS=r.map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});select()});
 document.documentElement.style.setProperty('--panel',`url("${A('bt/panel')}")`);
