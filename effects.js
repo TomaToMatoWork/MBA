@@ -66,6 +66,45 @@ const FXLIB=[
  {cat:'Competitive',id:'regen',name:'Regrowth',icon:'🌿',color:'#81c784',target:'self',turns:3,dot:-7,cost:20},
  {cat:'Competitive',id:'vulnerable',name:'Vulnerable',icon:'🎯',color:'#ff8a65',target:'foe',turns:3,take:1.25},
  {cat:'Competitive',id:'timestop',name:'Time Stop',icon:'⏳',color:'#fff176',target:'foe',turns:1,skip:1},
+ // ---- Advanced (v16 mechanics: miss, reflect, endure, deal, instant damage) ----
+ {cat:'Advanced',id:'blind',name:'Blind',icon:'🕶️',color:'#9e9e9e',target:'foe',turns:3,miss:.35},
+ {cat:'Advanced',id:'reflectward',name:'Reflect Ward',icon:'🪞',color:'#80d8ff',target:'self',turns:3,reflect:30,cost:25},
+ {cat:'Advanced',id:'endure',name:'Endure',icon:'🧱',color:'#bcaaa4',target:'self',turns:2,endure:1,cost:25},
+ {cat:'Advanced',id:'empower',name:'Empower',icon:'💪',color:'#ff7043',target:'self',turns:3,deal:1.3,cost:20},
+ {cat:'Advanced',id:'weaken',name:'Weaken',icon:'🥀',color:'#a1887f',target:'foe',turns:3,deal:.7},
+ {cat:'Advanced',id:'smite',name:'Smite',icon:'⚡',color:'#ffee58',target:'foe',idmg:14,cost:25},
+ {cat:'Advanced',id:'timebomb',name:'Time Bomb',icon:'⏱️',color:'#ff5722',target:'foe',turns:3,dot:4,boom:15},
+ // ---- Clash Arena rules (v18): advantage, heads chance, taunt, sanity, action advance, elemental weakness ----
+ {cat:'Clash',id:'provoke',name:'Provoke',icon:'📢',color:'#ff8a65',target:'self',turns:2,taunt:1,take:.85},
+ {cat:'Clash',id:'exposed',name:'Exposed',icon:'🎯',color:'#ff5252',target:'foe',turns:3,advt:1,take:1.1},
+ {cat:'Clash',id:'inspire',name:'Inspired',icon:'🎵',color:'#ffd54a',target:'self',turns:3,heads:.15,deal:1.1},
+ {cat:'Clash',id:'dread',name:'Dread',icon:'😨',color:'#7e57c2',target:'foe',turns:3,san:-8,heads:-.15},
+ {cat:'Clash',id:'serenity',name:'Serenity',icon:'🕊️',color:'#b3e5fc',target:'self',turns:3,san:8,heads:.1},
+ {cat:'Clash',id:'quicken',name:'Quicken',icon:'⏩',color:'#69f0ae',target:'self',adv:35},
+ {cat:'Clash',id:'hinder',name:'Hinder',icon:'⏪',color:'#90a4ae',target:'foe',dly:30},
+ {cat:'Clash',id:'brittle',name:'Brittle',icon:'🧊',color:'#b3e5fc',target:'foe',turns:3,wkto:['fight','rock','steel']},
+ {cat:'Clash',id:'drenched',name:'Drenched',icon:'💦',color:'#4fc3f7',target:'foe',turns:3,wkto:['electric','grass']},
+ {cat:'Clash',id:'scorched',name:'Scorched',icon:'🌋',color:'#ff7043',target:'foe',turns:3,wkto:['water','ground','rock']},
+ {cat:'Clash',id:'ironclad',name:'Ironclad',icon:'🔩',color:'#b0bec5',target:'self',turns:3,rs:['normal','fight','flying','bug'],ac:2},
+ {cat:'Clash',id:'lucky',name:'Lucky Star',icon:'🍀',color:'#76ff03',target:'self',turns:3,advg:1},
+ {cat:'Clash',id:'jinx',name:'Jinx',icon:'🌀',color:'#ce93d8',target:'foe',turns:3,advg:-1,heads:-.1},
+ {cat:'Clash',id:'overcharge',name:'Overcharge',icon:'🔋',color:'#ffeb3b',target:'self',turns:3,ultm:1.6},
+ // ---- Clash passives: every fighter has one permanent rule ----
+ {cat:'Clash passive',trait:1,id:'ct_bastion',name:'Bastion',icon:'🏰',color:'#90a4ae',target:'self',turns:99,take:.86,ac:2},
+ {cat:'Clash passive',trait:1,id:'ct_blaze',name:'Cinder Heart',icon:'🔥',color:'#ff7043',target:'self',turns:99,heads:.08,deal:1.08},
+ {cat:'Clash passive',trait:1,id:'ct_storm',name:'Stormcharge',icon:'⚡',color:'#ffd60a',target:'self',turns:99,ultm:1.3,mods:{spe:1.08}},
+ {cat:'Clash passive',trait:1,id:'ct_bloom',name:'Evergreen',icon:'🌿',color:'#69f0ae',target:'self',turns:99,dot:-3,san:2},
+ {cat:'Clash passive',trait:1,id:'ct_veil',name:'Shadow Veil',icon:'🌑',color:'#9575cd',target:'self',turns:99,eva:.12},
+ {cat:'Clash passive',trait:1,id:'ct_halo',name:'Halo',icon:'😇',color:'#fff59d',target:'self',turns:99,san:3,heads:.05},
+ {cat:'Clash passive',trait:1,id:'ct_scale',name:'Dragonscale',icon:'🐉',color:'#ff8a65',target:'self',turns:99,thorns:8,mods:{atk:1.08}},
+ {cat:'Clash passive',trait:1,id:'ct_rime',name:'Rime Mantle',icon:'❄️',color:'#b3e5fc',target:'self',turns:99,take:.93,reflect:8},
+ {cat:'Clash passive',trait:1,id:'ct_venom',name:'Toxic Blood',icon:'🧪',color:'#ba68c8',target:'self',turns:99,steal:8},
+ {cat:'Clash passive',trait:1,id:'ct_arcane',name:'Arcane Focus',icon:'🔮',color:'#7986cb',target:'self',turns:99,heads:.1,ultm:1.2},
+ {cat:'Clash passive',trait:1,id:'ct_oath',name:'Oathkeeper',icon:'⚔️',color:'#cfd8dc',target:'self',turns:99,take:.92,advt:0,ac:1,heads:.05},
+ {cat:'Clash passive',trait:1,id:'ct_mend',name:'Moonlit Grace',icon:'🌙',color:'#d1c4e9',target:'self',turns:99,san:3,ultm:1.25},
+ {cat:'Clash passive',trait:1,id:'ct_tide',name:'Rolling Tide',icon:'🌊',color:'#4fc3f7',target:'self',turns:99,mods:{spd:1.12},dot:-2},
+ {cat:'Clash passive',trait:1,id:'ct_trick',name:'Wild Card',icon:'🃏',color:'#f06292',target:'self',turns:99,advg:1,heads:-.05},
+ {cat:'Clash passive',trait:1,id:'ct_quake',name:'Tremor',icon:'🪨',color:'#bcaaa4',target:'self',turns:99,mods:{atk:1.1},thorns:6},
  // ---- Fighter signature effects ----
  {cat:'Signature',id:'soulmark',name:'Soul Mark',icon:'🔖',color:'#b388ff',target:'foe',turns:3,take:1.2,dot:3},
  // ---- Form traits: permanent perks while in Form 2 (pick one in the Custom maker's Stats tab) ----
@@ -90,7 +129,7 @@ const FXLIB=[
  {cat:'Form trait',trait:1,id:'tr_predator',name:'Predator',icon:'🐺',color:'#ef5350',target:'self',turns:99,mods:{atk:1.15,spe:1.1},steal:8}];
 const TRNAME={atk:'Attack',def:'Defense',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed'};
 /* plain-language description of a trait (built-in or custom), used by the FAQ, stats tab and trait maker */
-const traitDesc=d=>{if(!d)return'';const p=[];Object.entries(d.mods||{}).forEach(([k,v])=>{const n=Math.round((v-1)*100);if(n)p.push((n>0?'+':'')+n+'% '+(TRNAME[k]||k))});if(d.steal)p.push('heal '+d.steal+'% of damage dealt');if(d.dot<0)p.push('recover '+Math.abs(d.dot)+'% HP each turn');if(d.take){const n=Math.round((1-d.take)*100);if(n)p.push(n>0?n+'% less damage taken':-n+'% more damage taken')}if(d.en)p.push('+'+d.en+' energy each turn');if(d.thorns)p.push('reflect '+d.thorns+'% damage to melee attackers');if(d.eva)p.push(Math.round(d.eva*100)+'% chance to evade');return p.join(', ')};
+const traitDesc=d=>d?fxDesc(d).join(', '):'';
 const FXTRAITS=()=>fxAll().filter(e=>e.trait);
 const FXEXTRA=[];
 const fxAll=()=>FXLIB.concat(store.get('fx',[]).map(e=>({cat:'Custom',...e})),FXEXTRA);
@@ -137,3 +176,48 @@ function playTransform(arena,f,style,color,swap,vfx){return new Promise(res=>{
  else for(let k=0;k<16;k++)h+=`<b style="--x:${Math.round(Math.random()*120-60)}px;--d:${(Math.random()*.9).toFixed(2)}s">${TPART[style]||'●'}</b>`;
  o.innerHTML=h;arena.appendChild(o);const tv=o.querySelector('.tv');if(tv)animImg(tv,vfx.a);f.classList.add('charging');f.style.setProperty('--c',color);
  setTimeout(()=>{swap&&swap()},1150);setTimeout(()=>{f.classList.remove('charging');o.remove();res()},2100)})}
+
+/* ---- v16: effect description + power meter shared by the maker ---- */
+const FXSTAT={atk:'Attack',def:'Defense',spa:'Sp. Atk',spd:'Sp. Def',spe:'Speed'};
+const PASSIVES={red:'ct_blaze',blue:'ct_arcane',p_sora:'ct_storm',p_mira:'ct_bloom',p_zeke:'ct_veil',p_gorath:'ct_bastion',p_lumi:'ct_halo',p_drako:'ct_scale',p_yuki:'ct_rime',p_nyx:'ct_venom',p_aegis:'ct_oath',p_sera:'ct_mend',p_marin:'ct_tide',p_jinx:'ct_trick',p_rex:'ct_quake'};
+function fxDesc(d){if(!d)return[];const p=[],self=d.target=='self',pc=v=>Math.round(v*100);
+ Object.entries(d.mods||{}).forEach(([k,v])=>{const n=Math.round((v-1)*100);if(n)p.push((n>0?'+':'')+n+'% '+(FXSTAT[k]||k))});
+ if(d.dot>0)p.push(d.dot+'% max HP damage each turn'+(d.drain?', healing the caster':''));if(d.dot<0)p.push('heals '+(-d.dot)+'% max HP each turn');
+ if(d.stack)p.push('damage grows +'+d.stack+'% each turn');
+ if(d.en)p.push((d.en>0?'+':'')+d.en+' energy each turn');
+ if(d.take&&d.take!=1)p.push('takes x'+d.take+' damage');if(d.deal&&d.deal!=1)p.push('deals x'+d.deal+' damage');
+ if(d.eva)p.push(pc(d.eva)+'% evasion');if(d.miss)p.push(pc(d.miss)+'% chance attacks miss');
+ if(d.skip)p.push(pc(d.skip)+'% chance to lose the turn');if(d.selfhit)p.push(pc(d.selfhit)+'% chance to hurt itself');
+ if(d.thorns)p.push('thorns '+d.thorns+'% (melee)');if(d.reflect)p.push('reflects '+d.reflect+'% of damage taken');if(d.steal)p.push('lifesteal '+d.steal+'%');
+ if(d.shield)p.push('absorbs '+d.shield+'% max HP');if(d.endure)p.push('survives one lethal hit at 1 HP');if(d.seal)p.push('seals big skills');
+ if(d.cleanse)p.push('cleanses ailments');if(d.dispel)p.push('dispels buffs');
+ if(d.idmg)p.push('instant '+d.idmg+'% max HP damage');if(d.iheal)p.push('instant heal '+d.iheal+'%');if(d.ien)p.push('instant '+(d.ien>0?'+':'')+d.ien+' energy');
+ if(d.boom)p.push('explodes for '+d.boom+'% when it ends');
+ if(d.heads)p.push((d.heads>0?'+':'')+Math.round(d.heads*100)+'% coin heads chance');if(d.san)p.push((d.san>0?'+':'')+d.san+' sanity each turn');
+ if(d.advg)p.push(d.advg>0?'attacks with advantage':'attacks with disadvantage');if(d.advt)p.push('attacks against it have advantage');if(d.ac)p.push('+'+d.ac+' armor class');
+ if(d.taunt)p.push('foes must target it');if(d.ultm&&d.ultm!=1)p.push('x'+d.ultm+' ultimate charge');if(d.adv)p.push('acts '+d.adv+'% sooner');if(d.dly)p.push('acts '+d.dly+'% later');
+ if(d.wkto&&d.wkto.length)p.push('weak to '+d.wkto.join('/'));if(d.rs&&d.rs.length)p.push('resists '+d.rs.join('/'));return p}
+function fxPower(d){const sg=d.target=='self'?1:-1;let t=0;
+ Object.values(d.mods||{}).forEach(v=>t+=sg*(v-1)*10);
+ if(d.dot)t+=(d.target=='self'?(d.dot<0?-d.dot*.5:-d.dot*.3):(d.dot>0?d.dot*.6:-d.dot*.3))+(d.stack||0)*.3;
+ if(d.en)t+=Math.abs(d.en)/6;
+ if(d.take&&d.take!=1)t+=(d.target=='self'?(1-d.take)*20:(d.take-1)*15);
+ if(d.deal&&d.deal!=1)t+=(d.target=='self'?(d.deal-1)*14:(1-d.deal)*14);
+ t+=(d.eva||0)*25+(d.miss||0)*18+(d.skip||0)*20+(d.selfhit||0)*10+(d.thorns||0)/12+(d.reflect||0)/8+(d.steal||0)/6+(d.seal?3:0);
+ t+=Math.abs(d.heads||0)*30+Math.abs(d.san||0)*.4+(d.advg?5:0)+(d.advt?5:0)+(d.ac||0)*2+(d.taunt?4:0)+((d.ultm||1)-1)*8+(d.adv||0)/8+(d.dly||0)/8+((d.wkto||[]).length+(d.rs||[]).length)*2;
+ t=t*Math.pow(Math.max(1,Math.min(d.turns||1,6)),.8);
+ t+=(d.shield||0)/4+(d.endure?6:0)+(d.cleanse?4:0)+(d.dispel?4:0)+(d.idmg||0)*.7+(d.iheal||0)*.5+Math.abs(d.ien||0)/8+(d.boom||0)/5;
+ return Math.max(0,Math.round(t*10)/10)}
+const fxTier=p=>p<6?['Light','#8bc34a']:p<14?['Solid','#ffd54f']:p<24?['Strong','#ff9800']:['Overtuned','#ff5252'];
+const fxAutoCost=p=>p<8?0:Math.min(60,Math.round((p-5)*1.6/5)*5);
+
+/* Clash Arena kit overrides: support skills for the older healers/buffers (classic mode keeps their original skills) */
+const CKIT={
+ p_lumi:{s2:{n:'Sanctuary Light',kind:'sup',tgt:'allies',heal:16,p:0,fx:[{id:'purify',ch:1}]},s3:{n:'Holy Mend',kind:'sup',tgt:'ally',heal:40,p:0,fx:[]},s5:{n:'Divine Descent',kind:'sup',rl:'ult',tgt:'allies',heal:34,p:0,fx:[{id:'inspire',ch:1},{id:'aegis',ch:1}]}},
+ p_mira:{s3:{n:'Verdant Touch',kind:'sup',tgt:'ally',heal:32,p:0,fx:[{id:'regen',ch:1}]},s4:{n:'Thorn Garden',kind:'sup',tgt:'allies',p:0,heal:6,fx:[{id:'thornarmor',ch:1}]}},
+ p_gorath:{s3:{n:'Bulwark Stance',kind:'sup',tgt:'self',p:0,fx:[{id:'provoke',ch:1},{id:'aegis',ch:1}]}},
+ p_nyx:{s3:{n:'Quicken Brew',kind:'sup',tgt:'ally',p:0,heal:10,fx:[{id:'quicken',ch:1},{id:'haste',ch:1}]}},
+ p_sora:{s3:{n:'Tempest Call',kind:'sup',tgt:'self',p:0,fx:[{id:'quicken',ch:1},{id:'lucky',ch:1}]}},
+ p_yuki:{s3:{n:'Frost Barrier',kind:'sup',tgt:'allies',p:0,heal:6,fx:[{id:'ironclad',ch:1}]}},
+ red:{s3:{n:'Battle Cry',kind:'sup',tgt:'allies',p:0,fx:[{id:'inspire',ch:1}]}},
+ blue:{s2:{n:'Mana Tide',kind:'sup',tgt:'ally',p:0,heal:12,ultg:30,fx:[{id:'serenity',ch:1}]}}};

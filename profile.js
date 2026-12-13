@@ -6,7 +6,7 @@ const PCARD=['#ff8c00','#e53935','#1e88e5','#43a047','#8e24aa','#00acc1','#fdd83
 const PDEF=()=>({name:'Player',tag:'',pfp:{k:'emoji',v:'🔥'},bg:{k:'grad',v:0},banner:{k:'grad',v:0},card:'#ff8c00',w:0,l:0,streak:0,best:0,hist:[],prefs:{mode:'duel',stage:'rot',field:1,play:'local',lvl:'normal'}});
 const getProf=()=>{const p=store.get('profile',null)||{};const d=PDEF();return{...d,...p,prefs:{...d.prefs,...(p.prefs||{})},pfp:p.pfp||d.pfp,bg:p.bg||d.bg,banner:p.banner||d.banner}};
 const saveProf=p=>store.set('profile',p);
-const pbgCss=b=>!b?PBG[0][1]:b.k=='grad'?(PBG[b.v]||PBG[0])[1]:b.k=='color'?b.v:b.k=='img'?`center/cover no-repeat url("${b.v}")`:PBG[0][1];
+const pbgCss=b=>!b?PBG[0][1]:b.k=='grad'?(PBG[b.v]||PBG[0])[1]:b.k=='color'?b.v:b.k=='img'?`center/cover no-repeat url('${b.v}')`:PBG[0][1];
 const pfpHTML=(p,px)=>{const s=px||40,a=p.pfp||{},inner=a.k=='img'?`<img src="${a.v}" alt="">`:`<i style="font-size:${Math.round(s*.58)}px">${a.v||'🙂'}</i>`;return `<span class="pfp" style="width:${s}px;height:${s}px;background:${pbgCss(p.bg)}">${inner}</span>`};
 const pRec=p=>{const t=(p.w||0)+(p.l||0);return{w:p.w||0,l:p.l||0,t,pct:t?Math.round((p.w||0)/t*100):0}};
 const pRecTxt=p=>{const r=pRec(p);return `${r.w}W · ${r.l}L · ${r.pct}%`};
@@ -19,5 +19,5 @@ function pfpImage(file,px,cb){const r=new FileReader();r.onload=()=>{const im=ne
 const pubProf=p=>({u:typeof myUid=='function'?myUid():'',fav:typeof topUse=='function'?topUse(3).map(e=>({id:e.id,n:e.n,cu:e.cu,img:e.cu?e.img:'',p:e.p,w:e.w})):[],best:p.best||0,streak:p.streak||0,name:p.name,tag:p.tag,pfp:p.pfp,bg:p.bg,banner:p.banner,card:p.card,w:p.w,l:p.l});
 const plateHTML=(p,cls)=>`<div class="plr ${cls||''}" style="--pc:${p.card||'#ff8c00'}">${pfpHTML(p,30)}<span class="pln"><b>${(p.name||'Player').replace(/</g,'&lt;')}</b><small>${p.ai?(p.tag||''):pRecTxt(p)}</small></span></div>`;
 
-const pbnCss=b=>!b?PBN[0][1]:b.k=='grad'?(PBN[b.v]||PBN[0])[1]:b.k=='color'?b.v:b.k=='img'?`center/cover no-repeat url("${b.v}")`:PBN[0][1];
+const pbnCss=b=>!b?PBN[0][1]:b.k=='grad'?(PBN[b.v]||PBN[0])[1]:b.k=='color'?b.v:b.k=='img'?`center/cover no-repeat url('${b.v}')`:PBN[0][1];
 function bannerImage(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=640,H=200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}

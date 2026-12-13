@@ -219,7 +219,77 @@ const PACKDEF=[
   {k:'s5',n:'Pandemic Burst',u:'poison',t:'s',p:220,ra:'global',sh:'gaoe',dl:'',fx:fxs(['toxic',1],['leech',1],['curse',.5]),pj:['ring','#9be15d']},
   {k:'s6',n:'Black Death',u:'poison',t:'p',p:220,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['toxic',1],['curse',1],['bloodlust',1])}],
  form2:{name:'Nyx: Plague Queen',color:'#d500f9',desc:'Translucent insect wings and a toxic aura. Special attack triples and she bristles with thorns. Trait: Thorn Aura.',mult:{atk:2,def:1,spa:3,spd:2,spe:2,hp:1},trait:'tr_thorn',
-  names:['Queen Jab','Queen Dart','Queen Swarm','Queen Mist','Final Pandemic','Final: Black Death'],ui:['poison','poison','bug','poison','poison','dragon']}}
+  names:['Queen Jab','Queen Dart','Queen Swarm','Queen Mist','Final Pandemic','Final: Black Death'],ui:['poison','poison','bug','poison','poison','dragon']}},
+{id:'p_aegis',clash:1,tag:'Holds the Line!',name:'Aegis Valen',role:'Oath knight',color:'#78909c',types:['steel','fight'],tstyle:'aura',
+ desc:'A sworn protector. Provokes enemies into his shield, rallies the team with Inspire and breaks guards with Judgment Blade. Weak to Fire, Fighting and Ground.',
+ stats:{hp:88,atk:64,def:76,spa:25,spd:55,spe:35},base:{armR:{dr:-14}},pose:{s1:'slash',s2:'punch',s3:'cast',s4:'cast',s5:'slam',s6:'ult'},
+ look:{build:'bulky',hairStyle:'helm',helm:'#b0bec5',visor:'#4fc3f7',top:'#546e7a',sleeve:'#455a64',pants:'#37474f',boots:'#263238',belt:'#ffd54f',weapon:'sword',blade:'#e3f2fd',metal:'#cfd8dc',pads:'#78909c',cape:'#1565c0',emblem:['hex','#ffd54f',30]},
+ look2:{aura:'#ffd54f',visor:'#ffffff',helm:'#fff8e1',blade:'#fff59d',cape:'#ffb300',emblem:['hex','#ffffff',38]},
+ moves:[
+  {k:'s1',n:'Oath Strike',u:'fight',t:'p',p:45,ra:'melee',sh:'single',dl:''},
+  {k:'s2',n:'Shield Bash',u:'steel',t:'p',p:62,ra:'melee',sh:'single',dl:'',fx:fxs(['defdown',.4],['disrupt',.3])},
+  {k:'s3',n:'Rally Banner',u:'fairy',t:'s',p:0,kind:'sup',tgt:'allies',heal:8,ra:'ranged',sh:'single',dl:'',fx:fxs(['inspire',1])},
+  {k:'s4',n:'Shield Wall',u:'steel',t:'s',p:0,kind:'sup',tgt:'self',ra:'ranged',sh:'single',dl:'',fx:fxs(['provoke',1],['aegis',1])},
+  {k:'s5',n:'Judgment Blade',u:'steel',t:'p',p:175,ra:'melee',sh:'single',dl:'',fx:fxs(['exposed',1],['vulnerable',.6])},
+  {k:'s6',n:'Last Oath',u:'fight',t:'p',p:205,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['inspire',1])}],
+ form2:{name:'Aegis: Paladin Ascendant',color:'#ffd54f',desc:'Golden armor and a blazing blade. Defense and attack soar. Trait: Bulwark.',mult:{atk:2.5,def:2.5,spa:1,spd:2,spe:1,hp:1.3},trait:'tr_bulwark',
+  names:['Radiant Strike','Holy Bash','Banner of Dawn','Dawn Wall','Sunblade Verdict','Final: Last Oath'],ui:['fight','steel','fairy','steel','steel','dragon']}},
+{id:'p_sera',clash:1,tag:'Heals Under Moonlight!',name:'Sera Moonveil',role:'Lunar healer',color:'#b39ddb',types:['psychic','fairy'],tstyle:'sparkle',
+ desc:'The team medic. Mends allies, shields the party and calms their sanity. Fragile alone, so keep her in the back. Weak to Dark, Ghost and Bug.',
+ stats:{hp:62,atk:18,def:38,spa:82,spd:74,spe:58},base:{armR:{dr:-8}},pose:{s1:'cast',s2:'cast',s3:'cast',s4:'shoot',s5:'ult',s6:'ult'},
+ look:{hairStyle:'long',hair:'#d1c4e9',top:'#311b92',dress:1,sleeve:'#5e35b1',pants:'#4527a0',boots:'#ede7f6',weapon:'staff',orb:'#e1bee7',rod:'#7e57c2',crown:{t:'diamond',c:'#e1bee7'},emblem:['star','#e1bee7',26]},
+ look2:{hair:'#ffffff',aura:'#b39ddb',eyeGlow:'#ffffff',top:'#ede7f6',orb:'#ffffff',wings:{c:'#d1c4e9',c2:'#ffffff',n:2,o:.9,h:120}},
+ moves:[
+  {k:'s1',n:'Moon Bolt',u:'psychic',t:'s',p:45,ra:'ranged',sh:'single',dl:'homing',pj:['orb','#e1bee7']},
+  {k:'s2',n:'Mend',u:'fairy',t:'s',p:0,kind:'sup',tgt:'ally',heal:42,ra:'ranged',sh:'single',dl:''},
+  {k:'s3',n:'Lunar Ward',u:'psychic',t:'s',p:0,kind:'sup',tgt:'allies',heal:8,ra:'ranged',sh:'single',dl:'',fx:fxs(['ironclad',1])},
+  {k:'s4',n:'Mind Spike',u:'psychic',t:'s',p:68,ra:'ranged',sh:'single',dl:'hitscan',fx:fxs(['dread',.6])},
+  {k:'s5',n:'Eclipse Blessing',u:'fairy',t:'s',p:0,kind:'sup',rl:'ult',tgt:'allies',heal:38,ra:'ranged',sh:'single',dl:'',fx:fxs(['serenity',1],['inspire',1],['purify',1])},
+  {k:'s6',n:'Moonfall',u:'psychic',t:'s',p:195,ra:'global',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['dread',1])}],
+ form2:{name:'Sera: Full Moon',color:'#ffffff',desc:'A silver halo and four wings. Special stats soar. Trait: Zen.',mult:{atk:1,def:1.5,spa:3,spd:2.5,spe:1.5,hp:1.2},trait:'tr_zen',
+  names:['Full Moon Bolt','Silver Mend','Silver Ward','Mind Rend','Blessing of the Full Moon','Final: Moonfall'],ui:['psychic','fairy','psychic','psychic','fairy','dragon']}},
+{id:'p_marin',clash:1,tag:'Calls the Tide!',name:'Marin Tidecaller',role:'Tide controller',color:'#29b6f6',types:['water','ground'],tstyle:'aura',
+ desc:'A battlefield controller. Drenches foes so lightning hits harder, slows enemy turns and soothes allies with a healing spring. Weak to Grass.',
+ stats:{hp:72,atk:40,def:56,spa:72,spd:62,spe:46},base:{armR:{dr:-10}},pose:{s1:'cast',s2:'cast',s3:'shoot',s4:'cast',s5:'ult',s6:'ult'},
+ look:{hairStyle:'bun',hair:'#0277bd',top:'#0288d1',dress:1,sleeve:'#4fc3f7',pants:'#01579b',boots:'#e1f5fe',weapon:'staff',orb:'#4fc3f7',rod:'#8d6e63',scarf:'#b3e5fc',emblem:['heart','#e1f5fe',24]},
+ look2:{hair:'#80deea',aura:'#00e5ff',eyeGlow:'#ffffff',top:'#00acc1',orb:'#ffffff'},
+ moves:[
+  {k:'s1',n:'Wave Lash',u:'water',t:'s',p:45,ra:'ranged',sh:'single',dl:'arc',pj:['orb','#4fc3f7']},
+  {k:'s2',n:'Undertow',u:'water',t:'s',p:58,ra:'ranged',sh:'pbaoe',dl:'hitscan',fx:fxs(['drenched',.8],['spedown',.3])},
+  {k:'s3',n:'Riptide',u:'water',t:'s',p:55,ra:'ranged',sh:'line',dl:'hitscan',fx:fxs(['hinder',1])},
+  {k:'s4',n:'Healing Spring',u:'water',t:'s',p:0,kind:'sup',tgt:'allies',heal:14,ra:'ranged',sh:'single',dl:'',fx:fxs(['regen',1])},
+  {k:'s5',n:'Maelstrom',u:'water',t:'s',p:170,ra:'global',sh:'gaoe',dl:'beam',fx:fxs(['drenched',1],['hinder',1])},
+  {k:'s6',n:'Deluge',u:'water',ux:'ground',t:'s',p:205,ra:'global',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['drenched',1])}],
+ form2:{name:'Marin: Tsunami',color:'#00e5ff',desc:'Water coils around her like a living wave. Special attack and speed rise. Trait: Gale.',mult:{atk:1,def:1.5,spa:3,spd:2,spe:2.5,hp:1.2},trait:'tr_gale',
+  names:['Tsunami Lash','Crushing Undertow','Tsunami Rip','Sacred Spring','Great Maelstrom','Final: Deluge'],ui:['water','water','water','water','water','dragon']}},
+{id:'p_jinx',clash:1,tag:'Rolls the Dice!',name:'Jinx Harlequin',role:'Chaos trickster',color:'#f06292',types:['dark','fairy'],tstyle:'sparkle',
+ desc:'A gambler who bends luck. Lucky Star gives advantage, Jinx curses enemy rolls and Dread shatters sanity. High risk, high reward. Weak to Steel, Poison and Fighting.',
+ stats:{hp:54,atk:66,def:34,spa:56,spd:40,spe:82},base:{armR:{dr:-20}},pose:{s1:'dash',s2:'slash',s3:'cast',s4:'cast',s5:'slam',s6:'ult'},
+ look:{build:'slim',hairStyle:'spiky',hair:'#ec407a',top:'#4a148c',sleeve:'#f06292',pants:'#212121',boots:'#f06292',belt:'#ffd54f',weapon:'dagger',blade:'#fff59d',scarf:'#ffd54f',mask:'#fce4ec',eye:'#ffd54f',emblem:['star','#ffd54f',26]},
+ look2:{aura:'#ff4081',hair:'#ffd54f',eyeGlow:'#ffffff',top:'#880e4f',blade:'#ffffff'},
+ moves:[
+  {k:'s1',n:'Card Flick',u:'dark',t:'p',p:42,ra:'ranged',sh:'single',dl:'hitscan',pj:['slash','#f48fb1']},
+  {k:'s2',n:'Wild Card',u:'fairy',t:'p',p:62,ra:'melee',sh:'single',dl:'',fx:fxs(['jinx',.6])},
+  {k:'s3',n:'Loaded Dice',u:'fairy',t:'s',p:0,kind:'sup',tgt:'self',ra:'ranged',sh:'single',dl:'',fx:fxs(['lucky',1],['quicken',1])},
+  {k:'s4',n:'Hexing Trick',u:'dark',t:'s',p:55,ra:'ranged',sh:'single',dl:'hitscan',fx:fxs(['dread',.6],['exposed',.4])},
+  {k:'s5',n:'Grand Finale',u:'fairy',t:'p',p:178,ra:'melee',sh:'single',dl:'',fx:fxs(['jinx',1],['exposed',1])},
+  {k:'s6',n:'All In',u:'dark',t:'p',p:220,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['dread',1])}],
+ form2:{name:'Jinx: Joker Wild',color:'#ff4081',desc:'A manic grin and blazing chaos. Speed and attack surge. Trait: Predator.',mult:{atk:2.5,def:.8,spa:2,spd:1,spe:3,hp:.9},trait:'tr_predator',
+  names:['Joker Flick','Joker Wild Card','Cursed Dice','Joker Hex','Joker Finale','Final: Everything On Red'],ui:['dark','fairy','fairy','dark','fairy','dragon']}},
+{id:'p_rex',clash:1,tag:'Shakes the Earth!',name:'Rex Quake',role:'Siege striker',color:'#a1887f',types:['ground','rock'],tstyle:'aura',
+ desc:'A heavy hitter who makes enemies Brittle, then crushes them with area quakes. Slow but deadly when his team sets up. Weak to Water, Grass and Fighting.',
+ stats:{hp:82,atk:84,def:56,spa:18,spd:34,spe:34},base:{armR:{dr:-24}},pose:{s1:'punch',s2:'slam',s3:'shoot',s4:'slam',s5:'slam',s6:'ult'},
+ look:{build:'bulky',hairStyle:'spiky',hair:'#5d4037',top:'#8d6e63',sleeve:'#6d4c41',pants:'#4e342e',boots:'#3e2723',belt:'#ffb74d',weapon:'gauntlet',metal:'#a1887f',glove:'#bcaaa4',emblem:['hex','#ffb74d',34],eye:'#ffcc80'},
+ look2:{aura:'#ff9800',hair:'#ffcc80',eyeGlow:'#ffffff',metal:'#ff9800',glove:'#ffe0b2'},
+ moves:[
+  {k:'s1',n:'Rubble Jab',u:'rock',t:'p',p:46,ra:'melee',sh:'single',dl:''},
+  {k:'s2',n:'Seismic Slam',u:'ground',t:'p',p:68,ra:'melee',sh:'pbaoe',dl:'',fx:fxs(['brittle',.8])},
+  {k:'s3',n:'Boulder Barrage',u:'rock',t:'p',p:52,ra:'ranged',sh:'spray',dl:'arc',pj:['star','#8d7b68','#4e4036']},
+  {k:'s4',n:'Fault Line',u:'ground',t:'p',p:72,ra:'melee',sh:'line',dl:'',fx:fxs(['exposed',.5],['spedown',.4])},
+  {k:'s5',n:'Mountain Fall',u:'rock',t:'p',p:190,ra:'melee',sh:'single',dl:'',fx:fxs(['vulnerable',1],['brittle',1])},
+  {k:'s6',n:'Cataclysm',u:'ground',t:'p',p:225,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['brittle',1])}],
+ form2:{name:'Rex: Magma Titan',color:'#ff9800',desc:'Lava cracks open across his body. Attack and defense triple. Trait: Titan.',mult:{atk:3,def:2,spa:1,spd:1,spe:1.2,hp:1.3},trait:'tr_titan',
+  names:['Magma Jab','Magma Slam','Lava Barrage','Magma Fault','Volcano Fall','Final: Cataclysm'],ui:['fire','fire','rock','ground','fire','dragon']}},
 ];
 
 PACKDEF.unshift(
@@ -258,7 +328,7 @@ PACKDEF.unshift(
 const pkModel=(d,f)=>typeof MODELS!='undefined'&&MODELS[d.id]?MODELS[d.id](f):human(f==2?{...d.look,...d.look2}:d.look);
 const PKSLOTS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'];
 const pkPose=(d,slot)=>slot=='stance'?'idle':d.pose[slot]||({transform:'transform',hit:'hit',death:'death',win:'win',dodge:'dodge',block:'block',counter:'counter'})[slot];
-function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,v:3,
+function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,clash:d.clash||0,v:3,
   sprites:{},sprites2:{},anim:{},scales:{},scale:d.size||1,flip:0,tstyle:d.tstyle||'aura',tvs:1.2,sfx:{},_def:d,_m:[null,pkModel(d,1),pkModel(d,2)]};
  c.sprites.stance=pkRender(c._m[1],d.base||{});c.sprites2.stance=pkRender(c._m[2],d.base||{});return c}
 let _pack=null;

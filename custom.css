@@ -107,3 +107,20 @@ body{padding-bottom:92px}#form,#saved{width:min(460px,100%)}
 .fseg .chip2.on:nth-child(2){background:linear-gradient(#a24bff,#6a1fd0);border-color:#d6a8ff}
 .f2bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#a24bff22;border:1px solid #a24bff66;border-radius:8px;padding:6px 8px;margin-bottom:6px}.f2bar>span{display:flex;gap:6px}
 .f2off{background:#a24bff18;border:1px dashed #a24bff88;border-radius:10px;padding:12px;text-align:center;font-size:13px}.f2off p{margin:0 0 8px;color:#ffffffcc}.f2off .chip2{padding:10px 14px}
+
+.fgx{display:flex;flex-direction:column;gap:8px}.fgs{background:#0008;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:12px}.fgs summary{cursor:pointer;list-style:none}.fgs summary::before{content:"▸ "}.fgs[open] summary::before{content:"▾ "}
+.fgid{display:flex;gap:6px}.fgid input[type=text],.fgid #fgn{flex:1;font:inherit;padding:8px;border-radius:8px;border:1px solid #fff3;background:#0006;color:#fff}.fgid #fgc{width:48px;height:38px;padding:0;border:0;background:none}
+.chip2.ico{font-size:18px;padding:4px 8px}.chip2.ico.on{outline:2px solid #ffd60a}.icin{width:54px;font:inherit;font-size:16px;text-align:center;border-radius:8px;border:1px solid #fff3;background:#0006;color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{font:inherit;padding:9px;border-radius:9px;border:1px solid #fff3;background:#0006;color:#fff}.seg button.on{background:#ffd60a;color:#000;font-weight:700}
+.chip2.fl{display:inline-flex;gap:4px;align-items:center}
+.fgcard{background:linear-gradient(160deg,#1c2a44,#0c1220);border:1px solid #fff3;border-radius:12px;padding:10px;position:sticky;bottom:64px;z-index:3;box-shadow:0 6px 24px #000a}.fgcard ul{margin:6px 0;padding-left:18px;font-size:12px}
+.fgh{display:flex;gap:10px;align-items:center}.fgh b{color:var(--c);font-size:15px;display:block}.fgi{font-size:30px;filter:drop-shadow(0 0 8px var(--c))}.pm{height:8px;background:#fff2;border-radius:6px;overflow:hidden;margin:6px 0}.pm i{display:block;height:100%;transition:width .2s}
+.fxit{gap:8px;flex-wrap:wrap}.fxb{display:flex;gap:4px;flex-wrap:wrap}.fxb button{background:#2a4a7a!important}.fxb [data-fxd]{background:#8a1d1d!important}
+/* v18 refresh: Clash Arena look */
+.clr{display:inline-block;background:#35e0ff22;border:1px solid #35e0ff88;border-radius:6px;padding:0 6px;font-size:10px;margin-right:4px;color:#aef}
+.acc{border:1px solid #35e0ff44!important;border-left:4px solid #35e0ff!important;border-radius:12px!important;background:linear-gradient(160deg,#121a3c,#0a0d22)!important}
+.acc[open]{box-shadow:0 0 22px #35e0ff22}
+.mrow .skh{border-bottom:1px solid #fff2;padding-bottom:4px}
+select,input[type=text],input:not([type]){background:#0b1024!important;color:#fff!important;border:1px solid #35e0ff44!important;border-radius:9px!important}
+.fseg .chip2.on,.chip2.on{background:linear-gradient(#35e0ff,#1b8fb0)!important;color:#021!important;font-weight:800}
+h3{letter-spacing:.5px}h3::before{content:'';display:inline-block;width:4px;height:14px;background:linear-gradient(#35e0ff,#ff4fd8);border-radius:2px;margin-right:8px;vertical-align:-2px}
