@@ -40,7 +40,7 @@ function withPassive(u){const p=(typeof PASSIVES!='undefined'&&PASSIVES[u.c.id])
 function skills(u){const f=u.form==2&&u.c.form2,kit=CKIT[u.c.id]||u.c.kit||{};let ultSet=0;
  return u.c.moves.map(m0=>kit[m0.k]?{...m0,...kit[m0.k],ra:'ranged',sh:'single'}:m0).map((m,i)=>({...m,n:(m.kind=='sup'?m.n:(f&&f.names&&f.names[i]))||m.n,u:m.kind=='sup'?m.u:(f&&f.ui&&f.ui[i])||m.u,...((f&&f.mv&&f.mv[i])||{})})).filter(m=>!m.off).map((m,i)=>{
   const sup=m.kind=='sup',I=sup?{hits:[1],sum:1,mult:1}:skillInfo(m),sc=sup?(m.rl=='ult'?160:m.heal>=35?90:40):skillCost(m);let role;
-  if(sup)role=m.rl||'skill';else if(m.cond=='low'||m.lim=='once')role='final';else if(i==0||sc<=10)role='basic';else if(sc>=150&&!ultSet){role='ult';ultSet=1}else role='skill';
+  if(sup)role=m.rl||'skill';else if(m.rl){role=m.rl;if(role=='ult')ultSet=1}else if(m.cond=='low'||m.lim=='once')role='final';else if(i==0||sc<=10)role='basic';else if(sc>=150&&!ultSet){role='ult';ultSet=1}else role='skill';
   return{...m,I,role,sp:role=='skill'?(sc>=80?2:1):0,coins:sup?0:clamp(I.hits.length,1,4),brk:role=='basic'?1:role=='skill'?2:3,aim:!!(m.t=='s'&&m.ra=='ranged'&&(m.sh||'single')=='single'&&role!='basic')}})}
 function can(u,m){if(m.cond=='f2'&&u.form!=2)return'Form 2 only';
  if(m.role=='skill'&&SP[u.side]<m.sp)return'Need '+m.sp+' SP';
@@ -283,12 +283,13 @@ function askHuman(u){return new Promise(resolve=>{let view='main';const s=u.side
  R()})}
 /* ===================== board rendering ===================== */
 function build(){$('#sel').hidden=true;$('#bt').hidden=false;
- $('#bt').innerHTML=`<div class="topb"><div class="tl" id="tl"></div><div class="spb" id="spb"></div><div class="tools"><button id="spd">${SPD}x</button><button id="qt">✕</button></div></div>
+ $('#bt').innerHTML=`<div class="topb"><div class="tl" id="tl"></div><div class="spb" id="spb"></div><div class="tools">${PLAY=='online'?'<button id="emo">💬</button>':''}<button id="spd">${SPD}x</button><button id="qt">✕</button></div></div>
  <div class="field" id="fld"><div class="side s0" id="sd0"><div class="col" id="c0b"></div><div class="col" id="c0f"></div></div><div class="side s1" id="sd1"><div class="col" id="c1b"></div><div class="col" id="c1f"></div></div></div><div id="log"></div><div id="menu"></div>`;
  allU().forEach(u=>{const d=document.createElement('div');d.className='u s'+vs(u)+(u.side==ME?' me':'');d.id='u'+u.id;d.style.setProperty('--c',ucol(u));
   d.innerHTML=`<span class="stc"></span><div class="nm">${un(u)}</div><div class="ufig ${u.c.pack?'pk':u.c.custom?'cu':''}"><div class="mir">${figB(u.c,1)}</div></div><div class="bars"><div class="hp"><i></i><i class="sh"></i></div><div class="ub"><i></i></div><div class="gd"></div></div><div class="sts"></div>`;
   $('#c'+vs(u)+(u.line=='f'?'f':'b')).appendChild(d);const im=d.querySelector('img');if(im)animImg(im,slotAnim(u.c,1,'stance'))});
  allU().forEach(u=>{const e=el(u);if(e)e.addEventListener('click',()=>{if(!e.classList.contains('tg')&&!busy)inspect(u)})});
+ if($('#emo'))$('#emo').onclick=emoPanel;
  $('#spd').onclick=()=>{SPD=SPD==1?2:SPD==2?3:1;store.set('arena_spd',SPD);$('#spd').textContent=SPD+'x'};
  $('#qt').onclick=()=>{if(confirm('Leave this battle? It counts as a loss.')){if(!over){over=1;finish(1,1)}else location.href='arena.html'}};
  layout();upd()}
@@ -339,7 +340,7 @@ function drawSel(){$('#bt').hidden=true;const s=$('#sel');s.hidden=false;const o
  s.innerHTML=`<div class="hd2"><h2>⚔️ ${on?'Online duel':loc?'Player '+(PS+1)+' picks':'vs CPU'}</h2><span><a class="chp" href="arena.html">◂ Hub</a></span></div>
  <div class="cfg">${on?`<b>Team size: ${SIZE}</b>`:`<b>Team size</b><div class="seg" id="szs">${[1,2,3,4].map(n=>`<button data-n="${n}" class="${SIZE==n?'on':''}">${n}</button>`).join('')}</div>`}${PLAY=='cpu'?`<b>CPU</b><div class="seg" id="lvs">${['easy','normal','hard','adaptive'].map(l=>`<button data-l="${l}" class="${LV==l?'on':''}">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div>
   </div>`:''}<b>Timing prompts</b><div class="seg" id="tps">${[['on','Full'],['auto','Assist'],['off','Off']].map(([v,l])=>`<button data-t="${v}" class="${TPM==v?'on':''}">${l}</button>`).join('')}</div></div>
- <div class="info">Pick ${SIZE} fighter${SIZE>1?'s':''}. Hit enemy <b>weaknesses</b> to break guard, earn <b>One More</b> turns and <b>Baton Passes</b>. Tap the screen on a ring to <b>parry</b> enemy attacks. Front line fights melee, back line shoots. </div>
+ ${on&&PEER?`<div class="peer">vs ${plateHTML(PEER)}</div>`:''}<div class="info">Pick ${SIZE} fighter${SIZE>1?'s':''}. Hit enemy <b>weaknesses</b> to break guard, earn <b>One More</b> turns and <b>Baton Passes</b>. Tap the screen on a ring to <b>parry</b> enemy attacks. Front line fights melee, back line shoots. </div>
  <div class="team" id="tm">${Array.from({length:SIZE},(_,i)=>{const c=ROS[PICK[i]];return`<div class="slot ${c?'f':''}" data-s="${i}">${c?figB(c,1):i<Math.ceil(SIZE/2)?'FRONT':'BACK'}</div>`}).join('')}</div>
  <div class="grid2" id="gr">${ROS.map((c,i)=>`<button class="tile ${PICK.includes(i)?'in':''}" data-i="${i}" style="--c:${c.color}"><div class="tf">${figB(c,1)}</div><em>${c.name}</em></button>`).join('')}</div>
  <div class="row2" style="justify-content:center"><button class="chp" id="rn">🎲 Random team</button><button class="chp" id="cl">Clear</button></div>
@@ -358,5 +359,5 @@ function drawHub(){$('#bt').hidden=true;const s=$('#sel');s.hidden=false;PLAY='c
   <button class="btn" data-m="cpu">⚔ vs CPU</button><button class="btn alt" data-m="local">👥 Local 2 players</button><button class="btn alt" data-m="host">🌐 Create online room</button><button class="btn alt" data-m="join">🔗 Join online room</button><a class="chp" href="faq.html">📖 How Clash Arena works</a></div></div>`;
  s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m=='cpu'){PLAY='cpu';drawSel()}else if(m=='local'){PLAY='local';drawSel()}else if(m=='host')onlineHost();else onlineJoin()})}
 allChars().then(r=>{ROS=r.map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});
- if(AUTO){PICK=[0,1,2].map(i=>i%ROS.length);SIZE=+QS.get('n')||3;LV=QS.get('lv')||'normal';PICK=Array.from({length:SIZE},(_,i)=>i%ROS.length);if(QS.get('team')){PICK=QS.get('team').split(',').map(id=>ROS.findIndex(c=>c.id==id)).filter(i=>i>=0);FORCE.foe=(QS.get('foe')||'').split(',').filter(Boolean);SIZE=PICK.length}if(QS.get('rand'))PICK=ROS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,SIZE);startFight(PICK.map(i=>ROS[i]))}else drawHub()});
+ if(AUTO){PICK=[0,1,2].map(i=>i%ROS.length);SIZE=+QS.get('n')||3;LV=QS.get('lv')||'normal';PICK=Array.from({length:SIZE},(_,i)=>i%ROS.length);if(QS.get('team')){PICK=QS.get('team').split(',').map(id=>ROS.findIndex(c=>c.id==id)).filter(i=>i>=0);FORCE.foe=(QS.get('foe')||'').split(',').filter(Boolean);SIZE=PICK.length}if(QS.get('rand'))PICK=ROS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,SIZE);startFight(PICK.map(i=>ROS[i]))}else{const q=QS.get('challenge'),ac=QS.get('accept');if(ac){const w=()=>CLOUD.init().then(()=>setTimeout(()=>window.acceptInvite(ac),400));w()}else if(q){const f=getFr().find(x=>x.u==q);if(f){CLOUD.init().then(()=>setTimeout(()=>onlineHost(f),300))}else drawHub()}else drawHub()}});
 window.ARENA={get T(){return T},get SP(){return SP},get over(){return over},get ST(){return ST},get turnN(){return turnN}};

@@ -89,3 +89,12 @@ body{justify-content:flex-start;padding:max(8px,env(safe-area-inset-top)) 8px ma
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.hc{background:linear-gradient(160deg,#141b3d,#0a0d20);border:2px solid #fff3;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;color:#fff;text-decoration:none}.hc b{font-size:24px}.hc span{color:var(--gd);font-weight:800}.hc small{opacity:.8;font-size:12px;line-height:1.4}.hc.casual{border-color:#69f0ae88}.hc.comp{border-color:#35e0ff88;box-shadow:0 0 24px #35e0ff22}
 .lob{display:flex;flex-direction:column;gap:8px;background:#0009;border:1px solid #fff2;border-radius:12px;padding:12px}.lob textarea{width:100%;font:12px monospace;background:#000a;color:#fff;border:1px solid #fff3;border-radius:8px;padding:6px}.lbstep{font-size:13px}.lbp{font-size:13px}.fl .side.s0{flex-direction:row}
 .hc .btn{width:100%;box-sizing:border-box;text-align:center}
+.rmbox{background:linear-gradient(135deg,#143a52,#0a1630);border:2px solid var(--cy);border-radius:12px;padding:10px;text-align:center;font-size:13px}.rmbox b{display:block;font-size:40px;letter-spacing:8px;color:var(--gd);font-family:monospace}
+.peer{display:flex;align-items:center;gap:8px;font-size:13px}.emob{position:absolute;left:8%;bottom:30%;font-size:44px;z-index:20;animation:pup 2.2s forwards;pointer-events:none}.emob.foe{left:auto;right:8%}
+#emop{position:absolute;right:8px;top:48px;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#0b1024f5;border:1px solid #fff3;border-radius:10px;padding:6px}#emop button{font:inherit;font-size:20px;background:#1a1f3a;border:1px solid #fff2;border-radius:8px;padding:4px 6px;color:#fff}
+/* v20: units shrink to fit their column instead of being pushed out of the arena */
+.col{min-height:0;overflow:visible}
+.u{flex:1 1 0;min-height:0;max-height:230px;justify-content:flex-end}
+.ufig{flex:1 1 0;height:auto;min-height:40px;max-height:170px}
+.u.dead .ufig{transform:rotate(80deg) translateY(10px) scale(.8)}
+.field{overflow:hidden}

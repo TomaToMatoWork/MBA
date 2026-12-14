@@ -5,7 +5,7 @@ function card(c,kind){const p=cardProf(c),r=pRec(p),H=h2h()[c.u],on=c.seen&&Date
  return `<div class="fc"><div class="fb" style="background:${pbnCss(c.bn)}">${pfpHTML(p,60)}</div><div class="fi"><h4>${esc(c.n)}${c.cloud?`<span class="dot ${on?'on':''}" title="${on?'Online':'Offline'}"></span>`:''}</h4><em>${esc(c.t||'')}</em>
  <div class="chips"><span><b>${r.w}</b>W</span><span><b>${r.l}</b>L</span><span><b>${r.pct}%</b></span><span>Best streak <b>${c.bs||0}</b></span>${H?`<span>You vs them <b>${H.w}–${H.l}</b></span>`:''}</div>
  <div class="favs">${favHTML(c.fav)}</div>
- <div class="acts">${kind=='f'?`<button class="p" data-ch="${c.u}">⚔ Challenge${c.cloud?' live':''}</button><button data-cmp="${c.u}">📊 Compare</button><button class="d" data-uf="${c.u}">Unfriend</button><button class="d" data-bl="${c.u}">🚫 Block</button>`:`<button class="p" data-ad="${c.u}">➕ Add friend</button><button class="d" data-bl="${c.u}">🚫 Block</button>`}</div></div></div>`}
+ <div class="acts">${kind=='f'?`<button class="p" data-ch="${c.u}">⚔ Classic${c.cloud?' live':''}</button><button class="p" data-cc="${c.u}">🏆 Clash duel</button><button data-cmp="${c.u}">📊 Compare</button><button class="d" data-uf="${c.u}">Unfriend</button><button class="d" data-bl="${c.u}">🚫 Block</button>`:`<button class="p" data-ad="${c.u}">➕ Add friend</button><button class="d" data-bl="${c.u}">🚫 Block</button>`}</div></div></div>`}
 const CL=()=>typeof CA!='undefined'&&CA.active();
 function draw(){const F=getFr(),R=store.get('recent',[]).filter(r=>!isFriend(r.u)&&!isBlocked(r.u)),B=getBl();
  $('#pg').innerHTML=`<h2 style="text-align:center;font-size:30px">👥 Friends</h2>
@@ -38,7 +38,7 @@ function bind(){
  document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=async()=>{await CA.accept(CA.incoming.find(r=>r.id==b.dataset.ra));draw()});document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{await CA.decline(CA.incoming.find(r=>r.id==b.dataset.rd));draw()});
  const pb=$('#pidb');if(pb)pb.onclick=async()=>{try{const t=await CA.request($('#pid').value);MSG='✔ Request sent to '+(t.n||t.name)+'.'}catch(e){MSG=e.message}draw()};
  document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>compare(b.dataset.cmp));
- document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{location.href='start.html?challenge='+encodeURIComponent(b.dataset.ch)})}
+ document.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{location.href='arena.html?challenge='+encodeURIComponent(b.dataset.cc)});document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{location.href='start.html?challenge='+encodeURIComponent(b.dataset.ch)})}
 draw();cardCode().then(c=>{MYCODE=c;const t=$('#mc');if(t)t.value=c});
 
 if(typeof CA!='undefined'){CA.on('friends',draw);CA.on('requests',draw);CA.on('auth',draw)}

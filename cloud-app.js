@@ -6,10 +6,10 @@ const NOSYNC=new Set(['mba_remember','mba_csync','mba_in','mba_friends','mba_blo
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length};
 async function zip(str){const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();return b64(await new Response(cs.readable).arrayBuffer())}
 async function unzip(s){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(unb64(s));w.close();return new Response(ds.readable).text()}
-const SP=()=>'users/'+CA.uid()+'/saves/';
-async function putBlob(key,obj){const s=await zip(JSON.stringify(obj)),n=Math.ceil(s.length/700000)||1;for(let i=0;i<n;i++)await CLOUD.set(SP()+key+'~'+i,{d:s.slice(i*700000,(i+1)*700000)});await CLOUD.set(SP()+key,{n});return n}
-async function getBlob(key){const m=await CLOUD.get(SP()+key);if(!m)return null;let s='';for(let i=0;i<m.n;i++){const p=await CLOUD.get(SP()+key+'~'+i);s+=p?p.d:''}return JSON.parse(await unzip(s))}
-async function delBlob(key){const m=await CLOUD.get(SP()+key);if(m){for(let i=0;i<m.n;i++)await CLOUD.del(SP()+key+'~'+i);await CLOUD.del(SP()+key)}}
+const SVP=()=>'users/'+CA.uid()+'/saves/';
+async function putBlob(key,obj){const s=await zip(JSON.stringify(obj)),n=Math.ceil(s.length/700000)||1;for(let i=0;i<n;i++)await CLOUD.set(SVP()+key+'~'+i,{d:s.slice(i*700000,(i+1)*700000)});await CLOUD.set(SVP()+key,{n});return n}
+async function getBlob(key){const m=await CLOUD.get(SVP()+key);if(!m)return null;let s='';for(let i=0;i<m.n;i++){const p=await CLOUD.get(SVP()+key+'~'+i);s+=p?p.d:''}return JSON.parse(await unzip(s))}
+async function delBlob(key){const m=await CLOUD.get(SVP()+key);if(m){for(let i=0;i<m.n;i++)await CLOUD.del(SVP()+key+'~'+i);await CLOUD.del(SVP()+key)}}
 const lsSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mba_')&&!NOSYNC.has(k))o[k]=localStorage.getItem(k)}return o};
 const csync=()=>store.get('csync',{uid:'',at:0,h:{ls:'',c:{}}});
 /* ---- save sync ---- */
@@ -17,10 +17,10 @@ CA.syncUp=async function(){if(!CA.active()||CA.syncing)return;CA.syncing=true;CA
   if(lh!=H.ls){await putBlob('ls',ls);H.ls=lh;changed=1}
   const chars=await idb.all(),ids=[];H.c=H.c||{};
   for(const c of chars){ids.push(c.id);const h=hash(JSON.stringify(c));if(H.c[c.id]!=h){await putBlob('c_'+c.id,c);H.c[c.id]=h;changed=1}}
-  const main=await CLOUD.get(SP()+'main');for(const id of(main&&main.chars)||[])if(!ids.includes(id)){await delBlob('c_'+id);delete H.c[id];changed=1}
-  const at=changed||!main?Date.now():main.at;if(changed||!main)await CLOUD.set(SP()+'main',{at,chars:ids});
+  const main=await CLOUD.get(SVP()+'main');for(const id of(main&&main.chars)||[])if(!ids.includes(id)){await delBlob('c_'+id);delete H.c[id];changed=1}
+  const at=changed||!main?Date.now():main.at;if(changed||!main)await CLOUD.set(SVP()+'main',{at,chars:ids});
   store.set('csync',{uid:CA.uid(),at,h:H});CA.status='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(e){console.error(e);CA.status='Sync failed — will retry'}CA.syncing=false;CA.emit('status')};
-CA.syncDown=async function(){const main=await CLOUD.get(SP()+'main');if(!main)return false;const ls=await getBlob('ls');if(ls)Object.entries(ls).forEach(([k,v])=>localStorage.setItem(k,v));
+CA.syncDown=async function(){const main=await CLOUD.get(SVP()+'main');if(!main)return false;const ls=await getBlob('ls');if(ls)Object.entries(ls).forEach(([k,v])=>localStorage.setItem(k,v));
   const have=new Set();for(const id of main.chars||[]){const c=await getBlob('c_'+id);if(c){await idb.put(c);have.add(id)}}
   for(const c of await idb.all())if(!have.has(c.id))await idb.del(c.id);
   const H={ls:hash(JSON.stringify(lsSnap())),c:{}};for(const c of await idb.all())H.c[c.id]=hash(JSON.stringify(c));store.set('csync',{uid:CA.uid(),at:main.at,h:H});return true};
@@ -58,7 +58,7 @@ function listenAll(){const me=CA.uid();CA.subs.forEach(u=>{try{u()}catch(e){}});
  CA.subs.push(CLOUD.listenQuery('requests',[['to','==',me]],docs=>{CA.incoming=docs.filter(d=>d.status=='pending');CA.emit('requests');CA.incoming.forEach(r=>{if(shownInv.has(r.id))return;shownInv.add(r.id);if(location.pathname.endsWith('friends.html'))return;toast(`👥 <b>${esc2((r.fromCard||{}).n||'Someone')}</b> wants to be your friend!`,[['Accept',()=>CA.accept(r)],['Later',()=>{},0]])})}));
  CA.subs.push(CLOUD.listenQuery('requests',[['from','==',me]],async docs=>{for(const r of docs)if(r.status=='accepted'){try{await CLOUD.set('users/'+me+'/friends/'+r.to,{at:Date.now()});await CLOUD.del('requests/'+r.id)}catch(e){}await CA.refreshFriends()}}));
  CA.subs.push(CLOUD.listenQuery('invites',[['to','==',me]],docs=>{CA.invites=docs.filter(d=>d.status=='pending'&&Date.now()-d.at<300000);CA.emit('invites');CA.invites.forEach(inv=>{if(shownInv.has('i'+inv.id+inv.at))return;shownInv.add('i'+inv.id+inv.at);if(isBlocked(inv.fromCode))return CA.declineInvite(inv.id);
-   toast(`⚔️ <b>${esc2(inv.fromName)}</b> challenges you to a match!`,[['Accept',()=>{if(window.acceptInvite)window.acceptInvite(inv.id);else location.href='start.html?accept='+encodeURIComponent(inv.id)},1],['Decline',()=>CA.declineInvite(inv.id)]])})}))}
+   toast(`⚔️ <b>${esc2(inv.fromName)}</b> challenges you to a match!`,[['Accept',()=>{if(inv.mode=='clash'&&!location.pathname.endsWith('arena.html'))location.href='arena.html?accept='+encodeURIComponent(inv.id);else if(window.acceptInvite)window.acceptInvite(inv.id);else location.href='start.html?accept='+encodeURIComponent(inv.id)},1],['Decline',()=>CA.declineInvite(inv.id)]])})}))}
 /* ---- after sign-in ---- */
 let started=0;
 async function afterAuth(){const me=CA.uid();if(!me){CA.subs.forEach(u=>{try{u()}catch(e){}});CA.subs=[];clearInterval(CA.hb);started=0;return}
@@ -68,7 +68,7 @@ async function afterAuth(){const me=CA.uid();if(!me){CA.subs.forEach(u=>{try{u()
   else if(!doc){let code=myUid();for(let i=0;i<5;i++){const r=await CLOUD.query('users',[['code','==',code]]);if(!r.length)break;code='MBA-'+b32()}store.set('uid',code)}
   const p=getProf();if(p.name==='Player'&&CLOUD.user.name){p.name=CLOUD.user.name;saveProf(p)}
   await CA.pushCard();
-  const main=await CLOUD.get(SP()+'main'),cs=csync(),pr=getProf(),hasLocal=(pr.w+pr.l)>0||(await idb.all()).length>0;
+  const main=await CLOUD.get(SVP()+'main'),cs=csync(),pr=getProf(),hasLocal=(pr.w+pr.l)>0||(await idb.all()).length>0;
   if(!main)await CA.syncUp();
   else if(cs.uid!=me){if(!hasLocal||confirm('Load your saved game from the cloud? This replaces the profile and fighters on this device.\n\nOK = load cloud save\nCancel = keep this device and overwrite the cloud')){await CA.syncDown();return location.reload()}else{store.set('csync',{uid:me,at:0,h:{ls:'',c:{}}});await CA.syncUp()}}
   else if(main.at>cs.at){await CA.syncDown();return location.reload()}
