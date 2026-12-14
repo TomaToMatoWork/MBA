@@ -223,7 +223,7 @@ const PACKDEF=[
 {id:'p_aegis',clash:1,tag:'Holds the Line!',name:'Aegis Valen',role:'Oath knight',color:'#78909c',types:['steel','fight'],tstyle:'aura',
  desc:'A sworn protector. Provokes enemies into his shield, rallies the team with Inspire and breaks guards with Judgment Blade. Weak to Fire, Fighting and Ground.',
  stats:{hp:88,atk:64,def:76,spa:25,spd:55,spe:35},base:{armR:{dr:-14}},pose:{s1:'slash',s2:'punch',s3:'cast',s4:'cast',s5:'slam',s6:'ult'},
- look:{build:'bulky',hairStyle:'helm',helm:'#b0bec5',visor:'#4fc3f7',top:'#546e7a',sleeve:'#455a64',pants:'#37474f',boots:'#263238',belt:'#ffd54f',weapon:'sword',blade:'#e3f2fd',metal:'#cfd8dc',pads:'#78909c',cape:'#1565c0',emblem:['hex','#ffd54f',30]},
+ look:{build:'bulky',hairStyle:'helm',helm:'#b0bec5',visor:'#4fc3f7',top:'#546e7a',sleeve:'#455a64',pants:'#37474f',boots:'#263238',belt:'#ffd54f',weapon:'sword',blade:'#e3f2fd',metal:'#cfd8dc',pads:'#90a4ae',cape:'#1565c0',crest:'#e53935',aura:'#4fc3f7',emblem:['hex','#ffd54f',30],front:[['shield','round',66,178,56,78,'#455a64','armL'],['shrim','hex',66,176,40,44,'#cfd8dc','armL'],['shemb','star',66,176,22,22,'#ffd54f','armL']]},
  look2:{aura:'#ffd54f',visor:'#ffffff',helm:'#fff8e1',blade:'#fff59d',cape:'#ffb300',emblem:['hex','#ffffff',38]},
  moves:[
   {k:'s1',n:'Oath Strike',u:'fight',t:'p',p:45,ra:'melee',sh:'single',dl:''},
@@ -237,7 +237,7 @@ const PACKDEF=[
 {id:'p_sera',clash:1,tag:'Heals Under Moonlight!',name:'Sera Moonveil',role:'Lunar healer',color:'#b39ddb',types:['psychic','fairy'],tstyle:'sparkle',
  desc:'The team medic. Mends allies, shields the party and calms their sanity. Fragile alone, so keep her in the back. Weak to Dark, Ghost and Bug.',
  stats:{hp:62,atk:18,def:38,spa:82,spd:74,spe:58},base:{armR:{dr:-8}},pose:{s1:'cast',s2:'cast',s3:'cast',s4:'shoot',s5:'ult',s6:'ult'},
- look:{hairStyle:'long',hair:'#d1c4e9',top:'#311b92',dress:1,sleeve:'#5e35b1',pants:'#4527a0',boots:'#ede7f6',weapon:'staff',orb:'#e1bee7',rod:'#7e57c2',crown:{t:'diamond',c:'#e1bee7'},emblem:['star','#e1bee7',26]},
+ look:{hairStyle:'long',hair:'#d1c4e9',top:'#311b92',dress:1,sleeve:'#5e35b1',pants:'#4527a0',boots:'#ede7f6',weapon:'staff',orb:'#e1bee7',rod:'#7e57c2',halo:'#fff59d',aura:'#7e57c2',wings:{c:'#b39ddb',c2:'#ede7f6',n:2,h:96},emblem:['star','#e1bee7',26],front:[['moon','ellipse',172,88,26,26,'#fff59d','armR',{g:1,c2:'#ffffff',sw:0}],['moonc','ellipse',178,86,22,22,'#311b92','armR',{sw:0}]]},
  look2:{hair:'#ffffff',aura:'#b39ddb',eyeGlow:'#ffffff',top:'#ede7f6',orb:'#ffffff',wings:{c:'#d1c4e9',c2:'#ffffff',n:2,o:.9,h:120}},
  moves:[
   {k:'s1',n:'Moon Bolt',u:'psychic',t:'s',p:45,ra:'ranged',sh:'single',dl:'homing',pj:['orb','#e1bee7']},
@@ -251,7 +251,7 @@ const PACKDEF=[
 {id:'p_marin',clash:1,tag:'Calls the Tide!',name:'Marin Tidecaller',role:'Tide controller',color:'#29b6f6',types:['water','ground'],tstyle:'aura',
  desc:'A battlefield controller. Drenches foes so lightning hits harder, slows enemy turns and soothes allies with a healing spring. Weak to Grass.',
  stats:{hp:72,atk:40,def:56,spa:72,spd:62,spe:46},base:{armR:{dr:-10}},pose:{s1:'cast',s2:'cast',s3:'shoot',s4:'cast',s5:'ult',s6:'ult'},
- look:{hairStyle:'bun',hair:'#0277bd',top:'#0288d1',dress:1,sleeve:'#4fc3f7',pants:'#01579b',boots:'#e1f5fe',weapon:'staff',orb:'#4fc3f7',rod:'#8d6e63',scarf:'#b3e5fc',emblem:['heart','#e1f5fe',24]},
+ look:{hairStyle:'bun',hair:'#0277bd',top:'#0288d1',dress:1,sleeve:'#4fc3f7',pants:'#01579b',boots:'#e1f5fe',weapon:'staff',orb:'#4fc3f7',rod:'#8d6e63',scarf:'#b3e5fc',pads:'#b3e5fc',aura:'#29b6f6',cape:'#0277bd',emblem:['heart','#e1f5fe',24],back:[['wo1','ellipse',44,104,22,22,'#4fc3f7','torso',{g:1,c2:'#ffffff',o:.85,sw:0}],['wo2','ellipse',32,142,16,16,'#81d4fa','torso',{g:1,c2:'#ffffff',o:.8,sw:0}],['wo3','ellipse',212,112,18,18,'#4fc3f7','torso',{g:1,c2:'#ffffff',o:.8,sw:0}]]},
  look2:{hair:'#80deea',aura:'#00e5ff',eyeGlow:'#ffffff',top:'#00acc1',orb:'#ffffff'},
  moves:[
   {k:'s1',n:'Wave Lash',u:'water',t:'s',p:45,ra:'ranged',sh:'single',dl:'arc',pj:['orb','#4fc3f7']},
@@ -265,7 +265,7 @@ const PACKDEF=[
 {id:'p_jinx',clash:1,tag:'Rolls the Dice!',name:'Jinx Harlequin',role:'Chaos trickster',color:'#f06292',types:['dark','fairy'],tstyle:'sparkle',
  desc:'A gambler who bends luck. Lucky Star gives advantage, Jinx curses enemy rolls and Dread shatters sanity. High risk, high reward. Weak to Steel, Poison and Fighting.',
  stats:{hp:54,atk:66,def:34,spa:56,spd:40,spe:82},base:{armR:{dr:-20}},pose:{s1:'dash',s2:'slash',s3:'cast',s4:'cast',s5:'slam',s6:'ult'},
- look:{build:'slim',hairStyle:'spiky',hair:'#ec407a',top:'#4a148c',sleeve:'#f06292',pants:'#212121',boots:'#f06292',belt:'#ffd54f',weapon:'dagger',blade:'#fff59d',scarf:'#ffd54f',mask:'#fce4ec',eye:'#ffd54f',emblem:['star','#ffd54f',26]},
+ look:{build:'slim',hairStyle:'spiky',hair:'#ec407a',top:'#4a148c',sleeve:'#f06292',pants:'#212121',boots:'#f06292',belt:'#ffd54f',weapon:'dagger',blade:'#fff59d',scarf:'#ffd54f',mask:'#fce4ec',eye:'#ffd54f',horns:'#ffd54f',cape:'#7b1fa2',emblem:['star','#ffd54f',26],back:[['cd1','rect',46,108,26,38,'#ffffff','torso',{r:-22,sw:2}],['cd2','rect',34,150,26,38,'#ffcdd2','torso',{r:-8,sw:2}],['cd3','rect',212,116,26,38,'#ffffff','torso',{r:20,sw:2}]],front:[['bellL','ellipse',100,18,12,12,'#fff59d','head',{g:1,c2:'#ffffff',sw:0}],['bellR','ellipse',156,18,12,12,'#fff59d','head',{g:1,c2:'#ffffff',sw:0}]]},
  look2:{aura:'#ff4081',hair:'#ffd54f',eyeGlow:'#ffffff',top:'#880e4f',blade:'#ffffff'},
  moves:[
   {k:'s1',n:'Card Flick',u:'dark',t:'p',p:42,ra:'ranged',sh:'single',dl:'hitscan',pj:['slash','#f48fb1']},
@@ -279,7 +279,7 @@ const PACKDEF=[
 {id:'p_rex',clash:1,tag:'Shakes the Earth!',name:'Rex Quake',role:'Siege striker',color:'#a1887f',types:['ground','rock'],tstyle:'aura',
  desc:'A heavy hitter who makes enemies Brittle, then crushes them with area quakes. Slow but deadly when his team sets up. Weak to Water, Grass and Fighting.',
  stats:{hp:82,atk:84,def:56,spa:18,spd:34,spe:34},base:{armR:{dr:-24}},pose:{s1:'punch',s2:'slam',s3:'shoot',s4:'slam',s5:'slam',s6:'ult'},
- look:{build:'bulky',hairStyle:'spiky',hair:'#5d4037',top:'#8d6e63',sleeve:'#6d4c41',pants:'#4e342e',boots:'#3e2723',belt:'#ffb74d',weapon:'gauntlet',metal:'#a1887f',glove:'#bcaaa4',emblem:['hex','#ffb74d',34],eye:'#ffcc80'},
+ look:{build:'bulky',hairStyle:'spiky',hair:'#5d4037',top:'#8d6e63',sleeve:'#6d4c41',pants:'#4e342e',boots:'#3e2723',belt:'#ffb74d',weapon:'gauntlet',metal:'#a1887f',glove:'#bcaaa4',emblem:['hex','#ffb74d',34],eye:'#ffcc80',eyeGlow:'#ff9800',pads:'#8d6e63',aura:'#6d4c41',back:[['rk1','tri',60,96,34,52,'#8d6e63','torso',{r:-24}],['rk2','tri',196,96,34,52,'#8d6e63','torso',{r:24}],['rk3','tri',128,70,30,46,'#6d4c41','torso']]},
  look2:{aura:'#ff9800',hair:'#ffcc80',eyeGlow:'#ffffff',metal:'#ff9800',glove:'#ffe0b2'},
  moves:[
   {k:'s1',n:'Rubble Jab',u:'rock',t:'p',p:46,ra:'melee',sh:'single',dl:''},

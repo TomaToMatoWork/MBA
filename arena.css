@@ -98,3 +98,9 @@ body{justify-content:flex-start;padding:max(8px,env(safe-area-inset-top)) 8px ma
 .ufig{flex:1 1 0;height:auto;min-height:40px;max-height:170px}
 .u.dead .ufig{transform:rotate(80deg) translateY(10px) scale(.8)}
 .field{overflow:hidden}
+/* v22: idle breathing so units feel alive */
+@keyframes idle{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.u:not(.dead) .ufig{animation:idle 2.4s ease-in-out infinite}.u:nth-child(2n) .ufig{animation-delay:-.8s}.u:nth-child(3n) .ufig{animation-delay:-1.5s}.u.act .ufig{animation-duration:1.4s}
+@keyframes koFall{to{opacity:.35;filter:grayscale(1)}}
+.u.dead .ufig{animation:koFall .6s forwards}
+@media(prefers-reduced-motion:reduce){.u .ufig{animation:none!important}}

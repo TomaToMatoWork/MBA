@@ -1,0 +1,52 @@
+/* ui.css: shared design layer, loaded last on every page. Cleaner type, glass cards, consistent controls, motion and safe areas. */
+:root{--ui-bg:#080a16;--ui-card:#141932;--ui-card2:#0d1127;--ui-line:#ffffff1f;--ui-acc:#ff9a1f;--ui-acc2:#ff4fa3;--ui-cy:#35e0ff;--ui-gd:#ffd54a;--ui-ok:#38d98a;--ui-bad:#ff5d6c;--ui-r:16px;--ui-ease:cubic-bezier(.2,.8,.2,1)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:"Guka","Roboto Slab",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right));animation:uiIn .35s var(--ui-ease)}
+@keyframes uiIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+::selection{background:#ff9a1f88}
+*{scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#ffffff33;border-radius:8px}
+:focus-visible{outline:2px solid var(--ui-cy);outline-offset:2px;border-radius:10px}
+/* buttons */
+.btn,button.btn{transition:transform .12s var(--ui-ease),filter .15s,box-shadow .15s;letter-spacing:.2px;border-radius:14px}
+.btn:hover{filter:brightness(1.1)}
+.btn:not(.alt){background:linear-gradient(180deg,#ffb04a,#f26a0c);box-shadow:0 4px 0 #8a3500,0 10px 22px #ff6a0040}
+.btn.alt{background:linear-gradient(180deg,#323a63,#232949);border:1px solid var(--ui-line);box-shadow:0 4px 0 #11142a}
+.btn.small{width:auto;font-size:14px;padding:10px 14px;display:inline-block;margin:4px 6px 0 0}
+.btn:disabled,.btn[disabled]{opacity:.45;filter:saturate(.4)}
+.chip{transition:background .15s,border-color .15s}.chip:hover{background:#ffffff18;border-color:#fff7}
+/* cards and panels */
+.box,.card,.panel,.mcard,.hc,.pcard,.fr,.sk,.myprof{border-radius:var(--ui-r)}
+.box,.panel,.card{background:linear-gradient(165deg,#161b38e6,#0c1024e6);border:1px solid var(--ui-line);box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff10;backdrop-filter:blur(6px)}
+.mcard,.hc{transition:transform .18s var(--ui-ease),border-color .18s,box-shadow .18s}
+.mcard:hover,.hc:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0007}
+.mcard:active,.hc:active{transform:scale(.985)}
+h3{letter-spacing:.3px}
+.ptitle{font-size:30px;text-align:center;margin:10px 0 14px;color:#ffb347;text-shadow:0 0 16px #ff6a0099}
+.wrap{width:min(560px,100%);padding:6px 14px 30px;display:flex;flex-direction:column;gap:12px}
+body.page{justify-content:flex-start;overflow-y:auto;height:auto;min-height:100%}
+.panel{padding:14px}.panel h3{margin:0 0 6px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ui-cy)}
+.panel .btn.alt.small{margin-top:10px}
+/* setting rows with switches */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #ffffff10}.row:last-of-type{border-bottom:0}
+.row small{display:block;opacity:.65;font-size:12px;font-weight:500;margin-top:2px}.row b{font-size:15px}.row.col{flex-direction:column;align-items:stretch;gap:6px}
+input.sw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:999px;background:#2b3050;border:1px solid var(--ui-line);position:relative;cursor:pointer;transition:background .2s}
+input.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0007;transition:transform .2s var(--ui-ease)}
+input.sw:checked{background:linear-gradient(135deg,var(--ui-ok),#1aa86a)}input.sw:checked::after{transform:translateX(20px)}
+input[type=range]{accent-color:var(--ui-acc);height:28px}
+/* inputs */
+input[type=text],input[type=search],input[type=number],input:not([type]),textarea,select{font-family:inherit;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,input[type=search]:focus,input:not([type]):focus,textarea:focus,select:focus{border-color:var(--ui-cy)!important;box-shadow:0 0 0 3px #35e0ff30;outline:0}
+/* details/accordion */
+details>summary{list-style:none;cursor:pointer;transition:background .15s}details>summary::-webkit-details-marker{display:none}
+details[open]>summary{color:var(--ui-gd)}
+/* tabs and pills */
+.tabs button,.tabs .tab,.seg button{transition:background .15s,color .15s,transform .1s}.tabs button:active,.seg button:active{transform:scale(.96)}
+/* tiles */
+.tile{transition:transform .15s var(--ui-ease),box-shadow .15s,border-color .15s}.tile:hover{transform:translateY(-2px)}.tile:active{transform:scale(.97)}
+/* tables of stats bars: smoother fills */
+.fill,.hpb i,.bar i{transition:width .5s var(--ui-ease)}
+/* modals/overlays */
+.ov,.modal,.overlay{backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:reduce){body{animation:none}*{transition-duration:.01ms!important}}
+@media(hover:none){.mcard:hover,.hc:hover,.tile:hover{transform:none;box-shadow:none}}

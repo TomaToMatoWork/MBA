@@ -16,7 +16,7 @@ const big=m=>skillCost(m)>=150||m.cond=='low'||m.exh;
 const sealed=(p,m)=>big(m)&&p.fx.some(e=>{const d=fxDef(e.id);return d&&d.seal});
 const ef=p=>p.fx.map(e=>({e,d:fxDef(e.id)})).filter(x=>x.d);
 const mfx=(c,m)=>m.fx||[];
-const pop=(i,t,c)=>{const e=document.createElement('div');e.className='fxpop';e.textContent=t;e.style.setProperty('--c',c);const f=$('#f'+i);if(f){f.appendChild(e);setTimeout(()=>e.remove(),1400)}};
+const pop=(i,t,c)=>{try{SFX.pop(t);const q=$('#f'+i);if(q){if(/^\+\d/.test(t))AFX.rise(q,'#5fe08a');else if(c&&!/^-\d|MISS/.test(t))AFX.ring(q,c)}}catch(x){}const e=document.createElement('div');e.className='fxpop';e.textContent=t;e.style.setProperty('--c',c);const f=$('#f'+i);if(f){f.appendChild(e);setTimeout(()=>e.remove(),1400)}};
 const isFoeFx=d=>d&&d.target=='foe';
 function giveFx(p,pi,id,src){const d=fxDef(id);if(!d)return;
  if(d.cleanse){const n=p.fx.filter(e=>isFoeFx(fxDef(e.id))).length;p.fx=p.fx.filter(e=>!isFoeFx(fxDef(e.id)));log(`${d.icon} ${nm(p)} is cleansed${n?' of '+n+' ailment'+(n>1?'s':''):''}!`);pop(pi,d.icon+' '+d.name,d.color)}
@@ -42,13 +42,13 @@ const tys=p=>p.c.types||['normal'];
 const est=(a,d,m)=>{const I=skillInfo(m),A=m.t=='p'?es(a,'atk'):es(a,'spa'),Dd=m.t=='p'?es(d,'def'):es(d,'spd'),x=m.p*I.mult*I.sum*A/(Dd+40)*C.dmgScale;return Math.min(C.maxDmg,Math.round(x*moveMult(m,tys(d))*moveStab(m,tys(a))*(m.ux?.9:1)*takeM(d)*reactMult(d,m)*fieldMult(m)))};
 const cost=(a,d,m)=>{const c=skillCost(m);return c>=150&&est(a,d,m)>=d.hp?C.ult.oneShot:c};
 const gain=(p,k)=>{if(p.form==1)p.g=Math.min(G.max,p.g+G[k])};
-const anim=(i,c)=>{const e=$('#f'+i);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1100)};
+const anim=(i,c)=>{const e=$('#f'+i);if(!e)return;if(c=='hit')try{SFX.hit(window.__el,{});SFX.voice(P[i].c.id,'hurt');AFX.hit(e,window.__el,{melee:false})}catch(x){}e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),1100)};
 /* ---- delivery visuals ---- */
 const proj=(i,m,cls)=>{const im=m&&m.proj,e=document.createElement(im?'img':'div');e.className='proj v2 p'+i+(im?' pimg ':' ')+(cls||'');e.style.setProperty('--a',i?'70%':'22%');e.style.setProperty('--b',i?'22%':'70%');
  if(im){e.src=im;animImg(e,m.pa);const z=54*(m.pjs||1);e.style.width=e.style.height=z+'px';if(!cls||cls=='')e.style.bottom=(70+(m.pjy||0))+'px';e.style.transform=(((i==1)!=!!m.pf)?'scaleX(-1) ':'')+`rotate(${m.pjr||0}deg)`}
  e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),1000)};
 const fxLine=(i,kind)=>{const e=document.createElement('div');e.className='beamfx '+kind+' p'+i;e.style.setProperty('--c',col(P[i]));$('#ar').appendChild(e);setTimeout(()=>e.remove(),kind=='beam'?800:450)};
-const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u)try{new Audio(u).play().catch(()=>{})}catch(e){}};
+const sfx=(p,k)=>{const u=p.c.sfx&&p.c.sfx[k];if(u){try{new Audio(u).play().catch(()=>{})}catch(e){}return}try{if(k=='death'){SFX.ko();SFX.voice(p.c.id,'ko')}else if(k=='win')SFX.voice(p.c.id,'win');else if(k=='block')SFX.block();else if(k=='counter')SFX.parry();else if(k=='dodge')SFX.dodge();else if(k=='transform'){SFX.form();SFX.voice(p.c.id,'form')}}catch(e){}};
 const setS=(i,k)=>{const p=P[i],im=$('#f'+i+' img');if(!im)return;im.src=spr(p.c,p.form,k);animImg(im,slotAnim(p.c,p.form,k));const w=im.parentNode;if(w&&w.classList.contains('cw'))w.style.cssText=cwT(p.c,p.form,k)};
 const pose=(i,k)=>{const p=P[i];if(!p.c.custom)return;setS(i,k);setTimeout(()=>{if(!p.hold)setS(i,'stance')},900)};
 const hold=(i,k)=>{const p=P[i];p.hold=1;if(p.c.custom)setS(i,k)};
@@ -149,10 +149,11 @@ async function act(m){const a=P[cur],d=P[1-cur],ai=cur,di=1-cur,I=skillInfo(m),c
  const cf=ef(a).find(x=>x.d.selfhit&&RNG()<x.d.selfhit);if(cf){const sd=Math.min(C.maxDmg,Math.round(30*es(a,'atk')/(es(a,'def')+40)*C.dmgScale));a.hp-=sd;log(`💫 ${nm(a)} is confused and hurts itself for ${sd}!`);anim(ai,'hit');upd();await wait(1000);return fin()}
  const ms=Math.min(.8,fxSum(a,'miss'));if(ms&&RNG()<ms){log(`🕶️ ${nm(a)}'s ${m.n} missed!`);pop(ai,'Miss!','#9e9e9e');upd();await wait(900);return fin()}
  pose(ai,m.k);sfx(a,m.k);
+ try{window.__el=m.u||(tys(a)||['normal'])[0];SFX.cast(window.__el,'skill');SFX.voice(a.c.id,'atk');AFX.tint(window.__el,900)}catch(x){}
  let v=I.vis;if(v=='lunge'&&m.proj)v='proj';
  if(v=='lunge')anim(ai,'atk'+ai);else if(v=='flash'||v=='beam'||v=='whip')fxLine(ai,v);else proj(ai,m,v=='proj'?'':v);
  await wait(v=='beam'?800:500);
- const hp0=d.hp;resolve(a,ai,d,di,m,I);useFx(a,ai,d,di,m,d.hp<hp0);
+ const hp0=d.hp;if(m.kind=='sup'){const h=Math.round(a.max*(m.heal||0)/100);if(h){a.hp=Math.min(a.max,a.hp+h);pop(ai,'+'+h,'#5fe08a');log(`💚 ${nm(a)} recovers ${h} HP.`)}useFx(a,ai,a,ai,m,true)}else{resolve(a,ai,d,di,m,I);useFx(a,ai,d,di,m,d.hp<hp0)}
  if(m.lim=='once')a.usedSk[m.k]=1;if(I.regen){a.en=Math.min(E.max,a.en+I.regen)}
  if(m.exh){a.stun=1;log(`${nm(a)} is exhausted!`);if(a.form==2)revert(a,ai)}
  upd();await wait(1000);fin()}
@@ -190,9 +191,9 @@ function win(i,sur){if(ENDED)return;ENDED=1;BT++;const l=1-i;menu([]);log(sur?`$
  const mi=PLAY=='cpu'?0:PLAY=='online'?ME:-1;let rec='';try{trackUse(PARTY[mi>=0?mi:0].map(q=>q.c),i==(mi>=0?mi:0))}catch(e){}
  if(mi>=0){const o=PROFS[1-mi],pr=profMatch(i==mi?'win':'loss',{kind:PLAY,lvl:LVL,mode:MODE.id,opp:{name:o.name,pfp:o.pfp,bg:o.bg,card:o.card},me:nm(P[mi]),foe:nm(P[1-mi]),sur:sur?1:0});PROFS[mi]={...PROFS[mi],w:pr.w,l:pr.l};if(PLAY=='online'&&o.u)h2hRec(o.u,i==mi);rec=`<div class="endrec">${plateHTML(PROFS[mi],'big')}<small>${i==mi?'Win streak: '+pr.streak:'Better luck next time!'}</small></div>`}
  if(!sur){$('#f'+l).classList.add('dead');hold(l,'death');sfx(P[l],'death')}$('#f'+i).classList.add('winner');hold(i,'win');sfx(P[i],'win');
- setTimeout(()=>{show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">${mi>=0?(i==mi?'🏆':'💔'):'🏆'}</div><h2>${mi>=0?(i==mi?'Victory!':'Defeat'):pname(i)+' wins!'}</h2><p>${pname(i)} · ${nm(P[i])}${sur?' (opponent surrendered)':''}</p>${rec}<button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=()=>PLAY=='online'?onlineRematch():select()},2600)}
+ setTimeout(()=>{try{mi>=0&&i!=mi?SFX.lose():SFX.win()}catch(e){}show('end');$('#end').innerHTML=`<div class="coin" style="animation:none">${mi>=0?(i==mi?'🏆':'💔'):'🏆'}</div><h2>${mi>=0?(i==mi?'Victory!':'Defeat'):pname(i)+' wins!'}</h2><p>${pname(i)} · ${nm(P[i])}${sur?' (opponent surrendered)':''}</p>${rec}<button class="btn" id="rm">Rematch</button><a class="btn alt" href="index.html">Main menu</a>`;$('#rm').onclick=()=>PLAY=='online'?onlineRematch():select()},2600)}
 try{const q=new URLSearchParams(location.search).get('challenge');if(q){CHAL=getFr().find(f=>f.u==q)||null;if(CHAL){PLAY='online'}}}catch(e){}
 const ACC=(()=>{try{return new URLSearchParams(location.search).get('accept')}catch(e){return null}})();
 if(ACC&&typeof CLOUD!='undefined')CLOUD.init().then(()=>setTimeout(()=>window.acceptInvite&&acceptInvite(ACC),900));
-allChars().then(r=>{ROS=r.filter(c=>!c.clash).map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});select()});
+allChars().then(r=>{ROS=r.map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});select()});
 document.documentElement.style.setProperty('--panel',`url("${A('bt/panel')}")`);

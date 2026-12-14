@@ -69,15 +69,15 @@ function totalDmg(a,d,m){const I=m.I,A=m.t=='p'?es(a,'atk'):es(a,'spa'),D=m.t=='
  return m.p*I.mult*I.sum*A/(D+40)*C.dmgScale*.36*mm(m,d)*moveStab(m,tys(a))*(m.ux?.9:1)*fxMul(d,'take')*fxMul(a,'deal')*reactMult(d,m)*(d.broken?1.3:1)*(1+a.baton*.25)*(a.san>=45?1.15:1)*(1+Math.max(0,turnN-45)/20)}
 const approx=(a,d,m)=>Math.min(C.maxDmg*1.6,totalDmg(a,d,m));
 /* ---- ui helpers ---- */
-const el=u=>$('#u'+u.id),vs=u=>(typeof ME!='undefined'&&u.side==ME)?0:1;
-const pop=(u,t,c,cls)=>{const e=el(u);if(!e)return;const p=document.createElement('div');p.className='pop '+(cls||'');p.textContent=t;p.style.setProperty('--c',c||'#fff');e.appendChild(p);setTimeout(()=>p.remove(),1250)};
+const elOf=(a,m)=>(m&&m.u)||(a&&a.c.types&&a.c.types[0])||'normal',stThumb=u=>(u.c.sprites&&u.c.sprites.stance)||'',el=u=>$('#u'+u.id),vs=u=>(typeof ME!='undefined'&&u.side==ME)?0:1;
+const pop=(u,t,c,cls)=>{const e=el(u);if(!e)return;try{SFX.pop(t,cls);if(/^\+\d/.test(t))AFX.rise(e,'#5fe08a');else if(c&&!/^-\d|MISS|Recovering|BREAK/.test(t))AFX.ring(e,c)}catch(x){}const p=document.createElement('div');p.className='pop '+(cls||'');p.textContent=t;p.style.setProperty('--c',c||'#fff');e.appendChild(p);setTimeout(()=>p.remove(),1250)};
 const say=t=>{const e=document.createElement('div');e.className='sw';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1400)};
 const poseU=(u,k)=>{const e=el(u);if(!e||!u.c.custom)return;const im=e.querySelector('img');if(!im)return;im.src=spr(u.c,u.form,k);animImg(im,slotAnim(u.c,u.form,k));const w=im.parentNode;if(w&&w.classList.contains('cw'))w.style.cssText=cwT(u.c,u.form,k);if(k!='stance')setTimeout(()=>{if(u.alive&&!u.broken)poseU(u,'stance')},900)};
 const flash=(u,c)=>{const e=el(u);if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),600)};
 function fly(a,d,color){const x=el(a),y=el(d);if(!x||!y)return Promise.resolve();const r=x.getBoundingClientRect(),q=y.getBoundingClientRect(),o=document.createElement('div');
  o.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/3}px;width:18px;height:18px;border-radius:50%;background:${color};box-shadow:0 0 16px 6px ${color};z-index:30;pointer-events:none`;document.body.appendChild(o);
  const an=o.animate([{transform:'translate(0,0) scale(.6)'},{transform:`translate(${q.left-r.left}px,${q.top-r.top}px) scale(1.4)`}],{duration:320/SPD,easing:'ease-in'});return an.finished.then(()=>o.remove(),()=>o.remove())}
-async function lunge(a,d,m){const e=el(a);poseU(a,m.k);if(m.ra=='melee'){if(e){e.classList.add('lunge'+vs(a));setTimeout(()=>e.classList.remove('lunge'+vs(a)),520)}await wait(260)}else{await fly(a,d,ucol(a))}}
+async function lunge(a,d,m){const e=el(a);try{SFX.cast(elOf(a,m),m.role);SFX.voice(a.c.id,'atk');AFX.cast(e,elOf(a,m))}catch(x){}poseU(a,m.k);if(m.ra=='melee'){if(e){e.classList.add('lunge'+vs(a));setTimeout(()=>e.classList.remove('lunge'+vs(a)),520)}await wait(260)}else{await fly(a,d,ucol(a))}}
 /* ===================== status effects ===================== */
 function giveFx(p,id,src){const d=fxDef(id);if(!d||!p.alive)return;
  if(d.cleanse){const n=p.fx.filter(e=>(fxDef(e.id)||{}).target=='foe').length;p.fx=p.fx.filter(e=>(fxDef(e.id)||{}).target!='foe');log(`${d.icon} ${un(p)} is cleansed${n?' of '+n:''}!`);pop(p,d.icon+' Cleanse',d.color)}
@@ -96,7 +96,7 @@ function addTrait(u){const t=u.c.form2&&u.c.form2.trait,d=t&&fxDef(t);if(!d)retu
 function hurt(a,d,dmg,m,fl){fl=fl||{};dmg=Math.max(1,Math.round(dmg));
  for(const x of ef(d)){if(x.e.sh>0&&dmg>0){const ab=Math.min(x.e.sh,dmg);x.e.sh-=ab;dmg-=ab;pop(d,'-'+ab+' 🛡','#4dd0e1');if(x.e.sh<=0)d.fx=d.fx.filter(f=>f!==x.e)}}
  const en=ef(d).find(x=>x.d.endure);if(en&&dmg>=d.hp&&d.hp>1){dmg=d.hp-1;d.fx=d.fx.filter(f=>f!==en.e);pop(d,en.d.icon+' Endure!',en.d.color);log(`${en.d.icon} ${un(d)} endures with 1 HP!`)}
- if(dmg>0){d.hp-=dmg;flash(d,'hit');poseU(d,'hit');pop(d,'-'+dmg,fl.crit?'#ffd54a':fl.weak?'#ffb300':'#fff',fl.crit?'crit':fl.weak?'big':'');ST.dmg[d.side^1]+=dmg}
+ if(dmg>0){d.hp-=dmg;try{const E=elOf(a,m);SFX.hit(E,{crit:fl.crit,weak:fl.weak,big:fl.weak});SFX.voice(d.c.id,'hurt');AFX.hit(el(d),E,{crit:fl.crit,big:fl.weak,melee:!!(m&&m.ra=='melee')})}catch(x){}flash(d,'hit');poseU(d,'hit');pop(d,'-'+dmg,fl.crit?'#ffd54a':fl.weak?'#ffb300':'#fff',fl.crit?'crit':fl.weak?'big':'');ST.dmg[d.side^1]+=dmg}
  if(a&&dmg>0){const gm=m&&m.role=='basic'?GAINS.basic:GAINS.skill;a.ult=Math.min(100,a.ult+gm*.5*fxMul(a,'ultm'));if(a.form==1)a.g=Math.min(100,a.g+8)}
  if(dmg>0){d.ult=Math.min(100,d.ult+(fl.weak?GAINS.weak:GAINS.hurt)*fxMul(d,'ultm'));if(d.form==1)d.g=Math.min(100,d.g+12);san(d,fl.weak?-8:-3)}
  if(a&&dmg>0){
@@ -104,7 +104,7 @@ function hurt(a,d,dmg,m,fl){fl=fl||{};dmg=Math.max(1,Math.round(dmg));
   const th=fxSum(d,'thorns');if(th&&m&&m.ra=='melee'){const t=Math.max(1,Math.round(dmg*th/100));a.hp-=t;pop(a,'🌵-'+t,'#7cb342');if(a.hp<=0)kill(a,d)}
   const ls=fxSum(a,'steal');if(ls){const h=Math.max(1,Math.round(dmg*ls/100));a.hp=Math.min(a.max,a.hp+h);pop(a,'+'+h,'#ff5252')}}
  if(d.hp<=0)kill(d,a);return dmg}
-function kill(u,by){if(!u.alive)return;u.alive=0;u.hp=0;u.fx=[];log(`${un(u)} is defeated!`);ST.ko[u.side]++;if(by&&by.alive)san(by,6);T[u.side].forEach(x=>{if(x.alive)san(x,-8)});relines(u.side);upd();layout()}
+function kill(u,by){if(!u.alive)return;try{SFX.ko();SFX.voice(u.c.id,'ko');AFX.dust(el(u))}catch(x){}u.alive=0;u.hp=0;u.fx=[];log(`${un(u)} is defeated!`);ST.ko[u.side]++;if(by&&by.alive)san(by,6);T[u.side].forEach(x=>{if(x.alive)san(x,-8)});relines(u.side);upd();layout()}
 function relines(s){const a=alive(s);if(a.length&&!a.some(x=>x.line=='f'))a.forEach(x=>x.line='f')}
 function sideDead(s){return!T[s].some(x=>x.alive)}
 /* ===================== real-time prompts (Expedition 33) ===================== */
@@ -138,6 +138,7 @@ async function useSkill(u,m,t,o){o=o||{};const res={weak:0,brk:0,kills:0,hit:0};
  if(m.role=='skill')SP[u.side]-=m.sp;if(m.role=='basic')SP[u.side]=Math.min(SPMAX,SP[u.side]+1);
  if(m.role=='ult')u.ult=0;if(m.role=='final')u.used[m.k]=1;
  say(m.n);log(`${un(u)} uses ${m.n}.`);upd();
+ if(m.role=='ult'||m.role=='final'){try{SFX.ult(elOf(u,m));AFX.tint(elOf(u,m),1100);if(!AUTO)await AFX.cutin(m.n,un(u).toUpperCase()+(m.role=='ult'?' · ULTIMATE':' · FINAL SKILL'),AFX.COL[elOf(u,m)]||ucol(u),stThumb(u))}catch(x){}}
  if(m.kind=='sup')return supSkill(u,m,t,res);
  let cm=1;
  if(t.stance=='clash'&&t.alive&&m.role!='ult'&&(m.sh||'single')=='single'){const r=await clash(u,m,t);if(!r.win){upd();return res}cm=r.left/m.coins}
@@ -157,7 +158,7 @@ async function useSkill(u,m,t,o){o=o||{};const res={weak:0,brk:0,kills:0,hit:0};
   if(df=='good'){pop(d,'DODGE','#69f0ae');poseU(d,'dodge');d.ult=Math.min(100,d.ult+8)}
   if(hr.crit){pop(d,'CRIT!','#ffd54a','crit');log('Critical hit!')}
   const fin=hurt(u,d,dm,m,{weak,crit:hr.crit});
-  if(weak){res.weak=1;san(u,6);if(d.guard>0&&!d.broken){d.guard=Math.max(0,d.guard-m.brk);if(d.guard<=0){d.broken=1;d.av+=2500;res.brk=1;pop(d,'💥 BREAK','#ff5252','big');log(`💥 ${un(d)}'s guard is BROKEN!`);ST.brk[u.side]++;san(u,8)}}if(d.alive)pop(d,'WEAK','#ffd54a');ST.weak[u.side]++}
+  if(weak){res.weak=1;san(u,6);if(d.guard>0&&!d.broken){d.guard=Math.max(0,d.guard-m.brk);if(d.guard<=0){d.broken=1;d.av+=2500;res.brk=1;try{SFX.brk();AFX.shatter(el(d));AFX.shake($('#fld'),9)}catch(x){}pop(d,'💥 BREAK','#ff5252','big');log(`💥 ${un(d)}'s guard is BROKEN!`);ST.brk[u.side]++;san(u,8)}}if(d.alive)pop(d,'WEAK','#ffd54a');ST.weak[u.side]++}
   else if(res2){san(u,-3);pop(d,'Resist','#90a4ae')}
   log(`${un(u)} hits ${un(d)} for ${fin}${weak?' (weakness!)':res2?' (resisted)':''}.`);
   if(!d.alive)res.kills++;else{applyFx(u,d,m,true)}
@@ -174,11 +175,11 @@ async function supSkill(u,m,t,res){poseU(u,m.k);await wait(300);const ts=m.tgt==
   (m.fx||[]).forEach(f=>{if(f&&RNG()<f.ch)giveFx(x,f.id,u.id)});flash(x,'hit');upd()}
  u.ult=Math.min(100,u.ult+14);if(u.form==1)u.g=Math.min(100,u.g+8);ST.sup=(ST.sup||0)+1;await wait(380);upd();return res}
 /* ===================== forms, All-Out Attack ===================== */
-function ascend(u){const r=u.hp/u.max;u.form=2;u.s=statsOf(u.c,2);u.max=Math.round(maxHp(statsOf(u.c,1))*hpMult(u.c));u.hp=Math.max(1,Math.round(r*u.max));u.g=0;addTrait(u);rebuildFig(u);say('ASCEND!');log(`${un(u)} TRANSFORMS!`)}
+function ascend(u){try{SFX.form();SFX.voice(u.c.id,'form');AFX.ring(el(u),'#ffd54a',1)}catch(x){}const r=u.hp/u.max;u.form=2;u.s=statsOf(u.c,2);u.max=Math.round(maxHp(statsOf(u.c,1))*hpMult(u.c));u.hp=Math.max(1,Math.round(r*u.max));u.g=0;addTrait(u);rebuildFig(u);say('ASCEND!');log(`${un(u)} TRANSFORMS!`)}
 function revertForm(u){const r=u.hp/u.max;u.fx=u.fx.filter(e=>!(fxDef(e.id)||{}).trait);u.form=1;u.s=statsOf(u.c,1);u.max=maxHp(u.s);u.hp=Math.max(1,Math.round(r*u.max));rebuildFig(u)}
 function rebuildFig(u){const e=el(u);if(!e)return;e.querySelector('.mir').innerHTML=figB(u.c,u.form);const im=e.querySelector('img');if(im)animImg(im,slotAnim(u.c,u.form,'stance'));upd()}
 const allBroken=s=>{const a=alive(s);return a.length>0&&a.every(x=>x.broken)};
-async function allOut(side){const ov=document.createElement('div');ov.className='ov';ov.style.background='#300a';ov.innerHTML='<div class="aoab">ALL-OUT ATTACK!</div>';document.body.appendChild(ov);log('💥 ALL-OUT ATTACK!');await wait(900);ov.remove();
+async function allOut(side){try{SFX.allout()}catch(x){}const ov=document.createElement('div');ov.className='ov';ov.style.background='#300a';ov.innerHTML='<div class="aoab">ALL-OUT ATTACK!</div>';document.body.appendChild(ov);log('💥 ALL-OUT ATTACK!');await wait(900);ov.remove();
  for(const u of alive(side)){const m=atkSk(u);for(const d of alive(1-side).slice()){const dm=Math.min(C.maxDmg,Math.round(totalDmg(u,d,m)*.95));flash(u,'lunge'+vs(u));poseU(u,m.k);hurt(u,d,dm,m,{weak:1});await wait(120)}await wait(160);upd()}
  alive(1-side).forEach(d=>{d.broken=0;d.guard=d.gm;poseU(d,'stance')});upd()}
 /* ===================== turn order (Honkai Star Rail) ===================== */
@@ -215,7 +216,7 @@ async function runTurn(u,ex){ex=ex||{};if(over||!u.alive)return;CUR=u;turnN++;if
  endTurn(u)}
 function endTurn(u,passed){const e=el(u);e&&e.classList.remove('act');if(!passed){if(!u.stun||1){u.av=10000/spdOf(u)}}else u.av=10000/spdOf(u);g_end()}
 const g_end=()=>{};
-async function getAct(u){const c=CT[u.side];if(c=='remote')return remoteAct(u);if(c=='human'){const a=await askHuman(u);if(PLAY=='online'&&a)NET.send({t:'act',a:ser(a,u)});return a}return aiAct(u)}
+async function getAct(u){const c=CT[u.side];if(c=='remote')return remoteAct(u);if(c=='human'){try{SFX.turn()}catch(x){}const a=await askHuman(u);if(PLAY=='online'&&a)NET.send({t:'act',a:ser(a,u)});return a}return aiAct(u)}
 async function doAct(u,a){
  if(a.t=='atk'){TN.act=0;const r=await useSkill(u,a.m,a.tg);post(u,r);if(r&&r.weak&&!TN.omUsed&&u.alive&&!over){TN.omUsed=1;TN.act=1;TN.om=1;say('ONE MORE!');log(`⚡ ONE MORE for ${un(u)}!`)}return r}
  if(a.t=='ultx'){const r=await useSkill(a.who,a.m,a.tg);post(a.who,r);return r}
@@ -283,13 +284,14 @@ function askHuman(u){return new Promise(resolve=>{let view='main';const s=u.side
  R()})}
 /* ===================== board rendering ===================== */
 function build(){$('#sel').hidden=true;$('#bt').hidden=false;
- $('#bt').innerHTML=`<div class="topb"><div class="tl" id="tl"></div><div class="spb" id="spb"></div><div class="tools">${PLAY=='online'?'<button id="emo">💬</button>':''}<button id="spd">${SPD}x</button><button id="qt">✕</button></div></div>
+ $('#bt').innerHTML=`<div class="topb"><div class="tl" id="tl"></div><div class="spb" id="spb"></div><div class="tools">${PLAY=='online'?'<button id="emo">💬</button>':''}<button id="snd">${SFX.on?'🔊':'🔇'}</button><button id="spd">${SPD}x</button><button id="qt">✕</button></div></div>
  <div class="field" id="fld"><div class="side s0" id="sd0"><div class="col" id="c0b"></div><div class="col" id="c0f"></div></div><div class="side s1" id="sd1"><div class="col" id="c1b"></div><div class="col" id="c1f"></div></div></div><div id="log"></div><div id="menu"></div>`;
  allU().forEach(u=>{const d=document.createElement('div');d.className='u s'+vs(u)+(u.side==ME?' me':'');d.id='u'+u.id;d.style.setProperty('--c',ucol(u));
   d.innerHTML=`<span class="stc"></span><div class="nm">${un(u)}</div><div class="ufig ${u.c.pack?'pk':u.c.custom?'cu':''}"><div class="mir">${figB(u.c,1)}</div></div><div class="bars"><div class="hp"><i></i><i class="sh"></i></div><div class="ub"><i></i></div><div class="gd"></div></div><div class="sts"></div>`;
   $('#c'+vs(u)+(u.line=='f'?'f':'b')).appendChild(d);const im=d.querySelector('img');if(im)animImg(im,slotAnim(u.c,1,'stance'))});
  allU().forEach(u=>{const e=el(u);if(e)e.addEventListener('click',()=>{if(!e.classList.contains('tg')&&!busy)inspect(u)})});
  if($('#emo'))$('#emo').onclick=emoPanel;
+ $('#snd').onclick=e=>{SFX.toggle();e.target.textContent=SFX.on?'🔊':'🔇'};
  $('#spd').onclick=()=>{SPD=SPD==1?2:SPD==2?3:1;store.set('arena_spd',SPD);$('#spd').textContent=SPD+'x'};
  $('#qt').onclick=()=>{if(confirm('Leave this battle? It counts as a loss.')){if(!over){over=1;finish(1,1)}else location.href='arena.html'}};
  layout();upd()}
@@ -312,7 +314,7 @@ function inspect(u){const w=weakness(tys(u)),chip=t=>`<span class="tchip" style=
  <div><b>Skills</b> ${skills(u).map(m=>`<div style="font-size:12px">${m.role=='ult'?'⚡':m.role=='final'?'☠':m.kind=='sup'?'✚':'●'} ${m.n} <small style="color:${TCOL[m.u]||'#888'}">${m.u||''}</small></div>`).join('')}</div><button class="btn alt" id="inx">Close</button></div>`;
  document.body.appendChild(ov);ov.onclick=e=>{if(e.target==ov||e.target.id=='inx')ov.remove()}}
 /* ===================== result ===================== */
-async function finish(loser,quit,dc){const w=1-loser,won=PLAY=='local'?w==0:w==ME,mi=PLAY=='local'?0:ME;
+async function finish(loser,quit,dc){const w=1-loser,won=PLAY=='local'?w==0:w==ME,mi=PLAY=='local'?0:ME;try{won?SFX.win():SFX.lose()}catch(x){}
  try{if(PLAY!='local')trackUse(T[mi].map(u=>u.c),won)}catch(e){}
  try{if(PLAY=='cpu'){const o={name:'CPU · '+({easy:'Easy',normal:'Normal',hard:'Hard',adaptive:'Adaptive'}[LV]),pfp:{k:'emoji',v:'🤖'},bg:{k:'grad',v:1},card:'#1e88e5'};profMatch(won?'win':'loss',{kind:'cpu',lvl:LV,mode:'clash',opp:o,me:un(T[0][0]),foe:un(T[1][0]),sur:quit?1:0})}
   else if(PLAY=='online'&&PEER){profMatch(won?'win':'loss',{kind:'online',mode:'clash',opp:PEER,me:un(T[ME][0]),foe:un(T[1-ME][0]),sur:dc?1:0})}}catch(e){}

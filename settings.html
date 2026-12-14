@@ -1,9 +1,16 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Settings</title><link rel="stylesheet" href="base.css?v=39"></head><body>
-<h2 style="font-size:32px">Settings</h2>
-<button class="btn alt" id="mu"></button>
-<label style="font-size:15px">Music volume <input type="range" id="vol" min="0" max="1" step=".05"></label>
-<button class="btn alt" id="ps"></button><button class="btn alt" id="gl"></button>
-<button class="btn alt" id="bg">🖼 Import menu background</button><input type="file" id="f" accept="image/*" hidden>
-<button class="btn alt" id="rb">Reset menu background</button>
-<a class="btn" href="index.html">Back</a>
-<script src="config.js?v=39"></script><script src="settings.js?v=39"></script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Settings</title><link rel="stylesheet" href="base.css?v=41"><link rel="stylesheet" href="ui.css?v=41"></head><body class="page">
+<main class="wrap"><h1 class="ptitle">⚙️ Settings</h1>
+<section class="panel"><h3>Sound</h3>
+<label class="row"><span><b>Sound effects</b><small>Hits, skills, voices and menu clicks</small></span><input type="checkbox" class="sw" id="se"></label>
+<label class="row col"><span><b>Effects volume</b></span><input type="range" id="sv" min="0" max="1" step=".05"></label>
+<label class="row"><span><b>Menu music</b><small>Plays on the title screen</small></span><input type="checkbox" class="sw" id="mu"></label>
+<label class="row col"><span><b>Music volume</b></span><input type="range" id="vol" min="0" max="1" step=".05"></label>
+<button class="btn alt small" id="test">▶ Test sound</button></section>
+<section class="panel"><h3>Gameplay</h3>
+<label class="row"><span><b>Pass-phone screen</b><small>Hides the board between turns in local 2P</small></span><input type="checkbox" class="sw" id="ps"></label></section>
+<section class="panel"><h3>Look</h3>
+<label class="row"><span><b>Title animation</b><small>Glow on the main menu</small></span><input type="checkbox" class="sw" id="gl"></label>
+<button class="btn alt small" id="bg">🖼 Import menu background</button><input type="file" id="f" accept="image/*" hidden>
+<button class="btn alt small" id="rb">Reset menu background</button></section>
+<a class="btn" href="index.html">Back</a></main>
+<script>window.SFX_NOFLOAT=1</script><script src="config.js?v=41"></script><script src="sfx.js?v=41"></script><script src="settings.js?v=41"></script></body></html>
