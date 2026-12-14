@@ -29,3 +29,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fig.red .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .22s infinite alternate}@keyframes flick{to{transform:scaleY(1.12);opacity:.8}}
 .fig.blue .crystal{animation:crys 1.6s ease-in-out infinite}@keyframes crys{50%{opacity:.5}}
 .tchip{display:inline-block;color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:3px;text-transform:uppercase;text-shadow:0 1px 1px #0008}
+.rmbox{background:linear-gradient(135deg,#143a52,#0a1630);border:2px solid #35e0ff;border-radius:12px;padding:10px;text-align:center;font-size:13px;margin-bottom:8px}.rmbox:empty{display:none}.rmbox b{display:block;font-size:40px;letter-spacing:8px;color:#ffd54a;font-family:monospace}

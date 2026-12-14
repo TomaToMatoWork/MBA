@@ -38,5 +38,12 @@ service cloud.firestore {
                     && !blockedBy(request.resource.data.to, request.auth.uid);
       allow read, update, delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
+
+    // Clash Arena short room codes: carry the WebRTC offer/answer for a 5-letter code.
+    match /rooms/{id} {
+      allow create: if signed() && request.resource.data.host == request.auth.uid;
+      allow read, update: if signed();
+      allow delete: if signed();
+    }
   }
 }
