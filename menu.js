@@ -1,9 +1,9 @@
 const $=s=>document.querySelector(s);
-const B=[['Start','arena.html',1124,304,70,40,993,251],['Characters','characters.html',1236,260,86,53,1181,210],['Settings','settings.html',1112,384,71,64,980,317],['FAQ','faq.html',1228,328,83,50,1171,264],['Quit','quit.html',1040,332,71,69,987,279],['Custom','custom.html',1308,264,86,56,1179,212]];
-const mk=(b,i,x)=>`<a class="b${x||''}" href="${b[1]}" data-n="${b[0]}" style="width:${b[2]/13}%;--l:${b[4]/b[2]*100}%;--t:${b[5]/b[3]*100}%;--r:${(b[2]-b[6])/b[2]*100}%;--bt:${(b[3]-b[7])/b[3]*100}%"><img alt="" src="${A('ui/button_'+(i+1))}" onerror="this.parentNode.classList.add('nofx');this.remove()"><span>${b[0]}</span></a>`;
-$('#t').textContent=CONFIG.title;
-$('#nav').innerHTML=B.slice(0,5).map((b,i)=>mk(b,i)).join('');
-$('#cu').innerHTML=mk(B[5],5,' cust');
+const TILES=[['Characters','characters.html','🎭','Roster and stats'],['Custom','custom.html','🛠️','Build fighters'],['Friends','friends.html','👥','Add and challenge'],['Profile','profile.html','👤','Banner and records'],['Settings','settings.html','⚙️','Sound and look'],['FAQ','faq.html','📖','Learn the game']];
+$('#t').innerHTML='<small>MULTIVERSAL</small>Battle Arena';
+$('#nav').innerHTML=`<a class="play" data-n="Start" href="arena.html"><i>⚔️</i><span><b>Play</b><small>Clash Arena, classic duels and online</small></span><em>▶</em></a>
+<div class="mg">${TILES.map(t=>`<a class="mt" data-n="${t[0]}" href="${t[1]}"><i>${t[2]}</i><b>${t[0]}</b><small>${t[3]}</small></a>`).join('')}</div>
+<a class="qt" data-n="Quit" href="quit.html">Quit</a>`;
 if(!store.get('glow',true))document.body.classList.add('noanim');
 const bg=store.get('menubg',null)||A('bg/menu_bg');
 document.body.style.backgroundImage=`linear-gradient(#0005,#000b),url("${bg}")`;
