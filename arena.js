@@ -18,7 +18,7 @@ const scl=(c,f,k)=>(c.scales&&c.scales[(f==2?'f2_':'')+k])||c.scale||1;
 const cwT=(c,f,k)=>`transform-origin:50% 100%;transform:scale(${scl(c,f,k)})${c.flip?' scaleX(-1)':''}`;
 const figB=(c,f)=>c.custom?`<div class="cw" style="${cwT(c,f,'stance')}"><img class="fig custom${c.pack?' pk':' cu'}${f==2?' f2':''}" src="${spr(c,f,'stance')}" alt=""></div>`:fig(c,f);
 /* ---- state ---- */
-const FORCE={};let ROS=[],T=[[],[]],SP=[3,3],IT=[{potion:2,drink:2},{potion:2,drink:2}],CT=['human','ai'],TN={},over=0,turnN=0,ST={},logs=[],busy=0;
+let IT0=null;const FORCE={};let ROS=[],T=[[],[]],SP=[3,3],IT=[{potion:2,drink:2},{potion:2,drink:2}],CT=['human','ai'],TN={},over=0,turnN=0,ST={},logs=[],busy=0;
 let LV=store.get('arena_lv','normal'),TPM=store.get('arena_tp','on'),SIZE=+store.get('arena_size',3)||3,PICK=[];
 const allU=()=>T[0].concat(T[1]),alive=s=>T[s].filter(x=>x.alive),uById=id=>allU().find(x=>x.id==id);
 const un=u=>u.form==2&&u.c.form2?u.c.form2.name:u.c.name,ucol=u=>u.form==2&&u.c.form2?u.c.form2.color:u.c.color,tys=u=>u.c.types||['normal'];
@@ -229,6 +229,9 @@ async function doAct(u,a){
   else if(a.k=='focus'){SP[s]=Math.min(SPMAX,SP[s]+1);san(u,10);pop(u,'+1 SP','#35e0ff');log(`${un(u)} focuses: +1 SP, +sanity.`)}
   else if(a.k=='ascend'){ascend(u);await wait(700)}
   else if(a.k=='potion'){IT[s].potion--;const h=Math.round(u.max*.35);u.hp=Math.min(u.max,u.hp+h);pop(u,'+'+h,'#69f0ae');log(`${un(u)} heals ${h} HP.`)}
+  else if(a.k=='elixir'){IT[s].elixir--;const h=Math.round(u.max*.7);u.hp=Math.min(u.max,u.hp+h);const n=u.fx.filter(e=>(fxDef(e.id)||{}).target=='foe').length;u.fx=u.fx.filter(e=>(fxDef(e.id)||{}).target!='foe');pop(u,'+'+h,'#69f0ae');log(`${un(u)} drinks an elixir (+${h} HP${n?', cleansed':''}).`)}
+  else if(a.k=='charm'){IT[s].charm--;u.sh=(u.sh||0)+Math.round(u.max*.25);pop(u,'🛡 Barrier','#4dd0e1');log(`${un(u)} activates an Aegis Charm.`)}
+  else if(a.k=='cell'){IT[s].cell--;SP[s]=Math.min(SPMAX,SP[s]+2);pop(u,'+2 SP','#35e0ff');log(`${un(u)} uses a Spirit Cell: +2 SP.`)}
   else if(a.k=='drink'){IT[s].drink--;u.ult=Math.min(100,u.ult+40);san(u,10);pop(u,'+40% ULT','#ffd54a');log(`${un(u)} drinks an energy tonic.`)}
   upd();await wait(250);return}}
 function post(u,r){checkEnd();upd()}
@@ -276,7 +279,7 @@ function askHuman(u){return new Promise(resolve=>{let view='main';const s=u.side
    M.querySelectorAll('[data-ux]').forEach(b=>b.onclick=async()=>{const who=uById(+b.dataset.ux),m=skills(who).find(q=>q.role=='ult'),t=await pickTarget(who,m);if(!t)return R();M.innerHTML='';resolve({t:'ultx',who,m,tg:t})});
    $('#en').onclick=()=>{M.innerHTML='';resolve({t:'end'})};$('#bn').onclick=()=>{view='bonus';R()};$('#mv').onclick=()=>{view='move';R()};
    if($('#bp'))$('#bp').onclick=()=>{view='baton';R()};if($('#aoa'))$('#aoa').onclick=()=>{M.innerHTML='';resolve({t:'aoa'})}}
-  else if(view=='bonus'){const o=[['brace','🛡 Brace','Take less damage and get harder to hit until your next turn',1],['clash','⚔️ Clash stance','The next single-target attack on you becomes a coin clash',1],['focus','🎯 Focus','+1 Skill Point and +10 sanity',SP[s]<SPMAX],['ascend','🌟 Ascend (Form 2)','Transform now',u.g>=100&&u.form==1&&!!u.c.form2],['potion','🧪 Potion ('+IT[s].potion+')','Heal 35% HP',IT[s].potion>0&&u.hp<u.max],['drink','⚡ Tonic ('+IT[s].drink+')','+40% ultimate charge',IT[s].drink>0]];
+  else if(view=='bonus'){const o=[['brace','🛡 Brace','Take less damage and get harder to hit until your next turn',1],['clash','⚔️ Clash stance','The next single-target attack on you becomes a coin clash',1],['focus','🎯 Focus','+1 Skill Point and +10 sanity',SP[s]<SPMAX],['ascend','🌟 Ascend (Form 2)','Transform now',u.g>=100&&u.form==1&&!!u.c.form2],['potion','🧪 Potion ('+IT[s].potion+')','Heal 35% HP',IT[s].potion>0&&u.hp<u.max],['drink','⚡ Tonic ('+IT[s].drink+')','+40% ultimate charge',IT[s].drink>0],['elixir','💊 Elixir ('+(IT[s].elixir||0)+')','Heal 70% HP and cleanse',(IT[s].elixir||0)>0&&u.hp<u.max],['charm','🛡 Aegis Charm ('+(IT[s].charm||0)+')','Barrier worth 25% max HP',(IT[s].charm||0)>0],['cell','🔋 Spirit Cell ('+(IT[s].cell||0)+')','+2 Skill Points',(IT[s].cell||0)>0&&SP[s]<SPMAX]];
    M.innerHTML=hd+`<div class="sk">${o.map(([k,n,d,ok])=>`<button class="skb" data-k="${k}" ${ok?'':'disabled'}><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="row2"><button id="bk">◂ Back</button></div>`;
    M.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M.innerHTML='';resolve({t:'bonus',k:b.dataset.k})});$('#bk').onclick=()=>{view='main';R()}}
   else{const mate=alive(s).filter(x=>x!=u);M.innerHTML=hd+`<div class="hint2">${view=='move'?'Swap lines with which ally? (melee skills need the front line)':'Pass the extra turn to which ally? They deal +25% damage.'}</div><div class="sk">${mate.map(x=>`<button class="skb" data-w="${x.id}"><b>${un(x)}</b><small>${x.line=='f'?'Front':'Back'} · ${Math.round(x.hp)}/${x.max} HP</small></button>`).join('')}</div><div class="row2"><button id="bk">◂ Back</button></div>`;
@@ -319,17 +322,19 @@ async function finish(loser,quit,dc){const w=1-loser,won=PLAY=='local'?w==0:w==M
  try{if(PLAY=='cpu'){const o={name:'CPU · '+({easy:'Easy',normal:'Normal',hard:'Hard',adaptive:'Adaptive'}[LV]),pfp:{k:'emoji',v:'🤖'},bg:{k:'grad',v:1},card:'#1e88e5'};profMatch(won?'win':'loss',{kind:'cpu',lvl:LV,mode:'clash',opp:o,me:un(T[0][0]),foe:un(T[1][0]),sur:quit?1:0})}
   else if(PLAY=='online'&&PEER){profMatch(won?'win':'loss',{kind:'online',mode:'clash',opp:PEER,me:un(T[ME][0]),foe:un(T[1-ME][0]),sur:dc?1:0})}}catch(e){}
  $('#menu').innerHTML='';
+ let RW=null;try{if(IT0&&PLAY!='local'){for(const k in IT0){const used=(IT0[k]||0)-(IT[mi][k]||0),extra=Math.max(0,used-({potion:1,drink:1}[k]||0));if(extra>0)ECO.consume(k,extra);if(used>0)ECO.track('item',used)}}if(!AUTO)RW=ECO.reward({won,mode:'clash',lvl:PLAY=='cpu'?LV:null,online:PLAY=='online',local:PLAY=='local'||quit&&!won&&0})}catch(e){}
+ const rwH=RW&&(RW.gold||RW.gems||RW.ticket)?`<div class="rw">${RW.gold?`<span>🪙 +${RW.gold}</span>`:''}${RW.gems?`<span>💎 +${RW.gems}</span>`:''}${RW.ticket?`<span>🎫 +${RW.ticket}</span>`:''}${RW.notes.map(n=>`<small>${n}</small>`).join('')}</div>`:'';
  const ttl=PLAY=='local'?`🏆 PLAYER ${w+1} WINS`:won?'🏆 VICTORY':'💀 DEFEAT';
- const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="res"><h2>${ttl}</h2>${dc?'<small>The other player left the match.</small>':''}<div class="st"><span>Turns: ${turnN}</span><span>Weakness hits: ${ST.weak[mi]}</span><span>Guard breaks: ${ST.brk[mi]}</span><span>Parries: ${ST.parry[mi]}</span><span>Clashes won: ${ST.clashW[mi]}/${ST.clash}</span><span>Damage dealt: ${ST.dmg[mi]}</span><span>Heals/buffs: ${ST.sup||0}</span></div>${dc?'':'<button class="btn" id="rm">Rematch</button>'}<a class="btn alt" href="arena.html">Back to hub</a><a class="btn alt" href="index.html">Main menu</a></div>`;
+ const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="res"><h2>${ttl}</h2>${dc?'<small>The other player left the match.</small>':''}<div class="st"><span>Turns: ${turnN}</span><span>Weakness hits: ${ST.weak[mi]}</span><span>Guard breaks: ${ST.brk[mi]}</span><span>Parries: ${ST.parry[mi]}</span><span>Clashes won: ${ST.clashW[mi]}/${ST.clash}</span><span>Damage dealt: ${ST.dmg[mi]}</span><span>Heals/buffs: ${ST.sup||0}</span></div>${rwH}${dc?'':'<button class="btn" id="rm">Rematch</button>'}<a class="btn alt" href="arena.html">Back to hub</a><a class="btn alt" href="index.html">Main menu</a></div>`;
  document.body.appendChild(ov);const rm=$('#rm');if(rm)rm.onclick=()=>{if(PLAY=='online')return onlineRematch();ov.remove();if(PLAY=='cpu')startFight(PICK.map(i=>ROS[i]));else launch(LAST)}}
 /* ===================== team builder ===================== */
 let LAST=null;
-async function startFight(mine){const foes=FORCE.foe?FORCE.foe.map(id=>ROS.find(c=>c.id==id)).filter(Boolean):pickFoes(mine);return launch([mine,foes])}
+async function startFight(mine){if(PLAY=='cpu'&&!AUTO)mine=mine.map(c=>({...c,_star:ECO.bonus(c.id)}));const foes=FORCE.foe?FORCE.foe.map(id=>ROS.find(c=>c.id==id)).filter(Boolean):pickFoes(mine);return launch([mine,foes])}
 async function launch(teams){LAST=teams;const[mine,foes]=teams;
  $('#sel').hidden=false;$('#sel').insertAdjacentHTML('beforeend','<div class="ov"><b>Loading fighters…</b></div>');await wait0(30);
  for(const c of mine.concat(foes))if(c.pack&&!c._full){packFull(c);await wait0(10)}
  document.querySelectorAll('.ov').forEach(x=>x.remove());
- T=[mine.map((c,i)=>withPassive(mkU(c,0,i,mine.length))),foes.map((c,i)=>withPassive(mkU(c,1,i,foes.length)))];SP=[3,3];IT=[{potion:2,drink:2},{potion:2,drink:2}];
+ T=[mine.map((c,i)=>withPassive(mkU(c,0,i,mine.length))),foes.map((c,i)=>withPassive(mkU(c,1,i,foes.length)))];SP=[3,3];IT=[{potion:2,drink:2},{potion:2,drink:2}];IT0=null;if(PLAY!='local'&&!AUTO){IT[ME]=ECO.loadout();IT0={...IT[ME]}}
  CT=PLAY=='local'?['human','human']:PLAY=='online'?(ME==0?['human','remote']:['remote','human']):['human','ai'];if(AUTO)CT=['ai','ai'];
  over=0;turnN=0;logs=[];CUR=null;ST={weak:[0,0],brk:[0,0],parry:[0,0],clash:0,clashW:[0,0],dmg:[0,0],ko:[0,0],sup:0};allU().forEach(u=>u.av=10000/spdOf(u)*(.7+RNG()*.3));
  build();$('#fld').classList.toggle('fl',false);log('Battle start! Break their guard with weaknesses.');await wait(500);loop()}
@@ -360,6 +365,6 @@ function drawHub(){$('#bt').hidden=true;const s=$('#sel');s.hidden=false;PLAY='c
  <div class="hc comp"><b>🏆 Competitive</b><span>Clash Arena combat</span><small>Party battles with a turn-order timeline, weakness breaks, One More and Baton Pass, parry timing, coin clashes, sanity, d20 rolls and support skills.</small>
   <button class="btn" data-m="cpu">⚔ vs CPU</button><button class="btn alt" data-m="local">👥 Local 2 players</button><button class="btn alt" data-m="host">🌐 Create online room</button><button class="btn alt" data-m="join">🔗 Join online room</button><a class="chp" href="faq.html">📖 How Clash Arena works</a></div></div>`;
  s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m=='cpu'){PLAY='cpu';drawSel()}else if(m=='local'){PLAY='local';drawSel()}else if(m=='host')onlineHost();else onlineJoin()})}
-allChars().then(r=>{ROS=r.map(migrateChar);ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});
+allChars().then(r=>{ROS=r.map(migrateChar).filter(c=>!c.gacha||ECO.owns(c.id));ROS.forEach(c=>{const t=c.form2&&c.form2.traitDef;if(t&&!fxDef(t.id))FXEXTRA.push({cat:'Custom',...t})});
  if(AUTO){PICK=[0,1,2].map(i=>i%ROS.length);SIZE=+QS.get('n')||3;LV=QS.get('lv')||'normal';PICK=Array.from({length:SIZE},(_,i)=>i%ROS.length);if(QS.get('team')){PICK=QS.get('team').split(',').map(id=>ROS.findIndex(c=>c.id==id)).filter(i=>i>=0);FORCE.foe=(QS.get('foe')||'').split(',').filter(Boolean);SIZE=PICK.length}if(QS.get('rand'))PICK=ROS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,SIZE);startFight(PICK.map(i=>ROS[i]))}else{const q=QS.get('challenge'),ac=QS.get('accept');if(ac){const w=()=>CLOUD.init().then(()=>setTimeout(()=>window.acceptInvite(ac),400));w()}else if(q){const f=getFr().find(x=>x.u==q);if(f){CLOUD.init().then(()=>setTimeout(()=>onlineHost(f),300))}else drawHub()}else drawHub()}});
 window.ARENA={get T(){return T},get SP(){return SP},get over(){return over},get ST(){return ST},get turnN(){return turnN}};

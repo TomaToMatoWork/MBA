@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const TILES=[['Characters','characters.html','🎭','Roster and stats'],['Custom','custom.html','🛠️','Build fighters'],['Friends','friends.html','👥','Add and challenge'],['Profile','profile.html','👤','Banner and records'],['Settings','settings.html','⚙️','Sound and look'],['FAQ','faq.html','📖','Learn the game']];
+const TILES=[['Shop','shop.html','🛒','Items and daily deals'],['Resonance','shop.html#gacha','🌀','Soul gacha banners'],['Characters','characters.html','🎭','Roster and stats'],['Custom','custom.html','🛠️','Build fighters'],['Friends','friends.html','👥','Add and challenge'],['Profile','profile.html','👤','Banner and records'],['Settings','settings.html','⚙️','Sound and look'],['FAQ','faq.html','📖','Learn the game']];
 $('#t').innerHTML='<small>MULTIVERSAL</small>Battle Arena';
 $('#nav').innerHTML=`<a class="play" data-n="Start" href="arena.html"><i>⚔️</i><span><b>Play</b><small>Clash Arena, classic duels and online</small></span><em>▶</em></a>
 <div class="mg">${TILES.map(t=>`<a class="mt" data-n="${t[0]}" href="${t[1]}"><i>${t[2]}</i><b>${t[0]}</b><small>${t[3]}</small></a>`).join('')}</div>

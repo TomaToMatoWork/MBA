@@ -44,7 +44,7 @@ const idb={open:()=>new Promise((r,j)=>{const q=indexedDB.open('mba',1);q.onupgr
 const allChars=async()=>{const pk=typeof packChars=='function'?await packChars():[],ids=new Set(pk.map(x=>x.id));return CONFIG.roster.filter(r=>!ids.has(r.id)).concat(pk,await idb.all())};
 /* Pokemon-style nature: +10% to one stat, -10% to another (never HP) */
 const natMod=(s,n)=>{if(n&&n.up&&n.dn&&n.up!=n.dn&&s[n.up]!=null&&s[n.dn]!=null){s[n.up]=Math.round(s[n.up]*1.1);s[n.dn]=Math.round(s[n.dn]*.9)}return s};
-const statsOf=(c,f)=>{const s=natMod({...c.stats},c.nature);if(f==2){const m=(c.form2&&c.form2.mult)||CONFIG.customForm;for(const k in s)if(k!='hp')s[k]=Math.round(s[k]*(m[k]??1))}return s};
+const statsOf=(c,f)=>{const s=natMod({...c.stats},c.nature);if(f==2){const m=(c.form2&&c.form2.mult)||CONFIG.customForm;for(const k in s)if(k!='hp')s[k]=Math.round(s[k]*(m[k]??1))}if(c._star>1)for(const k in s)s[k]=Math.round(s[k]*c._star);return s};
 const hpMult=c=>((c.form2&&c.form2.mult)||CONFIG.customForm).hp??1;
 const maxHp=s=>s.hp*4+60;
 function pickBg(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);store.set('menubg',c.toDataURL('image/jpeg',.8));cb&&cb()};i.src=r.result};r.readAsDataURL(file)}
