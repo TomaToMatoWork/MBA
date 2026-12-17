@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s);let PR=getProf(),TAB='emoji',FIGS=[];
+const $=s=>document.querySelector(s);let PR=getProf(),TAB='pic',FIGS=[];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MODEN={duel:'Duel',p3:'Party Battle',p6:'Grand Party',draft:'Random Draft'},LVN={easy:'Easy',normal:'Normal',hard:'Hard',adaptive:'Adaptive'};
 const save=()=>saveProf(PR);
@@ -7,11 +7,7 @@ function draw(){const r=pRec(PR);
  $('#pg').innerHTML=`<h2 style="text-align:center;font-size:30px">👤 My Profile</h2>
  <div class="pcard" style="--pc:${PR.card};background:linear-gradient(#0000,#000a),${pbnCss(PR.banner)}">${pfpHTML(PR,76)}<div class="pn"><b>${esc(PR.name)}</b><em>${esc(PR.tag||'Ready to battle!')}</em></div><div class="rec"><b>${r.pct}%</b><small>${r.w}W · ${r.l}L</small></div></div>
  <div class="box"><h3>Name</h3><div class="row2"><label>Display name<input type="text" id="nm" maxlength="14" value="${esc(PR.name)}"></label><label>Tagline (shown on the VS screen)<input type="text" id="tg" maxlength="28" value="${esc(PR.tag)}" placeholder="e.g. Never backs down"></label></div></div>
- <div class="box"><h3>Profile picture</h3><div class="tabs">${[['emoji','😀 Icons'],['fig','⚔ Fighters'],['up','📁 Upload']].map(([k,l])=>`<button class="chip${TAB==k?' on':''}" data-t="${k}">${l}</button>`).join('')}</div>
- <div class="grid" id="pp">${TAB=='emoji'?PEMO.map(e=>`<button class="opt${PR.pfp.k=='emoji'&&PR.pfp.v==e?' on':''}" data-e="${e}">${pfpHTML({pfp:{k:'emoji',v:e},bg:PR.bg},48)}</button>`).join(''):TAB=='fig'?(FIGS.length?FIGS.map((f,i)=>`<button class="opt${PR.pfp.v==f.u?' on':''}" data-f="${i}" title="${esc(f.n)}">${pfpHTML({pfp:{k:'img',v:f.u},bg:PR.bg},56)}</button>`).join(''):'<small>Loading fighters…</small>'):`<label class="btn alt" style="cursor:pointer">📁 Choose a picture<input type="file" accept="image/*" id="pu" hidden></label>`}</div></div>
- <div class="box"><h3>Picture background</h3><div class="grid">${PBG.map(([n,c],i)=>`<button class="sw${PR.bg.k=='grad'&&PR.bg.v==i?' on':''}" data-g="${i}" title="${n}" style="background:${c}"></button>`).join('')}<label class="sw${PR.bg.k=='color'?' on':''}" style="background:${PR.bg.k=='color'?PR.bg.v:'#444'};display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer">Color<input type="color" id="pc" value="${PR.bg.k=='color'?PR.bg.v:'#336699'}" hidden></label><label class="sw${PR.bg.k=='img'?' on':''}" style="background:#333;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;overflow:hidden">Image<input type="file" accept="image/*" id="pb" hidden></label></div></div>
- <div class="box"><h3>Banner</h3><small>Shown behind your profile card and in the side menu.</small><div class="grid">${PBN.map(([n,c],i)=>`<button class="sw wide${PR.banner.k=='grad'&&PR.banner.v==i?' on':''}" data-bn="${i}" title="${n}" style="background:${c}"></button>`).join('')}<label class="sw wide${PR.banner.k=='color'?' on':''}" style="background:${PR.banner.k=='color'?PR.banner.v:'#444'};display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer">Colour<input type="color" id="bc" value="${PR.banner.k=='color'?PR.banner.v:'#336699'}" hidden></label><label class="sw wide${PR.banner.k=='img'?' on':''}" style="background:#333;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer">Image<input type="file" accept="image/*" id="bi" hidden></label></div></div>
- <div class="box"><h3>Match card colour</h3><small>Colours your name plate in battle and your side of the VS screen.</small><div class="grid">${PCARD.map(c=>`<button class="sw${PR.card==c?' on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+ <div class="box apr"><h3>Look &amp; style</h3><small>Your picture, background, banner and card colour. Every part has a Reset button.</small><div class="aps" style="margin-top:8px">${APR.T.map(([k,l])=>`<button data-at="${k}" class="${TAB==k?'on':''}">${l}</button>`).join('')}</div><div id="apb">${APR.html(PR,TAB,FIGS)}</div></div>
  <div class="box"><h3>My matches</h3><small>Defaults used the next time you press Start.</small><div class="row2"><label>Opponent<select id="mp">${[['local','👥 Local (2 players)'],['cpu','🤖 vs CPU'],['online','🌐 Online']].map(([v,l])=>`<option value="${v}"${PR.prefs.play==v?' selected':''}>${l}</option>`).join('')}</select></label><label>CPU level<select id="ml">${Object.entries(LVN).map(([v,l])=>`<option value="${v}"${PR.prefs.lvl==v?' selected':''}>${l}</option>`).join('')}</select></label>
  <label>Game mode<select id="mm">${Object.entries(MODEN).map(([v,l])=>`<option value="${v}"${PR.prefs.mode==v?' selected':''}>${l}</option>`).join('')}</select></label><label>Arena<select id="ms"><option value="rot">Random each round</option>${STAGES.map((s,i)=>`<option value="${i}"${PR.prefs.stage==i?' selected':''}>${s.ic} ${s.n}</option>`).join('')}</select></label></div>
  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mf" ${PR.prefs.field?'checked':''}> ⚡ Arena element buffs</label></div>
@@ -24,26 +20,19 @@ function draw(){const r=pRec(PR);
  bind();skinBox()}
 function bind(){const q=s=>document.querySelector(s);
  q('#nm').oninput=e=>{PR.name=e.target.value.trim()||'Player';save();q('.pcard .pn b').textContent=PR.name};q('#tg').oninput=e=>{PR.tag=e.target.value;save();q('.pcard .pn em').textContent=PR.tag||'Ready to battle!'};
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{PR.pfp={k:'emoji',v:b.dataset.e};save();draw()});
- document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{PR.pfp={k:'img',v:FIGS[+b.dataset.f].u};save();draw()});
- const pu=q('#pu');if(pu)pu.onchange=e=>{if(e.target.files[0])pfpImage(e.target.files[0],128,u=>{PR.pfp={k:'img',v:u};save();draw()})};
- document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{PR.bg={k:'grad',v:+b.dataset.g};save();draw()});
- q('#pc').onchange=e=>{PR.bg={k:'color',v:e.target.value};save();draw()};q('#pb').onchange=e=>{if(e.target.files[0])pfpImage(e.target.files[0],160,u=>{PR.bg={k:'img',v:u};save();draw()})};
- document.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{PR.banner={k:'grad',v:+b.dataset.bn};save();draw()});q('#bc').onchange=e=>{PR.banner={k:'color',v:e.target.value};save();draw()};q('#bi').onchange=e=>{if(e.target.files[0])bannerImage(e.target.files[0],u=>{PR.banner={k:'img',v:u};save();draw()})};
- document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{PR.card=b.dataset.c;save();draw()});
+ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{TAB=b.dataset.at;draw()});APR.bind(document.getElementById('apb'),PR,save,draw,FIGS);
  [['#mp','play'],['#ml','lvl'],['#mm','mode'],['#ms','stage']].forEach(([s,k])=>q(s).onchange=e=>{PR.prefs[k]=e.target.value;save()});q('#mf').onchange=e=>{PR.prefs.field=e.target.checked?1:0;save()};
  q('#pa').onclick=()=>acctModal('acct');q('#pb').onclick=()=>acctModal('save');
  q('#clr').onclick=()=>{if(confirm('Reset wins, losses and history?')){PR.w=PR.l=PR.streak=PR.best=0;PR.hist=[];save();draw()}}}
 draw();
-allChars().then(async r=>{const L=[];for(const c of r){const u=await portrait(c);if(u)L.push({n:c.name,u})}FIGS=L;if(TAB=='fig')draw()});
+allChars().then(async r=>{const L=[];for(const c of r){const u=await portrait(c);if(u)L.push({n:c.name,u})}FIGS=L;if(TAB=='pic')draw()});
 
 /* ---- collection + skin showcase (tap owned skins to show up to 3 on your card) ---- */
 async function skinBox(){const el=$('#skb');if(!el||typeof allChars!='function')return;
  const all=await allChars(),base=all.filter(c=>c.pack&&!c.skinOf),sk=all.filter(c=>c.skinOf),own=sk.filter(c=>ECO.owns(c.id));
  PR.show=(PR.show||[]).filter(id=>own.some(c=>c.id==id));
  const RC={UR:'#ff5ec4',SSR:'#ffc233',SR:'#b06bff'},img=c=>{packFull(c);return(c.sprites&&c.sprites.stance)||''};
- el.innerHTML=`<h3>Collection</h3><div class="stats"><div><b>${base.length}</b><small>Characters</small></div><div><b>${own.length}/${sk.length}</b><small>Skins</small></div><div><b>${own.filter(c=>c.gacha=='UR').length}</b><small>UR skins</small></div><div><b>${own.filter(c=>c.gacha=='SSR').length}</b><small>SSR skins</small></div></div>
+ el.innerHTML=`<h3>Collection</h3><div class="stats"><div><b>${base.filter(c=>ECO.has(c.id)).length}/${base.length}</b><small>Fighters</small></div><div><b>${own.length}/${sk.length}</b><small>Skins</small></div><div><b>${own.filter(c=>c.gacha=='UR').length}</b><small>UR skins</small></div><div><b>${own.filter(c=>c.gacha=='SSR').length}</b><small>SSR skins</small></div></div>
  <small>Tap a skin to show it on your profile card (up to 3).</small>
  <div class="skg">${own.length?own.map(c=>`<button class="skc${PR.show.includes(c.id)?' on':''}" data-s="${c.id}" style="--rc:${RC[c.gacha]}"><img src="${img(c)}" alt=""><b>${esc(c.name.split(': ')[1]||c.name)}</b><small>${c.gacha} · ${esc(c.name.split(':')[0])}</small></button>`).join(''):'<p>No skins yet. Get them from Resonance in the Shop.</p>'}</div>`;
  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,i=PR.show.indexOf(id);if(i>=0)PR.show.splice(i,1);else{if(PR.show.length>=3)PR.show.shift();PR.show.push(id)}save();el.querySelectorAll('.skc').forEach(x=>x.classList.toggle('on',PR.show.includes(x.dataset.s)));showcase(own)});

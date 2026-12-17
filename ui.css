@@ -94,3 +94,5 @@ details[open]{padding-bottom:12px}
 .rin{width:100%;box-sizing:border-box;text-align:center;font-size:30px;letter-spacing:8px;text-transform:uppercase;padding:12px;border-radius:14px;margin:8px 0}
 .rfh{font-weight:800;margin:10px 0 6px;opacity:.85}.rfl{display:flex;flex-direction:column;gap:6px}.rfi{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 10px}.rfi span{flex:1;font-weight:700}
 .rfi .dot{width:9px;height:9px;border-radius:50%;background:#667}.rfi .dot.on{background:#3dff8b;box-shadow:0 0 8px #3dff8b}.rfi .chp{font:inherit;font-weight:800;padding:6px 12px;border-radius:999px;border:0;cursor:pointer;background:#35e0ff;color:#06101a}.rfi .chp:disabled{opacity:.45;background:#889}
+
+.lkt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #ffb34788;border-radius:14px;color:#ffd9a0;text-decoration:none;font-weight:800;font-size:12px;text-align:center;padding:10px;min-height:92px;background:#ffffff0a}.lkt span{font-size:26px}.lkt small{opacity:.75;font-weight:600}

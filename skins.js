@@ -150,7 +150,7 @@ const clsTag=c=>c&&c.cls&&CLS[c.cls]?`${CLS[c.cls].i} ${CLS[c.cls].n} · ${c.sub
 function clsSort(list){const o=c=>(CLS_ORDER.indexOf(c.cls)+1||9)*10+(c.skinOf?1:0);return list.map((c,i)=>[c,i]).sort((a,b)=>o(a[0])-o(b[0])||a[1]-b[1]).map(x=>x[0])}
 /* ---------- skin picker: roster shows the 20 fighters; owned skins are toggled per fighter ---------- */
 const SKB={SR:1.04,SSR:1.06,UR:1.08};
-function buildRoster(list){window.ALLCH=list;const sk=list.filter(c=>c.skinOf&&ECO.owns(c.id)),base=list.filter(c=>!c.skinOf&&!(c.gacha&&!ECO.owns(c.id)));
+function buildRoster(list){window.ALLCH=list;const sk=list.filter(c=>c.skinOf&&ECO.owns(c.id)),allb=list.filter(c=>!c.skinOf),base=allb.filter(c=>ECO.has(c.id));window.ALLBASE=clsSort(allb);
  base.forEach(b=>{b._sks=sk.filter(s=>s.skinOf==b.id);b._sks.forEach(s=>s._base=b)});
  const sel=ECO.S.skinSel||{};return clsSort(base).map(b=>b._sks.find(s=>s.id==sel[b.id])||b)}
 function toggleSkin(arr,i){const c=arr[i],b=c._base||c;if(!b._sks||!b._sks.length)return c;const to=c.skinOf?b:b._sks[0];ECO.S.skinSel=ECO.S.skinSel||{};ECO.S.skinSel[b.id]=to.skinOf?to.id:'';ECO.save();arr[i]=to;return to}

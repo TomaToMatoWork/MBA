@@ -7,11 +7,20 @@ const ECO=(()=>{
  const RAR={R:{n:'R',c:'#9fb4c8',w:70},SR:{n:'SR',c:'#b36bff',w:25},SSR:{n:'SSR',c:'#ffc233',w:4.2},UR:{n:'UR',c:'#ff4d6d',w:.8}};
  const PITY={ssr:30,ur:70,soft:50,cost:60,ten:540};
  const UR=['p_yuki_sk','p_raiden_sk','p_ryuga_sk','p_vasto_sk'],SSR=['blue_sk','p_zeke_sk','p_lumi_sk','p_sera_sk','p_jinx_sk','p_yoruka_sk'],SRS=['red_sk','p_sora_sk','p_mira_sk','p_gorath_sk','p_drako_sk','p_nyx_sk','p_aegis_sk','p_marin_sk','p_rex_sk','p_kaede_sk'];
+ /* 5 starter fighters (one per class); the other 15 come from class banners */
+ const STARTERS=['red','blue','p_yoruka','p_mira','p_sora'];
+ const CHAR_R={p_gorath:'UR',p_yuki:'UR',p_raiden:'UR',p_vasto:'UR',p_ryuga:'UR',p_rex:'SSR',p_sera:'SSR',p_jinx:'SSR',p_zeke:'SSR',p_drako:'SSR',p_aegis:'SR',p_lumi:'SR',p_nyx:'SR',p_marin:'SR',p_kaede:'SR'};
+ const CB=(id,cls,ic,name,ur,ssr,sr,c,c2)=>({id,type:'char',cls,ic,name,sub:'Fighter banner',feat:ur,ur:[ur],ssr:[ssr],sr:[sr],c,c2});
  const BANNERS=[
-  {id:'moon',name:'Thunder God',sub:'UR rate-up',feat:'p_raiden_sk',ur:UR,ssr:SSR,sr:SRS,c:'#ffd600',c2:'#2a2200'},
-  {id:'blaze',name:'Phoenix Rising',sub:'UR rate-up',feat:'p_yuki_sk',ur:UR,ssr:SSR,sr:SRS,c:'#ff6d00',c2:'#3a1200'},
-  {id:'dragon',name:'Dragon Court',sub:'UR rate-up',feat:'p_ryuga_sk',ur:UR,ssr:SSR,sr:SRS,c:'#4fc3f7',c2:'#06233a'},
-  {id:'std',name:'What-If Gate',sub:'Every skin, no rate-up',feat:null,ur:UR,ssr:SSR,sr:SRS,c:'#b06bff',c2:'#1a0a3a'}];
+  CB('c_fighter','fighter','🛡️','Fighter Hall','p_gorath','p_rex','p_aegis','#ff5252','#3a0a0a'),
+  CB('c_caster','caster','🔮','Caster Spire','p_yuki','p_sera','p_lumi','#4fc3f7','#06233a'),
+  CB('c_assassin','assassin','🗡️','Assassin Alley','p_raiden','p_jinx','p_nyx','#ffd600','#2a2200'),
+  CB('c_summoner','summoner','🐺','Summoner Grove','p_vasto','p_zeke','p_marin','#69f0ae','#06301a'),
+  CB('c_ranger','ranger','🏹','Ranger Vale','p_ryuga','p_drako','p_kaede','#ff9100','#3a1a00'),
+  {id:'moon',type:'skin',name:'Thunder God',sub:'UR rate-up',feat:'p_raiden_sk',ur:UR,ssr:SSR,sr:SRS,c:'#ffd600',c2:'#2a2200'},
+  {id:'blaze',type:'skin',name:'Phoenix Rising',sub:'UR rate-up',feat:'p_yuki_sk',ur:UR,ssr:SSR,sr:SRS,c:'#ff6d00',c2:'#3a1200'},
+  {id:'dragon',type:'skin',name:'Dragon Court',sub:'UR rate-up',feat:'p_ryuga_sk',ur:UR,ssr:SSR,sr:SRS,c:'#4fc3f7',c2:'#06233a'},
+  {id:'std',type:'skin',name:'Skin Gate',sub:'Every skin, no rate-up',feat:null,ur:UR,ssr:SSR,sr:SRS,c:'#b06bff',c2:'#1a0a3a'}];
  const SHARD_COST={SR:60,SSR:160,UR:360},SHARD_DUPE={SR:15,SSR:40,UR:100};
  const R_ITEMS=[['potion',2],['drink',2],['gold',300],['charm',1],['elixir',1],['gold',200],['gems',10],['cell',1]];
  const ACH=[{id:'w5',t:'Win 5 battles',k:'wins',n:5,r:{m:50}},{id:'w25',t:'Win 25 battles',k:'wins',n:25,r:{m:100,t:1}},{id:'w100',t:'Win 100 battles',k:'wins',n:100,r:{m:300,t:3}},{id:'b10',t:'Play 10 battles',k:'bat',n:10,r:{g:800}},{id:'b50',t:'Play 50 battles',k:'bat',n:50,r:{m:100,sh:30}},{id:'p10',t:'Do 10 pulls',k:'pulls',n:10,r:{m:60}},{id:'p50',t:'Do 50 pulls',k:'pulls',n:50,r:{m:200,t:2}},{id:'p100',t:'Do 100 pulls',k:'pulls',n:100,r:{m:400,sh:100}},{id:'s1',t:'Own 1 skin',k:'skins',n:1,r:{m:60,t:1}},{id:'s5',t:'Own 5 skins',k:'skins',n:5,r:{m:150,sh:40}},{id:'s10',t:'Own 10 skins',k:'skins',n:10,r:{m:300,t:3}},{id:'s20',t:'Own all 20 skins',k:'skins',n:20,r:{m:600,sh:200}},{id:'st7',t:'7-day login streak',k:'streak',n:7,r:{m:100,t:1}}];
@@ -24,11 +33,11 @@ const ECO=(()=>{
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ECO.onchange&&ECO.onchange()};
  const rollDay=()=>{const d=today();if(S.q.day!=d){const r=seed('q'+d),pool=[...QPOOL],l=[];while(l.length<3)l.push(pool.splice(Math.floor(r()*pool.length),1)[0].id);S.q={day:d,list:l,prog:{},done:{}}}if(S.shop.day!=d){S.shop={day:d,bought:{}}}};
  rollDay();
- const A={S,ITEMS,RAR,PITY,BANNERS,DAILY,QPOOL,ACH,SHARD_COST,SHARD_DUPE,today,get shards(){return S.shards||0},
+ const A={S,ITEMS,RAR,PITY,BANNERS,STARTERS,CHAR_R,DAILY,QPOOL,ACH,SHARD_COST,SHARD_DUPE,today,get shards(){return S.shards||0},
   get gold(){return S.gold},get gems(){return S.gems},get ticket(){return S.ticket},
   save,rollDay,
   qDef:id=>QPOOL.find(q=>q.id==id),
-  owns:id=>!!S.owned[id],stars:id=>S.stars[id]||0,
+  owns:id=>!!S.owned[id],has:id=>STARTERS.includes(id)||!CHAR_R[id]||!!S.owned[id],rar:id=>CHAR_R[id]||'',stars:id=>S.stars[id]||0,
   bonus:id=>1+.03*(S.stars[id]||0),
   count:k=>S.inv[k]||0,
   loadout(){const o={potion:1,drink:1};for(const k of['potion','elixir','drink','charm','cell'])o[k]=(o[k]||0)+Math.min(3,S.inv[k]||0);return o},

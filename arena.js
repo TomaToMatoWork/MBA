@@ -96,7 +96,7 @@ function addTrait(u){const t=u.c.form2&&u.c.form2.trait,d=t&&fxDef(t);if(!d)retu
 function hurt(a,d,dmg,m,fl){fl=fl||{};dmg=Math.max(1,Math.round(dmg));
  for(const x of ef(d)){if(x.e.sh>0&&dmg>0){const ab=Math.min(x.e.sh,dmg);x.e.sh-=ab;dmg-=ab;pop(d,'-'+ab+' 🛡','#4dd0e1');if(x.e.sh<=0)d.fx=d.fx.filter(f=>f!==x.e)}}
  const en=ef(d).find(x=>x.d.endure);if(en&&dmg>=d.hp&&d.hp>1){dmg=d.hp-1;d.fx=d.fx.filter(f=>f!==en.e);pop(d,en.d.icon+' Endure!',en.d.color);log(`${en.d.icon} ${un(d)} endures with 1 HP!`)}
- if(dmg>0){d.hp-=dmg;try{const E=elOf(a,m);SFX.hit(E,{crit:fl.crit,weak:fl.weak,big:fl.weak});SFX.voice(d.c.id,'hurt');AFX.hit(el(d),E,{crit:fl.crit,big:fl.weak,melee:!!(m&&m.ra=='melee')})}catch(x){}flash(d,'hit');poseU(d,'hit');pop(d,'-'+dmg,fl.crit?'#ffd54a':fl.weak?'#ffb300':'#fff',fl.crit?'crit':fl.weak?'big':'');ST.dmg[d.side^1]+=dmg}
+ if(dmg>0){d.hp-=dmg;try{if(d.stance=='brace'){AFX.shield(el(d),'block');SFX.block&&SFX.block()}}catch(x){}try{const E=elOf(a,m);SFX.hit(E,{crit:fl.crit,weak:fl.weak,big:fl.weak});SFX.voice(d.c.id,'hurt');AFX.hit(el(d),E,{crit:fl.crit,big:fl.weak,melee:!!(m&&m.ra=='melee')})}catch(x){}flash(d,'hit');poseU(d,'hit');pop(d,'-'+dmg,fl.crit?'#ffd54a':fl.weak?'#ffb300':'#fff',fl.crit?'crit':fl.weak?'big':'');ST.dmg[d.side^1]+=dmg}
  if(a&&dmg>0){const gm=m&&m.role=='basic'?GAINS.basic:GAINS.skill;a.ult=Math.min(100,a.ult+gm*.5*fxMul(a,'ultm'));if(a.form==1)a.g=Math.min(100,a.g+8)}
  if(dmg>0){d.ult=Math.min(100,d.ult+(fl.weak?GAINS.weak:GAINS.hurt)*fxMul(d,'ultm'));if(d.form==1)d.g=Math.min(100,d.g+12);san(d,fl.weak?-8:-3)}
  if(a&&dmg>0){
@@ -125,11 +125,24 @@ async function defend(a,d){ // perfect | good | fail
  if(PLAY=='online'&&CT[d.side]=='human')NET.send({t:'tm',r});return r}
 /* ===================== clash (Limbus) ===================== */
 async function clash(a,m,d){const dm=atkSk(d);let ca=m.coins,cd=dm.coins;
- const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="cl"><h3>⚔️ CLASH!</h3><div class="cr"><span>${un(a)}<br><small>${m.n}</small></span><span>${un(d)}<br><small>${dm.n}</small></span></div><div id="clr"></div></div>`;document.body.appendChild(ov);const box=ov.querySelector('#clr');
- log(`⚔️ CLASH! ${un(a)} (${m.n}) vs ${un(d)} (${dm.n})`);ST.clash++;
+ const ov=document.createElement('div');ov.className='ov';
+ const side=(u,mv,k)=>`<div class="cside ${k}" style="--c:${ucol(u)}"><img src="${stThumb(u)}" alt=""><b>${un(u)}</b><small>${mv.n}</small><div class="pips" id="p${k}">${Array.from({length:mv.coins},()=>'<i class="pip"></i>').join('')}</div></div>`;
+ ov.innerHTML=`<div class="cl2"><div class="ck">⚔️ CLASH!</div><div class="cfr">${side(a,m,'a')}<div class="cvs"><i class="csp"></i><span>VS</span></div>${side(d,dm,'d')}</div><div id="clr" class="crl"></div></div>`;document.body.appendChild(ov);
+ const box=ov.querySelector('#clr'),cfr=ov.querySelector('.cfr'),pa=ov.querySelector('#pa'),pd=ov.querySelector('#pd');
+ try{SFX.click&&SFX.click();AFX.shake(ov.querySelector('.cl2'),8)}catch(x){}
+ log(`⚔️ CLASH! ${un(a)} (${m.n}) vs ${un(d)} (${dm.n})`);ST.clash++;await wait(420);
+ const coin=(cl)=>`<div class="cn ${cl} spin"><i></i></div>`;
  while(ca>0&&cd>0){const ha=RNG()<headsP(a),hd=RNG()<headsP(d),va=cpow(m,a)*(ha?1.35:.75),vd=cpow(dm,d)*(hd?1.35:.75),aw=va>=vd;if(aw)cd--;else ca--;
-  box.insertAdjacentHTML('beforeend',`<div class="cr"><b class="${aw?'w':'l'}">${ha?'●':'○'} ${Math.round(va)}</b><b class="${aw?'l':'w'}">${Math.round(vd)} ${hd?'●':'○'}</b></div>`);await wait(480)}
- const win=ca>0;await wait(300);ov.remove();san(win?a:d,8);san(win?d:a,-8);d.stance=null;
+  box.insertAdjacentHTML('beforeend',`<div class="crd"><div class="cn a spin"><i></i></div><div class="pw"><span>${Math.round(va)}</span><em>vs</em><span>${Math.round(vd)}</span></div><div class="cn d spin"><i></i></div></div>`);
+  const row=box.lastElementChild;box.scrollTop=box.scrollHeight;try{SFX.coin&&SFX.coin(ha);setTimeout(()=>SFX.coin&&SFX.coin(hd),90)}catch(x){}
+  await wait(620);
+  const [c1,,c2]=row.children;c1.classList.remove('spin');c2.classList.remove('spin');c1.classList.add(ha?'h':'t');c2.classList.add(hd?'h':'t');c1.firstChild.textContent=ha?'●':'○';c2.firstChild.textContent=hd?'●':'○';
+  row.classList.add(aw?'wa':'wd');(aw?c2:c1).classList.add('lose');(aw?c1:c2).classList.add('won');
+  const tgt=aw?pd:pa,pip=[...tgt.querySelectorAll('.pip:not(.brk)')].pop();if(pip)pip.classList.add('brk');
+  cfr.classList.remove('hitA','hitD');void cfr.offsetWidth;cfr.classList.add(aw?'hitD':'hitA');
+  try{SFX.hit&&SFX.hit(elOf(aw?a:d,aw?m:dm),{});AFX.shake(ov.querySelector('.cl2'),5)}catch(x){}
+  await wait(430)}
+ const win=ca>0;ov.querySelector('.ck').textContent=win?`${un(a)} WINS!`:`${un(d)} WINS!`;ov.classList.add(win?'wA':'wD');try{SFX.parry&&SFX.parry()}catch(x){}await wait(620);ov.remove();san(win?a:d,8);san(win?d:a,-8);d.stance=null;
  log(win?`${un(a)} wins the clash!`:`${un(d)} wins the clash and strikes back!`);
  if(!win){const dmg=Math.min(C.maxDmg,Math.round(totalDmg(d,a,dm)*cd/dm.coins*.9));hurt(d,a,dmg,dm,{});ST.clashW[d.side]++}else ST.clashW[a.side]++;
  return{win,left:win?ca:0}}
@@ -147,15 +160,16 @@ async function useSkill(u,m,t,o){o=o||{};const res={weak:0,brk:0,kills:0,hit:0};
  const list=shapeT(u,m,t,0),prim=t;let primDone=0;
  for(const[d,sm]of list){if(!d.alive)continue;
   const force=(d===prim&&aim=='perfect')?'perfect':0,hr=rollHit(u,d,m,force);
-  if(!hr.hit){pop(d,'MISS','#b0bec5');poseU(d,'dodge');san(u,-2);log(`${un(u)}'s ${m.name||m.n} misses ${un(d)}.`);continue}
+  if(!hr.hit){pop(d,'MISS','#b0bec5');poseU(d,'dodge');try{AFX.shield(el(d),'dodge')}catch(x){}san(u,-2);log(`${un(u)}'s ${m.name||m.n} misses ${un(d)}.`);continue}
   res.hit++;let df='fail';if(d===prim&&!primDone){primDone=1;df=await defend(u,d)}
-  if(df=='perfect'){pop(d,'⚔️ PARRY','#ffd54a','big');log(`${un(d)} PARRIES ${m.n}!`);poseU(d,'counter');ST.parry[d.side]++;d.ult=Math.min(100,d.ult+20);san(d,8);
+  if(df=='perfect'){pop(d,'⚔️ PARRY','#ffd54a','big');log(`${un(d)} PARRIES ${m.n}!`);poseU(d,'counter');try{AFX.shield(el(d),'parry');SFX.parry&&SFX.parry()}catch(x){}await wait(260);ST.parry[d.side]++;d.ult=Math.min(100,d.ult+20);san(d,8);
    const ct=Math.min(C.maxDmg,Math.round(totalDmg(d,u,atkSk(d))*.5));hurt(d,u,ct,atkSk(d),{});if(!u.alive)break;continue}
   const mult=mm(m,d),weak=mult>1.01,res2=mult<.99;
-  let dm=0;const heads=headsP(u);
-  for(let j=0;j<m.coins;j++){const w=(m.I.hits[j%m.I.hits.length]||1)/m.I.sum,h=RNG()<heads;dm+=totalDmg(u,d,m)*w*(h?1.35:.75)}
+  let dm=0;const heads=headsP(u),hs=[];
+  for(let j=0;j<m.coins;j++){const w=(m.I.hits[j%m.I.hits.length]||1)/m.I.sum,h=RNG()<heads;hs.push(h);dm+=totalDmg(u,d,m)*w*(h?1.35:.75)}
+  if(d===prim&&!AUTO){try{const ms=AFX.coins(el(u),hs);if(ms)await wait(Math.min(ms,320+hs.length*60))}catch(x){}}
   dm*=sm*cm*(df=='good'?.45:1)*(hr.crit?1.5:1)*(aim=='good'&&d===prim?1.15:1);dm=Math.min(dm,C.maxDmg*1.6);
-  if(df=='good'){pop(d,'DODGE','#69f0ae');poseU(d,'dodge');d.ult=Math.min(100,d.ult+8)}
+  if(df=='good'){pop(d,'DODGE','#69f0ae');poseU(d,'dodge');try{AFX.shield(el(d),'dodge')}catch(x){}d.ult=Math.min(100,d.ult+8)}
   if(hr.crit){pop(d,'CRIT!','#ffd54a','crit');log('Critical hit!')}
   const fin=hurt(u,d,dm,m,{weak,crit:hr.crit});
   if(weak){res.weak=1;san(u,6);if(d.guard>0&&!d.broken){d.guard=Math.max(0,d.guard-m.brk);if(d.guard<=0){d.broken=1;d.av+=2500;res.brk=1;try{SFX.brk();AFX.shatter(el(d));AFX.shake($('#fld'),9)}catch(x){}pop(d,'💥 BREAK','#ff5252','big');log(`💥 ${un(d)}'s guard is BROKEN!`);ST.brk[u.side]++;san(u,8)}}if(d.alive)pop(d,'WEAK','#ffd54a');ST.weak[u.side]++}
@@ -224,7 +238,7 @@ async function doAct(u,a){
  if(a.t=='move'){TN.move=0;const w=a.w;const l=u.line;u.line=w.line;w.line=l;log(`${un(u)} swaps places with ${un(w)}.`);layout();await wait(300);return}
  if(a.t=='baton'){TN.act=0;TN.bonus=0;const w=a.w;log(`🏃 BATON PASS! ${un(u)} → ${un(w)}`);say('BATON PASS!');await wait(500);await runTurn(w,{extra:1,baton:Math.min(3,(u.baton||0)+1)});return{passed:1}}
  if(a.t=='bonus'){TN.bonus=0;const s=u.side;
-  if(a.k=='brace'){u.stance='brace';u.ult=Math.min(100,u.ult+12);log(`${un(u)} braces (takes less, harder to hit).`);pop(u,'🛡 Brace','#4dd0e1');giveFx(u,'barrier',u.id)}
+  if(a.k=='brace'){u.stance='brace';u.ult=Math.min(100,u.ult+12);log(`${un(u)} braces (takes less, harder to hit).`);pop(u,'🛡 Brace','#4dd0e1');try{AFX.shield(el(u),'brace');SFX.block&&SFX.block()}catch(x){}giveFx(u,'barrier',u.id)}
   else if(a.k=='clash'){u.stance='clash';pop(u,'⚔️ Clash ready','#ffd54a');log(`${un(u)} readies a CLASH stance.`)}
   else if(a.k=='focus'){SP[s]=Math.min(SPMAX,SP[s]+1);san(u,10);pop(u,'+1 SP','#35e0ff');log(`${un(u)} focuses: +1 SP, +sanity.`)}
   else if(a.k=='ascend'){ascend(u);await wait(700)}
@@ -329,7 +343,7 @@ async function finish(loser,quit,dc){const w=1-loser,won=PLAY=='local'?w==0:w==M
  document.body.appendChild(ov);const rm=$('#rm');if(rm)rm.onclick=()=>{if(PLAY=='online')return onlineRematch();ov.remove();if(PLAY=='cpu')startFight(PICK.map(i=>ROS[i]));else launch(LAST)}}
 /* ===================== team builder ===================== */
 let LAST=null;
-async function startFight(mine){if(PLAY=='cpu'&&!AUTO)mine=mine.map(c=>({...c,_star:ECO.bonus(c.id)}));const foes=FORCE.foe?FORCE.foe.map(id=>ROS.find(c=>c.id==id)).filter(Boolean):pickFoes(mine);return launch([mine,foes])}
+async function startFight(mine){if(PLAY=='cpu'&&!AUTO)mine=mine.map(c=>({...c,_star:ECO.bonus(c.id)}));const foes=FORCE.foe?FORCE.foe.map(id=>ROS.find(c=>c.id==id)||(window.ALLBASE||[]).find(c=>c.id==id)).filter(Boolean):pickFoes(mine);return launch([mine,foes])}
 async function launch(teams){LAST=teams;const[mine,foes]=teams;
  $('#sel').hidden=false;$('#sel').insertAdjacentHTML('beforeend','<div class="ov"><b>Loading fighters…</b></div>');await wait0(30);
  for(const c of mine.concat(foes))if(c.pack&&!c._full){packFull(c);await wait0(10)}
@@ -338,7 +352,7 @@ async function launch(teams){LAST=teams;const[mine,foes]=teams;
  CT=PLAY=='local'?['human','human']:PLAY=='online'?(ME==0?['human','remote']:['remote','human']):['human','ai'];if(AUTO)CT=['ai','ai'];
  over=0;turnN=0;logs=[];CUR=null;ST={weak:[0,0],brk:[0,0],parry:[0,0],clash:0,clashW:[0,0],dmg:[0,0],ko:[0,0],sup:0};allU().forEach(u=>u.av=10000/spdOf(u)*(.7+RNG()*.3));
  build();$('#fld').classList.toggle('fl',false);log('Battle start! Break their guard with weaknesses.');await wait(500);loop()}
-function pickFoes(mine){const n=mine.length,pool=ROS.filter(c=>!mine.includes(c));const cand=pool.length>=n?pool:ROS;
+function pickFoes(mine){const n=mine.length,pool=(window.ALLBASE||ROS).filter(c=>!mine.some(m=>m.id==c.id||m.skinOf==c.id||m._base&&m._base.id==c.id));const cand=pool.length>=n?pool:ROS;
  if(LV=='hard'||LV=='adaptive'){const sc=c=>{let s=RNG()*.6;mine.forEach(m=>{(c.moves||[]).forEach(mv=>{s+=typeMult(mv.u,m.types||['normal'])>1?.3:0})});return s};return cand.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,n)}
  return cand.slice().sort(()=>RNG()-.5).slice(0,n)}
 let PS=0,P1=[];
@@ -349,7 +363,7 @@ function drawSel(){$('#bt').hidden=true;const s=$('#sel');s.hidden=false;const o
   </div>`:''}<b>Timing prompts</b><div class="seg" id="tps">${[['on','Full'],['auto','Assist'],['off','Off']].map(([v,l])=>`<button data-t="${v}" class="${TPM==v?'on':''}">${l}</button>`).join('')}</div></div>
  ${on&&PEER?`<div class="peer">vs ${plateHTML(PEER)}</div>`:''}<div class="info">Pick ${SIZE} fighter${SIZE>1?'s':''}. Hit enemy <b>weaknesses</b> to break guard, earn <b>One More</b> turns and <b>Baton Passes</b>. Tap the screen on a ring to <b>parry</b> enemy attacks. Front line fights melee, back line shoots. </div>
  <div class="team" id="tm">${Array.from({length:SIZE},(_,i)=>{const c=ROS[PICK[i]];return`<div class="slot ${c?'f':''}" data-s="${i}">${c?figB(c,1):i<Math.ceil(SIZE/2)?'FRONT':'BACK'}</div>`}).join('')}</div>
- <div class="grid2" id="gr">${ROS.map((c,i)=>`<button class="tile ${PICK.includes(i)?'in':''}" data-i="${i}" style="--c:${c.color}"><div class="tf">${figB(c,1)}</div><em>${clsI(c)} ${c.name}</em>${skBadge(c,i)}</button>`).join('')}</div>
+ <div class="grid2" id="gr">${ROS.map((c,i)=>`<button class="tile ${PICK.includes(i)?'in':''}" data-i="${i}" style="--c:${c.color}"><div class="tf">${figB(c,1)}</div><em>${clsI(c)} ${c.name}</em>${skBadge(c,i)}</button>`).join('')}${(window.ALLBASE||[]).length>ROS.length?`<a class="lkt" href="shop.html#gacha"><span>🔒</span>${ALLBASE.length-ROS.length} more fighters<small>Unlock in Resonance</small></a>`:''}</div>
  <div class="row2" style="justify-content:center"><button class="chp" id="rn">🎲 Random team</button><button class="chp" id="cl">Clear</button></div>
  <button class="btn go" id="go" ${PICK.length==SIZE?'':'disabled'} style="${PICK.length==SIZE?'':'opacity:.4'}">${on?'Ready!':loc&&PS==0?'Next: Player 2':'Fight!'}</button>`;
  if(s.querySelector('#szs'))s.querySelectorAll('#szs [data-n]').forEach(b=>b.onclick=()=>{SIZE=+b.dataset.n;store.set('arena_size',SIZE);PICK=PICK.slice(0,SIZE);drawSel()});

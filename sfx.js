@@ -40,6 +40,8 @@ const SFX=(()=>{let ctx=null,master=null,on=(()=>{try{return localStorage.getIte
   ko(){if(!gate('ko',150))return;tone(400,.6,'sawtooth',.25,.25);noise(.5,'lowpass',1500,100,.35,.05)},
   win(){if(!gate('win',800))return;[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i==6?.7:.2,'square',.16,1,i*.14))},
   lose(){if(!gate('lose',800))return;[440,392,349,294].forEach((f,i)=>tone(f,.4,'triangle',.22,.97,i*.22))},
+  coin(h){if(!gate('coin',50))return;tone(h?2100:1500,.14,'triangle',.16,1.25);tone(h?3100:2300,.2,'sine',.07,1.1,.05)},
+  gBoom(){if(!on)return;tone(70,.9,'sine',.55,.25);noise(.7,'lowpass',3000,120,.4,0,1);tone(1200,.5,'triangle',.12,.5,.05)},
   gCharge(){if(!on)return;tone(80,2.2,'sine',.25,6);noise(2.2,'bandpass',200,5000,.2,0,3);for(let i=0;i<8;i++)tone(60,.12,'sine',.5,.6,i*.28)},
   gReveal(r){if(r=='R'){tone(700,.1,'triangle',.2);tone(900,.12,'triangle',.15,1,.07)}else if(r=='SR'){[784,988,1175].forEach((f,i)=>tone(f,.35,'triangle',.2,1,i*.08));noise(.3,'highpass',4000,8000,.15)}
    else if(r=='SSR'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.6,'triangle',.22,1,i*.09));tone(90,.8,'sine',.5,.5);noise(.6,'highpass',3000,9000,.25)}
