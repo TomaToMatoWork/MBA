@@ -78,3 +78,19 @@ details[open]{padding-bottom:12px}
 .pcard{background:linear-gradient(135deg,#ff9a1f,#ff3d7f 75%,#8a2be2)!important;box-shadow:0 14px 34px #ff3d7f44,inset 0 2px 0 #fff4!important;border:0!important}
 .pfp{box-shadow:0 0 0 3px #fff6,0 6px 16px #0008}
 .tabs button,.seg button{border-radius:999px}
+
+/* v27 class badges and filters */
+.clsf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.clsf button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
+.clsf button.on{background:var(--cc,#35e0ff);color:#06101a;border-color:transparent;box-shadow:0 0 14px var(--cc,#35e0ff)}
+.clsb{display:inline-block;margin:2px 0 6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:color-mix(in srgb,var(--cc) 35%,transparent);border:1px solid var(--cc)}
+
+.tile{position:relative}.tile .skb{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.3);opacity:.6;cursor:pointer;z-index:3}
+.tile .skb.on{opacity:1;background:linear-gradient(135deg,#ffcf5a,#ff5ec4);box-shadow:0 0 12px #ff5ec4;border-color:#fff}
+/* v28 room panel */
+.rmbox.big{text-align:center;background:linear-gradient(135deg,rgba(53,224,255,.16),rgba(176,107,255,.16));border:2px solid #35e0ff88;border-radius:18px;padding:16px;margin:8px 0}
+.rmbox.big small{display:block;opacity:.75;letter-spacing:1.5px}.rmbox.big #rcode{display:block;font-size:54px;letter-spacing:10px;margin:4px 0 8px;text-shadow:0 0 18px #35e0ff;font-family:ui-monospace,monospace}
+.rmact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}.rmact .btn{width:auto;padding:10px 16px;margin:0}
+.rin{width:100%;box-sizing:border-box;text-align:center;font-size:30px;letter-spacing:8px;text-transform:uppercase;padding:12px;border-radius:14px;margin:8px 0}
+.rfh{font-weight:800;margin:10px 0 6px;opacity:.85}.rfl{display:flex;flex-direction:column;gap:6px}.rfi{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 10px}.rfi span{flex:1;font-weight:700}
+.rfi .dot{width:9px;height:9px;border-radius:50%;background:#667}.rfi .dot.on{background:#3dff8b;box-shadow:0 0 8px #3dff8b}.rfi .chp{font:inherit;font-weight:800;padding:6px 12px;border-radius:999px;border:0;cursor:pointer;background:#35e0ff;color:#06101a}.rfi .chp:disabled{opacity:.45;background:#889}

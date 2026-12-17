@@ -59,6 +59,12 @@ function pkArt(style,c,c2,size,n){const S=size||64,out=[];n=n||4;
   else if(style=='leaf'){glow(22*u,c);x.rotate(t*6.283);x.fillStyle=c;x.strokeStyle=c2||'#1b5e20';x.lineWidth=2.5*u;x.beginPath();x.ellipse(0,0,22*u,10*u,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(-20*u,0);x.lineTo(20*u,0);x.stroke()}
   else if(style=='star'){glow(24*u,c);x.rotate(t*1.571);x.fillStyle=c;x.strokeStyle=c2||'#222';x.lineWidth=2.5*u;x.beginPath();for(let k=0;k<8;k++){const r=k%2?7*u:24*u,a=k*Math.PI/4;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.stroke()}
   else if(style=='ring'){glow(28*u,c);const r=(14+10*t)*u;x.strokeStyle=c;x.lineWidth=(7-4*t)*u;x.beginPath();x.arc(0,0,r,0,7);x.stroke();x.strokeStyle='#ffffffcc';x.lineWidth=2*u;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
+  else if(style=='crescent'){glow(28*u,c);x.rotate(t*.6);x.fillStyle=c;x.beginPath();x.arc(0,0,24*u,-1.9,1.9);x.arc(-11*u,0,20*u,1.7,-1.7,true);x.closePath();x.fill();x.fillStyle=(c2||'#fff')+'cc';x.beginPath();x.arc(2*u,0,21*u,-1.5,1.5);x.arc(-7*u,0,18*u,1.4,-1.4,true);x.closePath();x.fill()}
+  else if(style=='petal'){glow(22*u,c);for(let k=0;k<3;k++){x.save();x.rotate(t*6.283*(k%2?-1:1)+k*2.1);x.translate(10*u,0);x.fillStyle=k==1?(c2||c):c;x.beginPath();x.moveTo(-9*u,0);x.bezierCurveTo(-4*u,-12*u,10*u,-9*u,12*u,0);x.bezierCurveTo(10*u,9*u,-4*u,12*u,-9*u,0);x.fill();x.restore()}}
+  else if(style=='card'){glow(24*u,c);x.rotate(t*6.283);x.fillStyle='#ffffff';x.strokeStyle=c;x.lineWidth=3*u;x.beginPath();x.rect(-11*u,-16*u,22*u,32*u);x.fill();x.stroke();x.fillStyle=c2||c;x.beginPath();x.moveTo(0,-9*u);x.lineTo(6*u,0);x.lineTo(0,9*u);x.lineTo(-6*u,0);x.closePath();x.fill()}
+  else if(style=='skull'){glow(28*u,c);const w=Math.sin(t*6.283)*2*u;x.fillStyle=c2||'#eceff1';x.beginPath();x.ellipse(0,-3*u+w,15*u,14*u,0,0,7);x.fill();x.fillRect(-8*u,6*u+w,16*u,9*u);x.fillStyle=c;x.beginPath();x.ellipse(-6*u,-3*u+w,4*u,5*u,0,0,7);x.ellipse(6*u,-3*u+w,4*u,5*u,0,0,7);x.fill()}
+  else if(style=='bubble'){glow(26*u,c);for(const [bx,by,r] of [[-6,4,13],[10,-8,8],[8,12,6]]){const rr=(r+Math.sin(t*6.283+bx)*1.5)*u;x.strokeStyle=c;x.lineWidth=2.5*u;x.fillStyle=(c2||'#fff')+'44';x.beginPath();x.arc(bx*u,by*u,rr,0,7);x.fill();x.stroke();x.fillStyle='#ffffffcc';x.beginPath();x.arc((bx-rr*.35)*u,(by-rr*.35)*u,rr*.2,0,7);x.fill()}}
+  else if(style=='rune'){glow(26*u,c);x.rotate(t*1.047);x.strokeStyle=c;x.lineWidth=3*u;x.beginPath();x.arc(0,0,20*u,0,7);x.stroke();x.strokeStyle=c2||'#fff';x.lineWidth=2*u;x.beginPath();for(let k=0;k<3;k++){const a=k*2.094-1.57;x.lineTo(Math.cos(a)*20*u,Math.sin(a)*20*u)}x.closePath();x.stroke();x.fillStyle=c2||'#fff';x.beginPath();x.arc(0,0,4*u,0,7);x.fill()}
   else if(style=='burst'){ // transformation VFX: expanding rings + rays
    glow(60*u,c);for(let k=0;k<3;k++){const q=((t+k/3)%1),r=(10+48*q)*u;x.strokeStyle=c+Math.round(255*(1-q)).toString(16).padStart(2,'0').slice(-2);x.lineWidth=(6-4*q)*u;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
    x.rotate(t*.8);x.fillStyle=(c2||'#ffffff')+'cc';for(let k=0;k<8;k++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(14*u,-3*u);x.lineTo(54*u,0);x.lineTo(14*u,3*u);x.closePath();x.fill()}}
@@ -240,7 +246,7 @@ const PACKDEF=[
  look:{hairStyle:'long',hair:'#d1c4e9',top:'#311b92',dress:1,sleeve:'#5e35b1',pants:'#4527a0',boots:'#ede7f6',weapon:'staff',orb:'#e1bee7',rod:'#7e57c2',halo:'#fff59d',aura:'#7e57c2',wings:{c:'#b39ddb',c2:'#ede7f6',n:2,h:96},emblem:['star','#e1bee7',26],front:[['moon','ellipse',172,88,26,26,'#fff59d','armR',{g:1,c2:'#ffffff',sw:0}],['moonc','ellipse',178,86,22,22,'#311b92','armR',{sw:0}]]},
  look2:{hair:'#ffffff',aura:'#b39ddb',eyeGlow:'#ffffff',top:'#ede7f6',orb:'#ffffff',wings:{c:'#d1c4e9',c2:'#ffffff',n:2,o:.9,h:120}},
  moves:[
-  {k:'s1',n:'Moon Bolt',u:'psychic',t:'s',p:45,ra:'ranged',sh:'single',dl:'homing',pj:['orb','#e1bee7']},
+  {k:'s1',n:'Moon Bolt',u:'psychic',t:'s',p:45,ra:'ranged',sh:'single',dl:'homing',pj:['crescent','#e1bee7','#fff59d']},
   {k:'s2',n:'Mend',u:'fairy',t:'s',p:0,kind:'sup',tgt:'ally',heal:42,ra:'ranged',sh:'single',dl:''},
   {k:'s3',n:'Lunar Ward',u:'psychic',t:'s',p:0,kind:'sup',tgt:'allies',heal:8,ra:'ranged',sh:'single',dl:'',fx:fxs(['ironclad',1])},
   {k:'s4',n:'Mind Spike',u:'psychic',t:'s',p:68,ra:'ranged',sh:'single',dl:'hitscan',fx:fxs(['dread',.6])},
@@ -254,7 +260,7 @@ const PACKDEF=[
  look:{hairStyle:'bun',hair:'#0277bd',top:'#0288d1',dress:1,sleeve:'#4fc3f7',pants:'#01579b',boots:'#e1f5fe',weapon:'staff',orb:'#4fc3f7',rod:'#8d6e63',scarf:'#b3e5fc',pads:'#b3e5fc',aura:'#29b6f6',cape:'#0277bd',emblem:['heart','#e1f5fe',24],back:[['wo1','ellipse',44,104,22,22,'#4fc3f7','torso',{g:1,c2:'#ffffff',o:.85,sw:0}],['wo2','ellipse',32,142,16,16,'#81d4fa','torso',{g:1,c2:'#ffffff',o:.8,sw:0}],['wo3','ellipse',212,112,18,18,'#4fc3f7','torso',{g:1,c2:'#ffffff',o:.8,sw:0}]]},
  look2:{hair:'#80deea',aura:'#00e5ff',eyeGlow:'#ffffff',top:'#00acc1',orb:'#ffffff'},
  moves:[
-  {k:'s1',n:'Wave Lash',u:'water',t:'s',p:45,ra:'ranged',sh:'single',dl:'arc',pj:['orb','#4fc3f7']},
+  {k:'s1',n:'Wave Lash',u:'water',t:'s',p:45,ra:'ranged',sh:'single',dl:'arc',pj:['bubble','#4fc3f7','#e1f5fe']},
   {k:'s2',n:'Undertow',u:'water',t:'s',p:58,ra:'ranged',sh:'pbaoe',dl:'hitscan',fx:fxs(['drenched',.8],['spedown',.3])},
   {k:'s3',n:'Riptide',u:'water',t:'s',p:55,ra:'ranged',sh:'line',dl:'hitscan',fx:fxs(['hinder',1])},
   {k:'s4',n:'Healing Spring',u:'water',t:'s',p:0,kind:'sup',tgt:'allies',heal:14,ra:'ranged',sh:'single',dl:'',fx:fxs(['regen',1])},
@@ -268,7 +274,7 @@ const PACKDEF=[
  look:{build:'slim',hairStyle:'spiky',hair:'#ec407a',top:'#4a148c',sleeve:'#f06292',pants:'#212121',boots:'#f06292',belt:'#ffd54f',weapon:'dagger',blade:'#fff59d',scarf:'#ffd54f',mask:'#fce4ec',eye:'#ffd54f',horns:'#ffd54f',cape:'#7b1fa2',emblem:['star','#ffd54f',26],back:[['cd1','rect',46,108,26,38,'#ffffff','torso',{r:-22,sw:2}],['cd2','rect',34,150,26,38,'#ffcdd2','torso',{r:-8,sw:2}],['cd3','rect',212,116,26,38,'#ffffff','torso',{r:20,sw:2}]],front:[['bellL','ellipse',100,18,12,12,'#fff59d','head',{g:1,c2:'#ffffff',sw:0}],['bellR','ellipse',156,18,12,12,'#fff59d','head',{g:1,c2:'#ffffff',sw:0}]]},
  look2:{aura:'#ff4081',hair:'#ffd54f',eyeGlow:'#ffffff',top:'#880e4f',blade:'#ffffff'},
  moves:[
-  {k:'s1',n:'Card Flick',u:'dark',t:'p',p:42,ra:'ranged',sh:'single',dl:'hitscan',pj:['slash','#f48fb1']},
+  {k:'s1',n:'Card Flick',u:'dark',t:'p',p:42,ra:'ranged',sh:'single',dl:'hitscan',pj:['card','#e53935','#ec407a']},
   {k:'s2',n:'Wild Card',u:'fairy',t:'p',p:62,ra:'melee',sh:'single',dl:'',fx:fxs(['jinx',.6])},
   {k:'s3',n:'Loaded Dice',u:'fairy',t:'s',p:0,kind:'sup',tgt:'self',ra:'ranged',sh:'single',dl:'',fx:fxs(['lucky',1],['quicken',1])},
   {k:'s4',n:'Hexing Trick',u:'dark',t:'s',p:55,ra:'ranged',sh:'single',dl:'hitscan',fx:fxs(['dread',.6],['exposed',.4])},
@@ -290,21 +296,21 @@ const PACKDEF=[
   {k:'s6',n:'Cataclysm',u:'ground',t:'p',p:225,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['brittle',1])}],
  form2:{name:'Rex: Magma Titan',color:'#ff9800',desc:'Lava cracks open across his body. Attack and defense triple. Trait: Titan.',mult:{atk:3,def:2,spa:1,spd:1,spe:1.2,hp:1.3},trait:'tr_titan',
   names:['Magma Jab','Magma Slam','Lava Barrage','Magma Fault','Volcano Fall','Final: Cataclysm'],ui:['fire','fire','rock','ground','fire','dragon']}},
-{id:'p_raiden',clash:1,gacha:'SSR',tag:'Cut the moon in two!',name:'Raiden Moonblade',role:'Soul swordsman',color:'#7e57c2',types:['dark','steel'],tstyle:'aura',
+{id:'p_raiden',clash:1,tag:'Cut the moon in two!',name:'Raiden Moonblade',role:'Soul swordsman',color:'#7e57c2',types:['dark','steel'],tstyle:'aura',
  desc:'A soul swordsman whose blade drinks moonlight. Fast, sharp and dangerous at low HP. Weak to Fire, Fighting and Ground.',
  stats:{hp:62,atk:80,def:48,spa:70,spd:50,spe:90},base:{armR:{dr:-20}},pose:{s1:'slash',s2:'dash',s3:'slash',s4:'cast',s5:'slam',s6:'ult'},
  look:{build:'slim',hairStyle:'spiky',hair:'#212121',top:'#212121',sleeve:'#37474f',pants:'#263238',boots:'#111',belt:'#b39ddb',weapon:'sword',metal:'#e1bee7',glove:'#111',eye:'#ce93d8',eyeGlow:'#ba68c8',aura:'#7e57c2',cape:'#1a1a2e',emblem:['star','#b39ddb',24]},
  look2:{aura:'#ffffff',hair:'#ffffff',eyeGlow:'#ff1744',metal:'#ffffff',cape:'#d50000'},
  moves:[
   {k:'s1',n:'Moon Cut',u:'steel',t:'p',p:44,ra:'melee',sh:'single',dl:''},
-  {k:'s2',n:'Crescent Wave',u:'dark',t:'s',p:70,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['exposed',.4]),pj:['slash','#ce93d8','#4a148c']},
+  {k:'s2',n:'Crescent Wave',u:'dark',t:'s',p:70,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['exposed',.4]),pj:['crescent','#ce93d8','#ffffff']},
   {k:'s3',n:'Twin Eclipse',u:'dark',t:'p',p:62,ra:'melee',sh:'single',dl:'return',fx:fxs(['spedown',.35])},
   {k:'s4',n:'Spirit Pressure',u:'dark',kind:'sup',tgt:'self',heal:15,t:'s',p:0,ra:'ranged',sh:'single',dl:'',fx:fxs(['quicken',1],['inspire',1])},
-  {k:'s5',n:'Black Moon Burst',u:'dark',t:'s',p:175,ra:'ranged',sh:'single',dl:'beam',fx:fxs(['vulnerable',.8]),pj:['slash','#b39ddb','#1a1a2e']},
+  {k:'s5',n:'Black Moon Burst',u:'dark',t:'s',p:175,ra:'ranged',sh:'single',dl:'beam',fx:fxs(['vulnerable',.8]),pj:['crescent','#7e57c2','#e1bee7']},
   {k:'s6',n:'Final: Full Moon Release',u:'dark',t:'p',p:215,ra:'melee',sh:'single',dl:'chain',cond:'low',lim:'once',exh:1,fx:fxs(['brittle',1])}],
  form2:{name:'Raiden: White Moon',color:'#ffffff',desc:'His blade turns white. Speed and Sp. Atk surge. Trait: Moonlit.',mult:{atk:1.6,def:1,spa:2,spd:1.2,spe:2,hp:1.2},trait:'',
   names:['Moon Cut','White Wave','Twin Eclipse','Spirit Pressure','White Moon Burst','Final: Full Moon Release'],ui:['steel','dark','dark','dark','dark','dark']}},
-{id:'p_yoruka',clash:1,gacha:'SSR',tag:'You never saw me.',name:'Yoruka Shadowstep',role:'Night assassin',color:'#546e7a',types:['ghost','dark'],tstyle:'aura',
+{id:'p_yoruka',clash:1,tag:'You never saw me.',name:'Yoruka Shadowstep',role:'Night assassin',color:'#546e7a',types:['ghost','dark'],tstyle:'aura',
  desc:'An assassin who vanishes between strikes. Brutal on slow targets. Weak to Ghost, Dark and Fairy.',
  stats:{hp:55,atk:86,def:42,spa:40,spd:48,spe:100},base:{armR:{dr:-30}},pose:{s1:'slash',s2:'dash',s3:'slash',s4:'cast',s5:'dash',s6:'ult'},
  look:{build:'slim',hairStyle:'hoodlong',hair:'#263238',top:'#37474f',sleeve:'#263238',pants:'#1c2429',boots:'#101518',belt:'#ff5252',weapon:'dagger',metal:'#b0bec5',glove:'#101518',mask:'#263238',eye:'#ff5252',eyeGlow:'#ff1744',scarf:'#ff5252',aura:'#37474f',emblem:['diamond','#ff5252',22]},
@@ -318,21 +324,21 @@ const PACKDEF=[
   {k:'s6',n:'Final: Night Without End',u:'ghost',t:'p',p:220,ra:'melee',sh:'single',dl:'chain',cond:'low',lim:'once',exh:1,fx:fxs(['exposed',1])}],
  form2:{name:'Yoruka: Crimson Night',color:'#ff1744',desc:'Crimson eyes open. Speed and attack soar.',mult:{atk:2,def:1,spa:1,spd:1,spe:2.2,hp:1.2},trait:'',
   names:['Quiet Stab','Shadow Step','Needle Rain','Vanish','Thousand Cuts','Final: Night Without End'],ui:['dark','ghost','dark','ghost','dark','ghost']}},
-{id:'p_kaede',clash:1,gacha:'SSR',tag:'Bloom and fall.',name:'Kaede Hanafubuki',role:'Blossom swordswoman',color:'#f48fb1',types:['grass','ice'],tstyle:'aura',
+{id:'p_kaede',clash:1,tag:'Bloom and fall.',name:'Kaede Hanafubuki',role:'Blossom swordswoman',color:'#f48fb1',types:['grass','ice'],tstyle:'aura',
  desc:'A blossom-blade duelist whose petals freeze and heal. Weak to Fire, Flying and Poison.',
  stats:{hp:70,atk:62,def:55,spa:82,spd:66,spe:70},base:{armR:{dr:-20}},pose:{s1:'slash',s2:'cast',s3:'cast',s4:'cast',s5:'ult',s6:'ult'},
  look:{build:'slim',hairStyle:'long',hair:'#f8bbd0',top:'#fce4ec',sleeve:'#f48fb1',pants:'#ad1457',boots:'#6a1b3a',belt:'#ffffff',weapon:'sword',metal:'#fce4ec',glove:'#f8bbd0',eye:'#c2185b',aura:'#f48fb1',cape:'#f06292',emblem:['heart','#ffffff',22],front:[['pt1','diamond',36,70,12,12,'#f8bbd0','head'],['pt2','diamond',210,96,10,10,'#ffffff','head']]},
  look2:{aura:'#b3e5fc',hair:'#e1f5fe',metal:'#b3e5fc',eye:'#0288d1',cape:'#4fc3f7'},
  moves:[
   {k:'s1',n:'Petal Cut',u:'grass',t:'p',p:40,ra:'melee',sh:'single',dl:''},
-  {k:'s2',n:'Blossom Gale',u:'grass',t:'s',p:60,ra:'ranged',sh:'cone',dl:'straight',fx:fxs(['leech',.4]),pj:['leaf','#f8bbd0','#c2185b']},
+  {k:'s2',n:'Blossom Gale',u:'grass',t:'s',p:60,ra:'ranged',sh:'cone',dl:'straight',fx:fxs(['leech',.4]),pj:['petal','#f8bbd0','#ec407a']},
   {k:'s3',n:'Frost Bloom',u:'ice',t:'s',p:64,ra:'ranged',sh:'single',dl:'homing',fx:fxs(['freeze',.2],['spedown',.5]),pj:['star','#e1f5fe','#4fc3f7']},
   {k:'s4',n:'Healing Petals',u:'grass',kind:'sup',tgt:'allies',heal:22,t:'s',p:0,ra:'ranged',sh:'single',dl:'',fx:fxs(['regen',1])},
-  {k:'s5',n:'Thousand Petal Storm',u:'grass',t:'s',p:170,ra:'ranged',sh:'gaoe',dl:'beam',fx:fxs(['exposed',.7]),pj:['leaf','#f8bbd0','#ad1457']},
+  {k:'s5',n:'Thousand Petal Storm',u:'grass',t:'s',p:170,ra:'ranged',sh:'gaoe',dl:'beam',fx:fxs(['exposed',.7]),pj:['petal','#ffffff','#ec407a']},
   {k:'s6',n:'Final: Winter Cherry',u:'ice',t:'s',p:210,ra:'ranged',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['freeze',.7])}],
  form2:{name:'Kaede: Frozen Bloom',color:'#4fc3f7',desc:'Her petals turn to ice. Sp. Atk and Sp. Def rise.',mult:{atk:1,def:1.2,spa:2.2,spd:1.8,spe:1.2,hp:1.2},trait:'',
   names:['Ice Cut','Frozen Gale','Frost Bloom','Healing Snow','Blizzard Storm','Final: Winter Cherry'],ui:['ice','ice','ice','ice','ice','ice']}},
-{id:'p_ryuga',clash:1,gacha:'UR',tag:'Burn it all down!',name:'Ryuga Flameheart',role:'Soul Captain',color:'#ff5722',types:['fire','dragon'],tstyle:'aura',
+{id:'p_ryuga',clash:1,tag:'Burn it all down!',name:'Ryuga Flameheart',role:'Soul Captain',color:'#ff5722',types:['fire','dragon'],tstyle:'aura',
  desc:'A legendary captain whose blazing blade melts armor. Huge power across the board. Weak to Water, Rock and Dragon.',
  stats:{hp:88,atk:92,def:64,spa:74,spd:60,spe:66},base:{armR:{dr:-24}},pose:{s1:'slash',s2:'slam',s3:'slash',s4:'cast',s5:'slam',s6:'ult'},
  look:{build:'bulky',hairStyle:'long',hair:'#b71c1c',top:'#fafafa',sleeve:'#ffffff',pants:'#37474f',boots:'#212121',belt:'#ff6f00',weapon:'sword',metal:'#ff7043',glove:'#212121',eye:'#ffab00',eyeGlow:'#ff6f00',aura:'#ff5722',cape:'#ffffff',pads:'#ff6f00',emblem:['hex','#ff6f00',30],crown:{t:'diamond',c:'#ffd54f'}},
@@ -340,21 +346,21 @@ const PACKDEF=[
  moves:[
   {k:'s1',n:'Ember Slash',u:'fire',t:'p',p:48,ra:'melee',sh:'single',dl:'',fx:fxs(['burn',.3])},
   {k:'s2',n:'Flame Wall',u:'fire',t:'p',p:72,ra:'melee',sh:'cone',dl:'',fx:fxs(['scorched',.5])},
-  {k:'s3',n:'Dragon Fang',u:'dragon',t:'s',p:70,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['exposed',.5]),pj:['flame','#ff7043','#bf360c']},
+  {k:'s3',n:'Dragon Fang',u:'dragon',t:'s',p:70,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['exposed',.5]),pj:['rune','#ff6f00','#ffd54f']},
   {k:'s4',n:'Captain Roar',u:'fire',kind:'sup',tgt:'allies',heal:8,t:'s',p:0,ra:'ranged',sh:'single',dl:'',fx:fxs(['inspire',1],['atkup',1])},
   {k:'s5',n:'Inferno Dragon',u:'fire',t:'s',p:185,ra:'ranged',sh:'line',dl:'beam',fx:fxs(['burn',1],['vulnerable',.8]),pj:['flame','#ffab00','#d50000']},
   {k:'s6',n:'Final: Sunfall Blade',u:'fire',t:'p',p:240,ra:'melee',sh:'pbaoe',dl:'',cond:'low',lim:'once',exh:1,fx:fxs(['scorched',1],['brittle',1])}],
  form2:{name:'Ryuga: Solar Dragon',color:'#ffea00',desc:'Solar flames wrap his blade. Power and Sp. Atk double.',mult:{atk:2.2,def:1.3,spa:2.2,spd:1.3,spe:1.3,hp:1.3},trait:'',
   names:['Solar Slash','Solar Wall','Dragon Fang','Captain Roar','Solar Dragon','Final: Sunfall Blade'],ui:['fire','fire','dragon','fire','fire','fire']}},
-{id:'p_vasto',clash:1,gacha:'UR',tag:'...',name:'Vasto the Hollow King',role:'Hollow monarch',color:'#eceff1',types:['dark','dragon'],tstyle:'aura',
+{id:'p_vasto',clash:1,tag:'...',name:'Vasto the Hollow King',role:'Hollow monarch',color:'#eceff1',types:['dark','dragon'],tstyle:'aura',
  desc:'A masked monarch of the void. Giant stats, terrifying ultimates, and nothing to protect him from Fighting and Fairy.',
  stats:{hp:96,atk:80,def:60,spa:90,spd:62,spe:48},base:{armR:{dr:-24}},pose:{s1:'punch',s2:'cast',s3:'cast',s4:'cast',s5:'ult',s6:'ult'},
  look:{build:'bulky',hairStyle:'helm',hair:'#eceff1',top:'#212121',sleeve:'#37474f',pants:'#212121',boots:'#eceff1',belt:'#eceff1',weapon:'gauntlet',metal:'#eceff1',glove:'#eceff1',mask:'#fafafa',eye:'#ff1744',eyeGlow:'#ff1744',aura:'#880e4f',cape:'#1a1a1a',pads:'#eceff1',emblem:['hex','#ff1744',30],horns:'#eceff1'},
  look2:{aura:'#ff1744',eyeGlow:'#ffffff',mask:'#ffcdd2',metal:'#ff5252'},
  moves:[
   {k:'s1',n:'Void Claw',u:'dark',t:'p',p:48,ra:'melee',sh:'single',dl:''},
-  {k:'s2',n:'Hollow Bolt',u:'dark',t:'s',p:72,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['dread',.4]),pj:['orb','#ff1744','#4a0014']},
-  {k:'s3',n:'Abyss Roar',u:'dragon',t:'s',p:62,ra:'ranged',sh:'cone',dl:'straight',fx:fxs(['hinder',.4]),pj:['ring','#eceff1','#880e4f']},
+  {k:'s2',n:'Hollow Bolt',u:'dark',t:'s',p:72,ra:'ranged',sh:'single',dl:'straight',fx:fxs(['dread',.4]),pj:['skull','#ff1744','#eceff1']},
+  {k:'s3',n:'Abyss Roar',u:'dragon',t:'s',p:62,ra:'ranged',sh:'cone',dl:'straight',fx:fxs(['hinder',.4]),pj:['rune','#ff1744','#eceff1']},
   {k:'s4',n:'Void Shell',u:'dark',kind:'sup',tgt:'self',heal:18,t:'s',p:0,ra:'ranged',sh:'single',dl:'',fx:fxs(['ironclad',1],['barrier',1])},
   {k:'s5',n:'Cero Oscuras',u:'dark',t:'s',p:195,ra:'ranged',sh:'line',dl:'beam',fx:fxs(['vulnerable',1],['dread',.6]),pj:['orb','#ff1744','#000000']},
   {k:'s6',n:'Final: King of the Void',u:'dragon',t:'s',p:245,ra:'ranged',sh:'gaoe',dl:'beam',cond:'low',lim:'once',exh:1,fx:fxs(['brittle',1],['exposed',1])}],
@@ -395,11 +401,11 @@ PACKDEF.unshift(
   mv:{1:{p:85,fx:fxs(['wet',1],['disrupt',.5])},2:{p:90,fx:fxs(['paralysis',.4],['spedown',.5])},3:{p:115,fx:fxs(['freeze',.5])},4:{p:230,fx:fxs(['freeze',.6],['spaup',1],['aegis',1])}}}}
 );
 /* ---------- builders ---------- */
-const pkModel=(d,f)=>typeof MODELS!='undefined'&&MODELS[d.id]?MODELS[d.id](f):human(f==2?{...d.look,...d.look2}:d.look);
+const pkModel=(d,f)=>d.skinOf&&typeof skinModel=='function'?skinModel(d,f):typeof MODELS!='undefined'&&MODELS[d.id]?MODELS[d.id](f):human(f==2?{...d.look,...d.look2}:d.look);
 const PKSLOTS=['stance','s1','s2','s3','s4','s5','s6','transform','hit','death','win','dodge','block','counter'];
-const pkPose=(d,slot)=>slot=='stance'?'idle':d.pose[slot]||({transform:'transform',hit:'hit',death:'death',win:'win',dodge:'dodge',block:'block',counter:'counter'})[slot
+const pkPose=(d,slot)=>slot=='stance'?(d.idle&&AN[d.idle]?d.idle:'idle'):d.pose[slot]||({transform:'transform',hit:'hit',death:'death',win:'win',dodge:'dodge',block:'block',counter:'counter'})[slot
 ];
-function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,clash:d.clash||0,gacha:d.gacha||'',v:3,
+function packBase(d){const c={id:d.id,tag:d.tag,name:d.name,role:d.role,color:d.color,desc:d.desc,types:d.types,stats:d.stats,moves:d.moves.map(m=>({...m})),form2:{...d.form2},custom:true,pack:true,clash:d.clash||0,cls:d.cls||'',sub:d.sub||'',skinOf:d.skinOf||'',gacha:d.gacha||'',v:3,
   sprites:{},sprites2:{},anim:{},scales:{},scale:d.size||1,flip:0,tstyle:d.tstyle||'aura',tvs:1.2,sfx:{},_def:d,_m:[null,pkModel(d,1),pkModel(d,2)]};
  c.sprites.stance=pkRender(c._m[1],d.base||{});c.sprites2.stance=pkRender(c._m[2],d.base||{});return c}
 let _pack=null;

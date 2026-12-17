@@ -17,10 +17,11 @@ function draw(){const r=pRec(PR);
  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mf" ${PR.prefs.field?'checked':''}> ⚡ Arena element buffs</label></div>
  <div class="box"><h3>Record</h3><div class="stats"><div><b>${r.w}</b><small>Wins</small></div><div><b>${r.l}</b><small>Losses</small></div><div><b>${r.pct}%</b><small>Win rate</small></div><div><b>${PR.best||0}</b><small>Best streak</small></div></div><small>Current win streak: ${PR.streak||0} · Matches vs CPU and Online count. Local 2-player games do not.</small></div>
  <div class="box"><h3>Favourite fighters</h3>${topUse(5).length?`<div class="hist">${topUse(5).map(e=>`<div class="hr">${e.img?`<img src="${e.img}" style="width:34px;height:34px;border-radius:8px;object-fit:cover">`:'<span style="font-size:24px;width:34px;text-align:center">⚔️</span>'}<div><b>${esc(e.n)}</b>${e.cu?' <small style="display:inline;color:#ffd60a">CUSTOM</small>':''}<small>${e.p} fights</small></div><div class="rt"><b>${e.p?Math.round((e.w||0)/e.p*100):0}%</b><small>win rate</small></div></div>`).join('')}</div>`:'<small>Fight a few matches and your most-used fighters show up here (custom ones too).</small>'}</div>
- <div class="box"><h3>Account &amp; save</h3><small>Player ID: <b>${myUid()}</b></small><div class="bar"><button class="btn alt" id="pa">🔐 Account</button><button class="btn alt" id="pb">💾 Backup</button><a class="btn alt" href="friends.html">👥 Friends</a></div></div>
+ <div class="box" id="skb"><h3>Collection</h3><small>Loading…</small></div>
+ <div class="box"><h3>Account &amp; save</h3><small>Player ID: <b>${myUid()}</b></small><div class="bar"><button class="btn alt" id="pa">🔐 Account</button><button class="btn alt" id="pb">💾 Backup</button></div></div>
  <div class="box"><h3>Match history</h3><div class="hist">${(PR.hist||[]).length?PR.hist.map(h=>`<div class="hr"><span class="res ${h.res}">${h.res=='win'?'WIN':'LOSS'}</span>${h.opp?pfpHTML(h.opp,30):''}<div><b>vs ${esc((h.opp&&h.opp.name)||'?')}</b><small>${h.kind=='cpu'?'CPU · '+(LVN[h.lvl]||''):'Online'} · ${MODEN[h.mode]||''}</small></div><div class="rt"><small>${esc(h.me||'')}${h.foe?' vs '+esc(h.foe):''}</small><small>${new Date(h.d).toLocaleDateString()}</small></div></div>`).join(''):'<small>No matches yet. Play vs CPU or Online to build your record!</small>'}</div></div>
  <div class="bar"><button class="btn alt" id="clr">Reset record</button><a class="btn" href="start.html">⚔ Play</a><a class="btn alt" href="index.html">Menu</a></div>`;
- bind()}
+ bind();skinBox()}
 function bind(){const q=s=>document.querySelector(s);
  q('#nm').oninput=e=>{PR.name=e.target.value.trim()||'Player';save();q('.pcard .pn b').textContent=PR.name};q('#tg').oninput=e=>{PR.tag=e.target.value;save();q('.pcard .pn em').textContent=PR.tag||'Ready to battle!'};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
@@ -36,3 +37,16 @@ function bind(){const q=s=>document.querySelector(s);
  q('#clr').onclick=()=>{if(confirm('Reset wins, losses and history?')){PR.w=PR.l=PR.streak=PR.best=0;PR.hist=[];save();draw()}}}
 draw();
 allChars().then(async r=>{const L=[];for(const c of r){const u=await portrait(c);if(u)L.push({n:c.name,u})}FIGS=L;if(TAB=='fig')draw()});
+
+/* ---- collection + skin showcase (tap owned skins to show up to 3 on your card) ---- */
+async function skinBox(){const el=$('#skb');if(!el||typeof allChars!='function')return;
+ const all=await allChars(),base=all.filter(c=>c.pack&&!c.skinOf),sk=all.filter(c=>c.skinOf),own=sk.filter(c=>ECO.owns(c.id));
+ PR.show=(PR.show||[]).filter(id=>own.some(c=>c.id==id));
+ const RC={UR:'#ff5ec4',SSR:'#ffc233',SR:'#b06bff'},img=c=>{packFull(c);return(c.sprites&&c.sprites.stance)||''};
+ el.innerHTML=`<h3>Collection</h3><div class="stats"><div><b>${base.length}</b><small>Characters</small></div><div><b>${own.length}/${sk.length}</b><small>Skins</small></div><div><b>${own.filter(c=>c.gacha=='UR').length}</b><small>UR skins</small></div><div><b>${own.filter(c=>c.gacha=='SSR').length}</b><small>SSR skins</small></div></div>
+ <small>Tap a skin to show it on your profile card (up to 3).</small>
+ <div class="skg">${own.length?own.map(c=>`<button class="skc${PR.show.includes(c.id)?' on':''}" data-s="${c.id}" style="--rc:${RC[c.gacha]}"><img src="${img(c)}" alt=""><b>${esc(c.name.split(': ')[1]||c.name)}</b><small>${c.gacha} · ${esc(c.name.split(':')[0])}</small></button>`).join(''):'<p>No skins yet. Get them from Resonance in the Shop.</p>'}</div>`;
+ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,i=PR.show.indexOf(id);if(i>=0)PR.show.splice(i,1);else{if(PR.show.length>=3)PR.show.shift();PR.show.push(id)}save();el.querySelectorAll('.skc').forEach(x=>x.classList.toggle('on',PR.show.includes(x.dataset.s)));showcase(own)});
+ showcase(own)}
+function showcase(own){const pc=$('.pcard');if(!pc)return;let w=pc.querySelector('.shw');if(!w){w=document.createElement('div');w.className='shw';pc.appendChild(w)}
+ w.innerHTML=(PR.show||[]).map(id=>own.find(c=>c.id==id)).filter(Boolean).map(c=>`<img src="${(c.sprites&&c.sprites.stance)||''}" title="${esc(c.name)}" alt="">`).join('')}
